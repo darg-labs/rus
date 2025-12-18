@@ -1,0 +1,55 @@
+# Architecture Overview
+
+This runtime is organized as a single Rust executable that owns two buses:
+
+1. **Internal bus** – strongly typed, zero-copy channels connecting components that run inside the process.
+2. **ROS 2 bus** – the standard DDS-based graph that exposes selected internal entities for interoperability.
+
+The sections below describe how components interact, how ROS compatibility is preserved (including lifecycle and action semantics), and how the system is deployed.
+
+## Internal component model
+
+- Every functional unit implements the `Component` trait and is registered through a manifest-driven macro/DSL.
+- Components exchange data via typed topics (`Topic<T>`). Each topic declares its QoS, frequency bounds, and whether it is exportable to ROS.
+- Executors schedule callbacks with explicit priorities so high-frequency loops (control, perception) are isolated from slower cognitive workloads.
+- Health monitors watch each component, track deadlines, and can trigger automatic restart or safe-state transitions if callbacks misbehave.
+
+## ROS 2 compatibility surface
+
+The compatibility module is responsible for mirroring internal state into real ROS entities so tools see a first-class participant on the graph.
+
+### Lifecycle nodes
+
+- The runtime registers a lifecycle-compliant root node plus optional per-component lifecycle nodes when needed.
+- Each lifecycle state transition (`configure`, `activate`, `deactivate`, `cleanup`, `shutdown`) is mapped to hooks on the internal components so nav2/MoveIt flows can manage the runtime the same way they manage any other managed node.
+- Transition failures propagate ROS-standard return codes and diagnostics.
+
+### Actions and services
+
+- Internal skills that represent long-running work automatically register as ROS actions (goal, feedback, result topics) in addition to the internal promise/stream interface.
+- Cancellation requests flow from ROS action clients into the plan executor, which emits `CancelToken`s back to the originating component.
+- Services are backed by synchronous or asynchronous internal RPC traits; responses follow ROS QoS policies.
+
+### Topics and parameters
+
+- For each exposed topic, the compatibility layer owns the publisher/subscriber handles and handles serialization using generated message bindings.
+- Parameters live in a typed internal store but are mirrored to ROS so `ros2 param` works; updates go through validation hooks before applying.
+
+## Topic exposure patterns
+
+1. **Internal-only** – high-rate telemetry or control signals remain inside the runtime.
+2. **Bridged** – topics that need ROS visibility define conversion logic and QoS profiles; the bridge enforces rate limits to avoid flooding DDS.
+3. **Facade** – aggregated views (e.g., downsampled sensor data) are exposed separately from the internal firehose.
+
+## Deployment topology
+
+- **Drop-in brain**: a single ROS 2 node (`/robot_runtime`) that subscribes to sensors, publishes commands, and exposes services/actions. All other nodes (nav2, drivers) run unchanged.
+- **Consolidated stack**: perception/control components move inside the runtime, while only select tools remain external.
+- **Edge gateway**: the runtime is the only ROS process on a robot; all third-party stacks connect remotely via DDS/bridge.
+
+## Configuration and manifests
+
+- `robot.toml` (or equivalent) declares components, topic mappings, QoS profiles, lifecycle hooks, and ROS exposure settings.
+- Build scripts validate manifests against message IDs and schemas at compile time to prevent mismatches.
+
+This architecture allows teams to keep the ROS interface surface stable while optimizing everything behind it.
