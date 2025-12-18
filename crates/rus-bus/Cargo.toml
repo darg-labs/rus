@@ -1,0 +1,18 @@
+[package]
+name = "rus-bus"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Zero-copy internal message bus for RUS runtime"
+
+[dependencies]
+rus-core.workspace = true
+tokio.workspace = true
+parking_lot.workspace = true
+dashmap.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util", "macros"] }
+serde.workspace = true

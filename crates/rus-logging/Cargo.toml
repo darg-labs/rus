@@ -1,0 +1,20 @@
+[package]
+name = "rus-logging"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Structured logging with secret redaction for RUS runtime"
+
+[dependencies]
+tracing.workspace = true
+tracing-subscriber.workspace = true
+chrono.workspace = true
+regex.workspace = true
+once_cell.workspace = true
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util", "macros"] }

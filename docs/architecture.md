@@ -53,3 +53,18 @@ The compatibility module is responsible for mirroring internal state into real R
 - Build scripts validate manifests against message IDs and schemas at compile time to prevent mismatches.
 
 This architecture allows teams to keep the ROS interface surface stable while optimizing everything behind it.
+
+## Compatibility guarantee
+
+ROS 2 compatibility is not aspirational—it is enforced through an **automated compatibility test suite** that validates:
+
+- Graph discovery (nodes, topics, services, actions visible via standard tools)
+- Lifecycle transitions (all states and transitions work with `ros2 lifecycle`)
+- Action semantics (goal, feedback, result, cancellation behave identically to native ROS 2)
+- Service semantics (synchronous and asynchronous calls work correctly)
+- Parameter API (get, set, list, describe all work via `ros2 param`)
+- TF2 integration (transforms broadcast and lookup correctly)
+- Rosbag compatibility (record and playback work unchanged)
+- Tooling compatibility (rviz, rqt, and CLI tools work without modification)
+
+All compatibility tests must pass before any release. See [`docs/testing.md`](testing.md) for the complete test specification.

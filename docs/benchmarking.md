@@ -2,6 +2,8 @@
 
 To demonstrate compatibility, performance, and DX improvements, benchmarks must be reproducible and fair. This document defines the methodology.
 
+> **Note**: This document focuses on **performance benchmarking**. For the comprehensive **compatibility test suite** that validates ROS 2 interoperability, see [`docs/testing.md`](testing.md).
+
 ## Scenario
 
 - Target system: multi-robot warehouse AMRs running nav2, standard drivers, and rviz tooling.
@@ -11,9 +13,15 @@ To demonstrate compatibility, performance, and DX improvements, benchmarks must 
 
 ## Compatibility validation
 
-- Publish scripts that run `ros2 node list`, `ros2 topic list`, rosbag record/playback, nav2 bringup, and MoveIt/rviz visualizations in both configurations.
-- Verify topic names, QoS, parameters, and TF trees are identical. Differences must be documented and justified.
-- Automated tests fail if any required ROS service/action is missing or lifecycle transitions do not complete.
+Compatibility is validated through the **automated compatibility test suite** defined in [`docs/testing.md`](testing.md). Key validations include:
+
+- **Graph tests**: `ros2 node list`, `ros2 topic list`, `ros2 service list`, `ros2 action list` return expected results
+- **Lifecycle tests**: All lifecycle transitions work correctly with standard tooling
+- **Action/Service tests**: ROS action and service semantics are fully compatible
+- **Tooling tests**: rosbag record/playback, rviz, rqt tools work unchanged
+- **Integration tests**: Nav2 bringup, MoveIt planning work with runtime as drop-in replacement
+
+All compatibility tests must pass before any benchmark comparison is valid. Differences in topic names, QoS, parameters, or TF trees must be documented and justified.
 
 ## Performance metrics
 

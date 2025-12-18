@@ -10,6 +10,22 @@ Robotics teams routinely hit the same limits: DDS overhead on high-rate sensors,
 - **Rust on the inside** – zero-copy internal bus, typed components, structured logging, and strict concurrency.
 - **Cognitive & learning layers** – skills, planners, LLM/SLM/ASP routing, and continuous improvement are baked in rather than bolted on.
 
+## Roadmap
+
+See **[ROADMAP.md](ROADMAP.md)** for the complete implementation plan organized into 9 phases:
+
+| Phase | Focus | Key Milestone |
+|-------|-------|---------------|
+| 1 | Core Infrastructure | Runtime with component execution |
+| 2 | ROS 2 Compatibility | All compatibility tests pass |
+| 3 | Skills & Plans | Task execution via ROS actions |
+| 4 | Security | Production-ready hardening |
+| 5 | Reasoning Router | Multi-backend LLM/SLM routing |
+| 6 | ASP Integration | Constraint-satisfying planning |
+| 7 | Continuous Learning | Experience capture and model deployment |
+| 8 | Tooling | Developer tools and examples |
+| 9 | Validation | Benchmarks and proof of claims |
+
 ## High-level architecture
 
 1. **Internal Component Graph** – Rust components exchange strongly typed messages over an in-process bus with real-time executors, health monitoring, and watchdogs.
@@ -22,13 +38,36 @@ The internal and external buses are bridged selectively: performance-critical lo
 
 ## Document map
 
-All detailed guidance lives under `docs/`:
+### Getting started
+
+- `docs/getting-started.md` – installation, quick start, and first skill invocation.
+- `docs/configuration.md` – complete `robot.toml` schema and configuration reference.
+- `CONTRIBUTING.md` – how to contribute code, documentation, and bug reports.
+
+### Core concepts
 
 - `docs/architecture.md` – component model, ROS lifecycle/action support, topic bridging, and deployment topology.
-- `docs/security.md` – identity, key management, policy distribution, and runtime hardening requirements.
+- `docs/executors.md` – executor hierarchy, priority scheduling, deadline monitoring, and resource quotas.
 - `docs/skills-and-plans.md` – canonical schemas for skills, plans, feedback, and cancellation semantics shared by LLM, ASP, and executors.
-- `docs/learning.md` – logging formats, resource isolation, dataset building, and rollout controls for continuously learned models.
-- `docs/reasoning-router.md` – mixture-of-experts routing rules, ASP domain governance, and hybrid planning flows.
-- `docs/benchmarking.md` – reproducible methodology for compatibility, performance, stability, and DX comparisons against stock ROS 2 stacks.
+- `docs/api.md` – formal trait definitions for Component, Skill, and reasoning types.
 
-Start with `docs/architecture.md` if you need the mental model, and branch into the other documents for deeper concerns like safety, reasoning, or validation.
+### Cognitive & learning
+
+- `docs/reasoning-router.md` – mixture-of-experts routing rules, ASP domain governance, and hybrid planning flows.
+- `docs/learning.md` – logging formats, resource isolation, dataset building, and rollout controls for continuously learned models.
+
+### Testing & validation
+
+- `docs/testing.md` – **compatibility test suite** ensuring ROS 2 interoperability (graph, lifecycle, actions, services, rosbag, tooling).
+- `docs/benchmarking.md` – reproducible methodology for performance, stability, and DX comparisons against stock ROS 2 stacks.
+
+### Operations & security
+
+- `docs/security.md` – identity, key management, policy distribution, and runtime hardening requirements.
+- `docs/errors.md` – error codes, propagation, recovery strategies, and debugging.
+
+### Reference
+
+- `docs/glossary.md` – definitions of key terms used throughout the documentation.
+
+Start with `docs/getting-started.md` for a quick introduction, then `docs/architecture.md` for the mental model, and branch into other documents for deeper concerns.

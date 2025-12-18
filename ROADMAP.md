@@ -1,0 +1,252 @@
+# Roadmap
+
+This document outlines the implementation roadmap for the RUS Runtime. Each phase builds on the previous, with clear milestones and deliverables.
+
+## Status Legend
+
+- :white_large_square: Not started
+- :construction: In progress
+- :white_check_mark: Complete
+
+---
+
+## Phase 1: Core Infrastructure
+
+**Goal**: Establish the foundational runtime with internal messaging and component model.
+
+| Task | Status | Description |
+|------|--------|-------------|
+| Internal message bus | :white_large_square: | Zero-copy channels with typed topics |
+| `Component` trait | :white_large_square: | Core trait definition and lifecycle hooks |
+| Manifest DSL | :white_large_square: | `robot.toml` parsing and validation |
+| Executor pools | :white_large_square: | Control, perception, cognitive, learning executors |
+| Priority scheduling | :white_large_square: | Real-time scheduling for control executor |
+| Health monitor | :white_large_square: | Deadline tracking and watchdog timers |
+| Structured logging | :white_large_square: | Tracing with secret redaction |
+
+**Milestone**: Runtime starts, loads components from manifest, executes callbacks with priority scheduling.
+
+---
+
+## Phase 2: ROS 2 Compatibility Surface
+
+**Goal**: Present a valid ROS 2 interface that passes all compatibility tests.
+
+| Task | Status | Description |
+|------|--------|-------------|
+| Lifecycle node | :white_large_square: | Managed node with all state transitions |
+| Topic bridging | :white_large_square: | Internal topics exposed to ROS with rate limiting |
+| Service mapping | :white_large_square: | Internal RPC exposed as ROS services |
+| Action server | :white_large_square: | Skills exposed as ROS actions |
+| Parameter server | :white_large_square: | Parameters mirrored to ROS with validation |
+| TF2 integration | :white_large_square: | Transform broadcasting and lookup |
+| QoS translation | :white_large_square: | Internal QoS mapped to DDS QoS |
+| **Compatibility tests** | :white_large_square: | Full test suite from `docs/testing.md` |
+
+**Milestone**: All compatibility tests pass. Runtime works with `ros2` CLI, rviz, rosbag, and rqt tools.
+
+---
+
+## Phase 3: Skills & Plan Execution
+
+**Goal**: Implement the cognitive layer foundation for task execution.
+
+| Task | Status | Description |
+|------|--------|-------------|
+| `Skill` trait | :white_large_square: | Core skill abstraction with schema |
+| `SkillSchema` | :white_large_square: | JSON Schema generation for inputs/outputs |
+| `SafetyLevel` enum | :white_large_square: | ReadOnly, LowRisk, HighRisk, Critical |
+| `SkillHandle` | :white_large_square: | Status streams, result futures, cancellation |
+| `SkillManager` | :white_large_square: | Skill registry and invocation |
+| Plan schema | :white_large_square: | Versioned plan document structure |
+| Plan validator | :white_large_square: | Schema and skill reference validation |
+| Plan executor | :white_large_square: | Sequential execution with pre/postconditions |
+| Skill ↔ Action bridge | :white_large_square: | Map skills to ROS actions bidirectionally |
+| Built-in skills | :white_large_square: | `echo`, `wait`, `log` for testing |
+
+**Milestone**: Skills can be invoked via ROS actions. Plans execute with precondition checking.
+
+---
+
+## Phase 4: Security Foundation
+
+**Goal**: Implement security mechanisms required for production deployment.
+
+| Task | Status | Description |
+|------|--------|-------------|
+| SROS2 integration | :white_large_square: | Load governance and permissions files |
+| DDS security context | :white_large_square: | Initialize secure DDS participants |
+| Key provisioning | :white_large_square: | Encrypted keystore with secure bootstrap |
+| Certificate rotation | :white_large_square: | In-place credential refresh |
+| Secret management | :white_large_square: | Pinned memory, zeroization, capability access |
+| Audit logging | :white_large_square: | Signed logs for lifecycle and skill events |
+| Dual authorization | :white_large_square: | Approval flow for Critical skills |
+
+**Milestone**: Runtime passes security audit. SROS2 enabled deployments work correctly.
+
+---
+
+## Phase 5: Reasoning Router
+
+**Goal**: Implement the multi-backend reasoning system.
+
+| Task | Status | Description |
+|------|--------|-------------|
+| `ReasoningRequest` | :white_large_square: | Request structure with context and hints |
+| `ReasoningResponse` | :white_large_square: | Response with metrics and backend info |
+| Router interface | :white_large_square: | Backend selection logic |
+| Rule-based routing | :white_large_square: | Initial routing rules (Chat → SLM, Plan → Hybrid) |
+| SLM backend | :white_large_square: | Local model integration (Ollama, vLLM) |
+| LLM backend | :white_large_square: | Remote API integration (Anthropic, OpenAI) |
+| Backend failover | :white_large_square: | Timeout handling and escalation |
+| Circuit breakers | :white_large_square: | Prevent cascade failures |
+| Telemetry collection | :white_large_square: | Latency, success rate, overrides |
+
+**Milestone**: Natural language requests route to appropriate backend. Failover works correctly.
+
+---
+
+## Phase 6: ASP Integration
+
+**Goal**: Add constraint-satisfying planning via Answer Set Programming.
+
+| Task | Status | Description |
+|------|--------|-------------|
+| `PlanningProblem` struct | :white_large_square: | Structured problem representation |
+| Problem synthesis | :white_large_square: | LLM/SLM converts NL to PlanningProblem |
+| ASP encoding | :white_large_square: | Generate Clingo programs from problems |
+| Clingo integration | :white_large_square: | Solver invocation with timeout |
+| Answer set parsing | :white_large_square: | Extract plans from solver output |
+| Plan translation | :white_large_square: | Convert answer sets to canonical plans |
+| Domain model loading | :white_large_square: | Versioned domain rules from files |
+| Domain hot reload | :white_large_square: | Staged validation and atomic promotion |
+| UNSAT handling | :white_large_square: | Constraint relaxation and fallback |
+| Hybrid mode | :white_large_square: | LLM + ASP combined pipeline |
+
+**Milestone**: Complex multi-constraint planning works. Domain models can be updated without restart.
+
+---
+
+## Phase 7: Continuous Learning
+
+**Goal**: Implement experience capture and model improvement pipeline.
+
+| Task | Status | Description |
+|------|--------|-------------|
+| `ExperienceLogger` | :white_large_square: | Event capture component |
+| `learning.events` channel | :white_large_square: | Bounded buffer with backpressure |
+| Episode schema | :white_large_square: | Structured episode records |
+| Skill invocation logging | :white_large_square: | Capture all skill executions |
+| Plan execution logging | :white_large_square: | Capture plan outcomes |
+| On-robot storage | :white_large_square: | Rolling window with compression |
+| Fleet backend streaming | :white_large_square: | Pseudonymized data export |
+| Model artifact registry | :white_large_square: | Version, checksum, compatibility metadata |
+| Shadow mode | :white_large_square: | Run new models without affecting behavior |
+| Model promotion | :white_large_square: | Staged rollout with rollback |
+| Resource quotas | :white_large_square: | CPU/memory limits for learning executor |
+
+**Milestone**: Episodes are captured and stored. New models can be deployed via shadow mode.
+
+---
+
+## Phase 8: Tooling & Developer Experience
+
+**Goal**: Build tools that make development and debugging easy.
+
+| Task | Status | Description |
+|------|--------|-------------|
+| `rus-runtime` CLI | :white_large_square: | Main binary with config and logging flags |
+| `planctl` CLI | :white_large_square: | Plan validation and inspection |
+| `skillgen` CLI | :white_large_square: | Generate LLM tool definitions from skills |
+| `rusctl` CLI | :white_large_square: | Runtime inspection and control |
+| Config validation | :white_large_square: | Detailed error messages for invalid config |
+| Diagnostic topics | :white_large_square: | Executor stats, health, errors |
+| Debug endpoints | :white_large_square: | Error history, component state services |
+| `tokio-console` support | :white_large_square: | Async debugging |
+| Example skills | :white_large_square: | `navigate_to`, `pick`, `drop` examples |
+| Example configs | :white_large_square: | Sample `robot.toml` for common scenarios |
+
+**Milestone**: Developer can go from zero to running skill in under 30 minutes.
+
+---
+
+## Phase 9: Validation & Benchmarking
+
+**Goal**: Prove compatibility and performance claims with reproducible evidence.
+
+| Task | Status | Description |
+|------|--------|-------------|
+| Benchmark harness | :white_large_square: | Automated benchmark execution |
+| Latency instrumentation | :white_large_square: | Sensor → control loop probes |
+| Throughput tests | :white_large_square: | Max sustainable message rates |
+| CPU/memory profiling | :white_large_square: | Per-executor resource usage |
+| 48h stability test | :white_large_square: | Long-duration synthetic workload |
+| Nav2 integration test | :white_large_square: | Full navigation stack validation |
+| MoveIt integration test | :white_large_square: | Manipulation stack validation |
+| "Hero demo" | :white_large_square: | Site-aware task planner showcase |
+| Results documentation | :white_large_square: | Plots, tables in `benchmarks/` |
+| Comparison report | :white_large_square: | Runtime vs stock ROS 2 analysis |
+
+**Milestone**: Published benchmarks show compatibility and performance improvements.
+
+---
+
+## Phase Summary
+
+| Phase | Name | Key Deliverable |
+|-------|------|-----------------|
+| 1 | Core Infrastructure | Runtime with component execution |
+| 2 | ROS 2 Compatibility | All compatibility tests pass |
+| 3 | Skills & Plans | Task execution via ROS actions |
+| 4 | Security | Production-ready security |
+| 5 | Reasoning Router | Multi-backend reasoning |
+| 6 | ASP Integration | Constraint-satisfying planning |
+| 7 | Continuous Learning | Experience capture and model deployment |
+| 8 | Tooling | Developer tools and examples |
+| 9 | Validation | Benchmarks and proof of claims |
+
+---
+
+## Dependencies
+
+```
+Phase 1 ──→ Phase 2 ──→ Phase 3 ──→ Phase 5 ──→ Phase 6
+                │                      │
+                ↓                      ↓
+            Phase 4              Phase 7
+                                       │
+                                       ↓
+                            Phase 8 ──→ Phase 9
+```
+
+- **Phase 2** requires Phase 1 (need internal bus before bridging to ROS)
+- **Phase 3** requires Phase 2 (skills exposed via ROS actions)
+- **Phase 4** can proceed in parallel after Phase 2
+- **Phase 5** requires Phase 3 (reasoning produces plans)
+- **Phase 6** requires Phase 5 (ASP is a reasoning backend)
+- **Phase 7** requires Phase 5 (learning from reasoning outcomes)
+- **Phase 8** can proceed incrementally throughout
+- **Phase 9** requires all other phases
+
+---
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to contribute to any phase.
+
+To work on a specific phase:
+1. Check the phase status above
+2. Pick an unclaimed task
+3. Open an issue to discuss approach
+4. Submit PR with tests
+
+---
+
+## Updates
+
+This roadmap is a living document. Updates are made as:
+- Tasks are completed (status changes)
+- New requirements emerge (tasks added)
+- Priorities shift (phases reordered)
+
+Last updated: 2025-01-15

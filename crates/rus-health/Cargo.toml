@@ -1,0 +1,18 @@
+[package]
+name = "rus-health"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Health monitoring and watchdogs for RUS runtime"
+
+[dependencies]
+rus-core.workspace = true
+rus-config.workspace = true
+tokio.workspace = true
+parking_lot.workspace = true
+dashmap.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util", "macros"] }
