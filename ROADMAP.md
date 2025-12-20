@@ -16,15 +16,17 @@ This document outlines the implementation roadmap for the RUS Runtime. Each phas
 
 | Task | Status | Description |
 |------|--------|-------------|
-| Internal message bus | :white_large_square: | Zero-copy channels with typed topics |
-| `Component` trait | :white_large_square: | Core trait definition and lifecycle hooks |
-| Manifest DSL | :white_large_square: | `robot.toml` parsing and validation |
-| Executor pools | :white_large_square: | Control, perception, cognitive, learning executors |
-| Priority scheduling | :white_large_square: | Real-time scheduling for control executor |
-| Health monitor | :white_large_square: | Deadline tracking and watchdog timers |
-| Structured logging | :white_large_square: | Tracing with secret redaction |
+| Internal message bus | :white_check_mark: | Zero-copy channels with typed topics (`rus-bus`) |
+| `Component` trait | :white_check_mark: | Core trait definition and lifecycle hooks (`rus-core`) |
+| Manifest DSL | :white_check_mark: | `robot.toml` parsing and validation (`rus-config`) |
+| Executor pools | :white_check_mark: | Control, perception, cognitive, learning, ROS bridge executors (`rus-executor`) |
+| Priority scheduling | :white_check_mark: | Thread priority setting (SCHED_FIFO on Linux with CAP_SYS_NICE) |
+| Health monitor | :white_check_mark: | Deadline tracking and watchdog timers (`rus-health`) |
+| Structured logging | :white_check_mark: | Tracing with secret redaction (`rus-logging`) |
+| Runtime wiring | :white_check_mark: | Main binary with signal handling (`rus-runtime`) |
+| Component manager | :white_check_mark: | Lifecycle state machine and component registration |
 
-**Milestone**: Runtime starts, loads components from manifest, executes callbacks with priority scheduling.
+**Milestone**: Runtime starts, loads components from manifest, executes callbacks with priority scheduling. :white_check_mark:
 
 ---
 
@@ -34,16 +36,18 @@ This document outlines the implementation roadmap for the RUS Runtime. Each phas
 
 | Task | Status | Description |
 |------|--------|-------------|
-| Lifecycle node | :white_large_square: | Managed node with all state transitions |
-| Topic bridging | :white_large_square: | Internal topics exposed to ROS with rate limiting |
-| Service mapping | :white_large_square: | Internal RPC exposed as ROS services |
-| Action server | :white_large_square: | Skills exposed as ROS actions |
-| Parameter server | :white_large_square: | Parameters mirrored to ROS with validation |
-| TF2 integration | :white_large_square: | Transform broadcasting and lookup |
-| QoS translation | :white_large_square: | Internal QoS mapped to DDS QoS |
-| **Compatibility tests** | :white_large_square: | Full test suite from `docs/testing.md` |
+| ROS 2 bridge crate | :white_check_mark: | `rus-ros2` crate with DDS/rclrs integration |
+| Lifecycle node | :white_check_mark: | Managed node with all state transitions |
+| Topic bridging | :white_check_mark: | Internal topics exposed to ROS with rate limiting |
+| Service mapping | :white_check_mark: | Internal RPC exposed as ROS services |
+| Action server | :white_check_mark: | Skills exposed as ROS actions |
+| Parameter server | :white_check_mark: | Parameters mirrored to ROS with validation |
+| TF2 integration | :white_check_mark: | Transform broadcasting and lookup |
+| QoS translation | :white_check_mark: | Internal QoS mapped to DDS QoS |
+| Runtime integration | :white_check_mark: | ROS 2 bridge integrated into runtime |
+| **Compatibility tests** | :white_check_mark: | Full test suite with 99 tests (lifecycle, action, service, parameter, TF2, QoS) |
 
-**Milestone**: All compatibility tests pass. Runtime works with `ros2` CLI, rviz, rosbag, and rqt tools.
+**Milestone**: All compatibility tests pass. Runtime works with `ros2` CLI, rviz, rosbag, and rqt tools. :white_check_mark:
 
 ---
 
@@ -249,4 +253,4 @@ This roadmap is a living document. Updates are made as:
 - New requirements emerge (tasks added)
 - Priorities shift (phases reordered)
 
-Last updated: 2025-01-15
+Last updated: 2025-12-19

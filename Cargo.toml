@@ -9,6 +9,8 @@ members = [
     "crates/rus-health",
     "crates/rus-logging",
     "crates/rus-derive",
+    "crates/rus-ros2",
+    "crates/rus-compat-tests",
 ]
 
 [workspace.package]
@@ -67,6 +69,8 @@ rus-config = { path = "crates/rus-config" }
 rus-health = { path = "crates/rus-health" }
 rus-logging = { path = "crates/rus-logging" }
 rus-derive = { path = "crates/rus-derive" }
+rus-ros2 = { path = "crates/rus-ros2" }
+rus-runtime = { path = "crates/rus-runtime" }
 
 # Testing
 [workspace.dev-dependencies]

@@ -16,13 +16,46 @@ The sections below describe how components interact, how ROS compatibility is pr
 
 ## ROS 2 compatibility surface
 
-The compatibility module is responsible for mirroring internal state into real ROS entities so tools see a first-class participant on the graph.
+The compatibility module (`rus-ros2` crate) is responsible for mirroring internal state into real ROS entities so tools see a first-class participant on the graph.
+
+### Architecture
+
+```
+┌─────────────────────────────────────────────────────────┐
+│                    RUS Runtime                          │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐     │
+│  │ Components  │  │   Topics    │  │   Skills    │     │
+│  └──────┬──────┘  └──────┬──────┘  └──────┬──────┘     │
+│         │                │                │            │
+│  ┌──────┴────────────────┴────────────────┴──────┐     │
+│  │              ROS 2 Bridge (rus-ros2)          │     │
+│  │  ┌──────────┐ ┌──────────┐ ┌──────────┐       │     │
+│  │  │Lifecycle │ │  Topic   │ │  Action  │       │     │
+│  │  │  Node    │ │  Bridge  │ │  Server  │       │     │
+│  │  └──────────┘ └──────────┘ └──────────┘       │     │
+│  └───────────────────────┬───────────────────────┘     │
+└──────────────────────────┼─────────────────────────────┘
+                           │
+                   ┌───────┴───────┐
+                   │   ROS 2 / DDS │
+                   └───────────────┘
+```
 
 ### Lifecycle nodes
 
-- The runtime registers a lifecycle-compliant root node plus optional per-component lifecycle nodes when needed.
-- Each lifecycle state transition (`configure`, `activate`, `deactivate`, `cleanup`, `shutdown`) is mapped to hooks on the internal components so nav2/MoveIt flows can manage the runtime the same way they manage any other managed node.
+- The `LifecycleNode` struct implements the full ROS 2 managed lifecycle state machine.
+- States: `Unconfigured` → `Inactive` → `Active` → `Finalized`
+- Transitions: `configure`, `activate`, `deactivate`, `cleanup`, `shutdown`
+- Each lifecycle state transition is mapped to hooks on internal components so nav2/MoveIt flows can manage the runtime the same way they manage any other managed node.
 - Transition failures propagate ROS-standard return codes and diagnostics.
+
+### Topic bridging
+
+- The `TopicBridge` system connects internal topics to ROS 2 with:
+  - **Direction control**: Internal→ROS, ROS→Internal, or Bidirectional
+  - **Rate limiting**: Prevent flooding DDS with high-frequency internal data
+  - **QoS mapping**: Internal QoS translated to DDS QoS profiles
+  - **Statistics tracking**: Messages bridged, dropped, errors
 
 ### Actions and services
 
@@ -34,6 +67,12 @@ The compatibility module is responsible for mirroring internal state into real R
 
 - For each exposed topic, the compatibility layer owns the publisher/subscriber handles and handles serialization using generated message bindings.
 - Parameters live in a typed internal store but are mirrored to ROS so `ros2 param` works; updates go through validation hooks before applying.
+
+### Backend modes
+
+The `rus-ros2` crate supports multiple backends:
+- **Stub mode** (default): Development without ROS 2 installed - logs operations but doesn't communicate
+- **rclrs mode** (planned): Full ROS 2 integration via ros2-rust bindings
 
 ## Topic exposure patterns
 

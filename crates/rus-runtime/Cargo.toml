@@ -17,10 +17,14 @@ rus-executor.workspace = true
 rus-config.workspace = true
 rus-health.workspace = true
 rus-logging.workspace = true
+rus-ros2.workspace = true
 tokio.workspace = true
+tokio-util.workspace = true
 clap.workspace = true
 anyhow.workspace = true
 tracing.workspace = true
+parking_lot.workspace = true
+async-trait.workspace = true
 
 [dev-dependencies]
 tempfile = "3.10"

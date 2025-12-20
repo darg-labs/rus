@@ -10,21 +10,41 @@ Robotics teams routinely hit the same limits: DDS overhead on high-rate sensors,
 - **Rust on the inside** – zero-copy internal bus, typed components, structured logging, and strict concurrency.
 - **Cognitive & learning layers** – skills, planners, LLM/SLM/ASP routing, and continuous improvement are baked in rather than bolted on.
 
+## Current Status
+
+**Phase 1: Core Infrastructure** ✅ Complete
+**Phase 2: ROS 2 Compatibility** ✅ Complete (248 tests passing)
+
 ## Roadmap
 
 See **[ROADMAP.md](ROADMAP.md)** for the complete implementation plan organized into 9 phases:
 
-| Phase | Focus | Key Milestone |
-|-------|-------|---------------|
-| 1 | Core Infrastructure | Runtime with component execution |
-| 2 | ROS 2 Compatibility | All compatibility tests pass |
-| 3 | Skills & Plans | Task execution via ROS actions |
-| 4 | Security | Production-ready hardening |
-| 5 | Reasoning Router | Multi-backend LLM/SLM routing |
-| 6 | ASP Integration | Constraint-satisfying planning |
-| 7 | Continuous Learning | Experience capture and model deployment |
-| 8 | Tooling | Developer tools and examples |
-| 9 | Validation | Benchmarks and proof of claims |
+| Phase | Focus | Status | Key Milestone |
+|-------|-------|--------|---------------|
+| 1 | Core Infrastructure | ✅ | Runtime with component execution |
+| 2 | ROS 2 Compatibility | ✅ | All compatibility tests pass |
+| 3 | Skills & Plans | ⬜ | Task execution via ROS actions |
+| 4 | Security | ⬜ | Production-ready hardening |
+| 5 | Reasoning Router | ⬜ | Multi-backend LLM/SLM routing |
+| 6 | ASP Integration | ⬜ | Constraint-satisfying planning |
+| 7 | Continuous Learning | ⬜ | Experience capture and model deployment |
+| 8 | Tooling | ⬜ | Developer tools and examples |
+| 9 | Validation | ⬜ | Benchmarks and proof of claims |
+
+## Crates
+
+| Crate | Description |
+|-------|-------------|
+| `rus-runtime` | Main binary and runtime orchestration |
+| `rus-core` | Component trait, messages, context |
+| `rus-bus` | Zero-copy internal message bus |
+| `rus-executor` | Priority-based executor pools |
+| `rus-config` | Manifest parsing (`robot.toml`) |
+| `rus-health` | Health monitoring, watchdogs, deadlines |
+| `rus-logging` | Structured logging with secret redaction |
+| `rus-derive` | Procedural macros for Message trait |
+| `rus-ros2` | ROS 2 compatibility bridge |
+| `rus-compat-tests` | ROS 2 compatibility test suite |
 
 ## High-level architecture
 

@@ -1,0 +1,38 @@
+[package]
+name = "rus-ros2"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "ROS 2 compatibility layer for the RUS runtime"
+
+[features]
+default = ["stub"]
+# Stub mode for development without ROS 2
+stub = []
+# Full ROS 2 integration via rclrs (requires ROS 2 installation)
+# rclrs = ["dep:rclrs"]
+
+[dependencies]
+rus-core.workspace = true
+rus-bus.workspace = true
+rus-config.workspace = true
+rus-health.workspace = true
+
+tokio.workspace = true
+tokio-util.workspace = true
+async-trait.workspace = true
+thiserror.workspace = true
+anyhow.workspace = true
+tracing.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+parking_lot.workspace = true
+dashmap.workspace = true
+uuid.workspace = true
+
+# Optional: ROS 2 Rust bindings (uncomment when ready)
+# rclrs = { version = "0.4", optional = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util", "macros"] }
