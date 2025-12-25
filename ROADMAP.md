@@ -57,18 +57,18 @@ This document outlines the implementation roadmap for the RUS Runtime. Each phas
 
 | Task | Status | Description |
 |------|--------|-------------|
-| `Skill` trait | :white_large_square: | Core skill abstraction with schema |
-| `SkillSchema` | :white_large_square: | JSON Schema generation for inputs/outputs |
-| `SafetyLevel` enum | :white_large_square: | ReadOnly, LowRisk, HighRisk, Critical |
-| `SkillHandle` | :white_large_square: | Status streams, result futures, cancellation |
-| `SkillManager` | :white_large_square: | Skill registry and invocation |
-| Plan schema | :white_large_square: | Versioned plan document structure |
-| Plan validator | :white_large_square: | Schema and skill reference validation |
-| Plan executor | :white_large_square: | Sequential execution with pre/postconditions |
-| Skill ↔ Action bridge | :white_large_square: | Map skills to ROS actions bidirectionally |
-| Built-in skills | :white_large_square: | `echo`, `wait`, `log` for testing |
+| `Skill` trait | :white_check_mark: | Core skill abstraction with schema |
+| `SkillSchema` | :white_check_mark: | JSON Schema generation for inputs/outputs |
+| `SafetyLevel` enum | :white_check_mark: | ReadOnly, LowRisk, HighRisk, Critical |
+| `SkillHandle` | :white_check_mark: | Status streams, result futures, cancellation |
+| `SkillManager` | :white_check_mark: | Skill registry and invocation |
+| Plan schema | :white_check_mark: | Versioned plan document structure |
+| Plan validator | :white_check_mark: | Schema and skill reference validation |
+| Plan executor | :white_check_mark: | Sequential execution with pre/postconditions |
+| Skill ↔ Action bridge | :white_check_mark: | Map skills to ROS actions bidirectionally |
+| Built-in skills | :white_check_mark: | `echo`, `wait`, `log` for testing |
 
-**Milestone**: Skills can be invoked via ROS actions. Plans execute with precondition checking.
+**Milestone**: Skills can be invoked via ROS actions. Plans execute with precondition checking. :white_check_mark:
 
 ---
 

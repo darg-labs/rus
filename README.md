@@ -14,6 +14,7 @@ Robotics teams routinely hit the same limits: DDS overhead on high-rate sensors,
 
 **Phase 1: Core Infrastructure** ✅ Complete
 **Phase 2: ROS 2 Compatibility** ✅ Complete (248 tests passing)
+**Phase 3: Skills & Plan Execution** ✅ Complete (301 tests passing)
 
 ## Roadmap
 
@@ -23,7 +24,7 @@ See **[ROADMAP.md](ROADMAP.md)** for the complete implementation plan organized 
 |-------|-------|--------|---------------|
 | 1 | Core Infrastructure | ✅ | Runtime with component execution |
 | 2 | ROS 2 Compatibility | ✅ | All compatibility tests pass |
-| 3 | Skills & Plans | ⬜ | Task execution via ROS actions |
+| 3 | Skills & Plans | ✅ | Task execution via ROS actions |
 | 4 | Security | ⬜ | Production-ready hardening |
 | 5 | Reasoning Router | ⬜ | Multi-backend LLM/SLM routing |
 | 6 | ASP Integration | ⬜ | Constraint-satisfying planning |
@@ -44,6 +45,7 @@ See **[ROADMAP.md](ROADMAP.md)** for the complete implementation plan organized 
 | `rus-logging` | Structured logging with secret redaction |
 | `rus-derive` | Procedural macros for Message trait |
 | `rus-ros2` | ROS 2 compatibility bridge |
+| `rus-skills` | Skill system and plan execution |
 | `rus-compat-tests` | ROS 2 compatibility test suite |
 
 ## High-level architecture

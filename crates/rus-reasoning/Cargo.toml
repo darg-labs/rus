@@ -1,0 +1,38 @@
+[package]
+name = "rus-reasoning"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "LLM-based reasoning router for RUS runtime - natural language to skill execution"
+
+[dependencies]
+rus-core.workspace = true
+rus-skills.workspace = true
+rus-security.workspace = true
+tokio.workspace = true
+async-trait.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+parking_lot.workspace = true
+dashmap.workspace = true
+uuid.workspace = true
+chrono.workspace = true
+futures.workspace = true
+
+# HTTP client for LLM APIs
+reqwest = { version = "0.11", features = ["json", "stream"] }
+
+# Streaming support
+tokio-stream = "0.1"
+async-stream = "0.3"
+
+# Retry and backoff
+backoff = { version = "0.4", features = ["tokio"] }
+
+[dev-dependencies]
+tempfile = "3.10"
+tokio = { workspace = true, features = ["test-util"] }
+wiremock = "0.5"
