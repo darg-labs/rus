@@ -1,5 +1,7 @@
 # Continuous Learning and Resource Isolation
 
+> **Implementation Status**: ✅ Complete - See `rus-learning` crate
+
 The runtime collects experience data and deploys updated models without jeopardizing safety-critical workloads. This document explains the pipeline, data formats, and safeguards.
 
 ## Event capture
@@ -51,4 +53,42 @@ The runtime collects experience data and deploys updated models without jeopardi
 - Disk budgets are enforced; when storage exceeds thresholds, the logger starts dropping least-recent episodes while emitting warnings.
 - All heavy analytics (dataset building, model training) happens offline; on-robot components only perform lightweight feature extraction.
 
-This approach keeps the “continuous learning” promise without risking missed deadlines or runaway storage usage on production robots.
+This approach keeps the "continuous learning" promise without risking missed deadlines or runaway storage usage on production robots.
+
+## Implementation Details
+
+The `rus-learning` crate provides:
+
+### Core Types
+
+| Type | Description |
+|------|-------------|
+| `ExperienceLogger` | Event capture with bounded buffer and backpressure |
+| `LearningEvent` | Union type for all event kinds |
+| `Episode` | Structured episode record with metadata |
+| `EpisodeStore` | Persistent storage with compression |
+| `ModelRegistry` | Model artifact versioning and activation |
+| `ShadowMode` | A/B testing for model deployment |
+
+### Event Types
+
+- `SkillEvent` - Skill start/complete/fail/cancel with timing
+- `PlanEvent` - Plan execution lifecycle and step progress
+- `ReasoningEvent` - LLM/SLM calls with token usage
+- `ObservationEvent` - Sensor readings and state changes
+- `InteractionEvent` - User input and system responses
+- `SystemEvent` - Lifecycle transitions and errors
+
+### Storage Features
+
+- Gzip compression for episode files
+- Rolling cleanup by count, age, and size
+- Pseudonymization for sensitive data export
+- JSON serialization with schema versioning
+
+### Model Management
+
+- Semantic versioning (`ModelVersion`)
+- SHA-256 checksums for integrity
+- Input/output schema compatibility tracking
+- Shadow mode with comparison statistics

@@ -93,6 +93,47 @@ The `rus-ros2` crate supports multiple backends:
 
 This architecture allows teams to keep the ROS interface surface stable while optimizing everything behind it.
 
+## Cognitive layer
+
+The cognitive layer provides high-level reasoning and learning capabilities:
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                     Cognitive Layer                          │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐          │
+│  │rus-reasoning│  │   rus-asp   │  │rus-learning │          │
+│  │   Router    │  │   Solver    │  │   Logger    │          │
+│  └──────┬──────┘  └──────┬──────┘  └──────┬──────┘          │
+│         │                │                │                  │
+│  ┌──────┴────────────────┴────────────────┴──────┐          │
+│  │              rus-skills (Plan Executor)       │          │
+│  └───────────────────────┬───────────────────────┘          │
+└──────────────────────────┼───────────────────────────────────┘
+                           │
+                   ┌───────┴───────┐
+                   │  Components   │
+                   └───────────────┘
+```
+
+### Crate responsibilities
+
+| Crate | Role |
+|-------|------|
+| `rus-skills` | Skill trait, plan execution, preconditions/postconditions |
+| `rus-reasoning` | Multi-backend LLM/SLM routing with failover |
+| `rus-asp` | Answer Set Programming for constraint-satisfying plans |
+| `rus-learning` | Experience capture, episode storage, model registry |
+| `rus-security` | Authorization, audit logging, secret management |
+
+### Data flow
+
+1. Natural language goals arrive via ROS service or internal API
+2. Reasoning router selects backend (LLM, SLM, or Hybrid LLM+ASP)
+3. ASP solver generates constraint-satisfying plans when needed
+4. Plan executor invokes skills with pre/postcondition checking
+5. Experience logger captures all events for continuous learning
+6. Model registry manages versioned models with shadow mode testing
+
 ## Compatibility guarantee
 
 ROS 2 compatibility is not aspirational—it is enforced through an **automated compatibility test suite** that validates:

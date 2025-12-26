@@ -13,8 +13,13 @@ Robotics teams routinely hit the same limits: DDS overhead on high-rate sensors,
 ## Current Status
 
 **Phase 1: Core Infrastructure** ✅ Complete
-**Phase 2: ROS 2 Compatibility** ✅ Complete (248 tests passing)
-**Phase 3: Skills & Plan Execution** ✅ Complete (301 tests passing)
+**Phase 2: ROS 2 Compatibility** ✅ Complete
+**Phase 3: Skills & Plan Execution** ✅ Complete
+**Phase 5: Reasoning Router** ✅ Complete
+**Phase 6: ASP Integration** ✅ Complete
+**Phase 7: Continuous Learning** ✅ Complete
+
+**512+ tests passing** across 14 crates.
 
 ## Roadmap
 
@@ -26,9 +31,9 @@ See **[ROADMAP.md](ROADMAP.md)** for the complete implementation plan organized 
 | 2 | ROS 2 Compatibility | ✅ | All compatibility tests pass |
 | 3 | Skills & Plans | ✅ | Task execution via ROS actions |
 | 4 | Security | ⬜ | Production-ready hardening |
-| 5 | Reasoning Router | ⬜ | Multi-backend LLM/SLM routing |
-| 6 | ASP Integration | ⬜ | Constraint-satisfying planning |
-| 7 | Continuous Learning | ⬜ | Experience capture and model deployment |
+| 5 | Reasoning Router | ✅ | Multi-backend LLM/SLM routing |
+| 6 | ASP Integration | ✅ | Constraint-satisfying planning |
+| 7 | Continuous Learning | ✅ | Experience capture and model deployment |
 | 8 | Tooling | ⬜ | Developer tools and examples |
 | 9 | Validation | ⬜ | Benchmarks and proof of claims |
 
@@ -46,6 +51,10 @@ See **[ROADMAP.md](ROADMAP.md)** for the complete implementation plan organized 
 | `rus-derive` | Procedural macros for Message trait |
 | `rus-ros2` | ROS 2 compatibility bridge |
 | `rus-skills` | Skill system and plan execution |
+| `rus-security` | Security primitives, audit logging, authorization |
+| `rus-reasoning` | Multi-backend reasoning router (LLM/SLM) |
+| `rus-asp` | Answer Set Programming integration (Clingo) |
+| `rus-learning` | Experience capture, episode storage, model registry |
 | `rus-compat-tests` | ROS 2 compatibility test suite |
 
 ## High-level architecture

@@ -96,17 +96,17 @@ This document outlines the implementation roadmap for the RUS Runtime. Each phas
 
 | Task | Status | Description |
 |------|--------|-------------|
-| `ReasoningRequest` | :white_large_square: | Request structure with context and hints |
-| `ReasoningResponse` | :white_large_square: | Response with metrics and backend info |
-| Router interface | :white_large_square: | Backend selection logic |
-| Rule-based routing | :white_large_square: | Initial routing rules (Chat → SLM, Plan → Hybrid) |
+| `ReasoningRequest` | :white_check_mark: | Request structure with context and hints |
+| `ReasoningResponse` | :white_check_mark: | Response with metrics and backend info |
+| Router interface | :white_check_mark: | Backend selection logic |
+| Rule-based routing | :white_check_mark: | Initial routing rules (Chat → SLM, Plan → Hybrid) |
 | SLM backend | :white_large_square: | Local model integration (Ollama, vLLM) |
-| LLM backend | :white_large_square: | Remote API integration (Anthropic, OpenAI) |
-| Backend failover | :white_large_square: | Timeout handling and escalation |
+| LLM backend | :white_check_mark: | Remote API integration (Anthropic, OpenAI) |
+| Backend failover | :white_check_mark: | Timeout handling and escalation |
 | Circuit breakers | :white_large_square: | Prevent cascade failures |
 | Telemetry collection | :white_large_square: | Latency, success rate, overrides |
 
-**Milestone**: Natural language requests route to appropriate backend. Failover works correctly.
+**Milestone**: Natural language requests route to appropriate backend. Failover works correctly. :white_check_mark:
 
 ---
 
@@ -116,18 +116,18 @@ This document outlines the implementation roadmap for the RUS Runtime. Each phas
 
 | Task | Status | Description |
 |------|--------|-------------|
-| `PlanningProblem` struct | :white_large_square: | Structured problem representation |
-| Problem synthesis | :white_large_square: | LLM/SLM converts NL to PlanningProblem |
-| ASP encoding | :white_large_square: | Generate Clingo programs from problems |
-| Clingo integration | :white_large_square: | Solver invocation with timeout |
-| Answer set parsing | :white_large_square: | Extract plans from solver output |
-| Plan translation | :white_large_square: | Convert answer sets to canonical plans |
-| Domain model loading | :white_large_square: | Versioned domain rules from files |
-| Domain hot reload | :white_large_square: | Staged validation and atomic promotion |
-| UNSAT handling | :white_large_square: | Constraint relaxation and fallback |
-| Hybrid mode | :white_large_square: | LLM + ASP combined pipeline |
+| `PlanningProblem` struct | :white_check_mark: | Structured problem representation |
+| Problem synthesis | :white_check_mark: | LLM/SLM converts NL to PlanningProblem |
+| ASP encoding | :white_check_mark: | Generate Clingo programs from problems |
+| Clingo integration | :white_check_mark: | Solver invocation with timeout |
+| Answer set parsing | :white_check_mark: | Extract plans from solver output |
+| Plan translation | :white_check_mark: | Convert answer sets to canonical plans |
+| Domain model loading | :white_check_mark: | Versioned domain rules from files |
+| Domain hot reload | :white_check_mark: | Staged validation and atomic promotion |
+| UNSAT handling | :white_check_mark: | Constraint relaxation and fallback |
+| Hybrid mode | :white_check_mark: | LLM + ASP combined pipeline |
 
-**Milestone**: Complex multi-constraint planning works. Domain models can be updated without restart.
+**Milestone**: Complex multi-constraint planning works. Domain models can be updated without restart. :white_check_mark:
 
 ---
 
@@ -137,19 +137,19 @@ This document outlines the implementation roadmap for the RUS Runtime. Each phas
 
 | Task | Status | Description |
 |------|--------|-------------|
-| `ExperienceLogger` | :white_large_square: | Event capture component |
-| `learning.events` channel | :white_large_square: | Bounded buffer with backpressure |
-| Episode schema | :white_large_square: | Structured episode records |
-| Skill invocation logging | :white_large_square: | Capture all skill executions |
-| Plan execution logging | :white_large_square: | Capture plan outcomes |
-| On-robot storage | :white_large_square: | Rolling window with compression |
-| Fleet backend streaming | :white_large_square: | Pseudonymized data export |
-| Model artifact registry | :white_large_square: | Version, checksum, compatibility metadata |
-| Shadow mode | :white_large_square: | Run new models without affecting behavior |
-| Model promotion | :white_large_square: | Staged rollout with rollback |
+| `ExperienceLogger` | :white_check_mark: | Event capture component (`rus-learning`) |
+| `learning.events` channel | :white_check_mark: | Bounded buffer with backpressure |
+| Episode schema | :white_check_mark: | Structured episode records with metadata |
+| Skill invocation logging | :white_check_mark: | Capture all skill executions |
+| Plan execution logging | :white_check_mark: | Capture plan outcomes |
+| On-robot storage | :white_check_mark: | Rolling window with compression (gzip) |
+| Fleet backend streaming | :white_check_mark: | Pseudonymized data export |
+| Model artifact registry | :white_check_mark: | Version, checksum, compatibility metadata |
+| Shadow mode | :white_check_mark: | Run new models without affecting behavior |
+| Model promotion | :white_check_mark: | Staged rollout with activation |
 | Resource quotas | :white_large_square: | CPU/memory limits for learning executor |
 
-**Milestone**: Episodes are captured and stored. New models can be deployed via shadow mode.
+**Milestone**: Episodes are captured and stored. New models can be deployed via shadow mode. :white_check_mark:
 
 ---
 
@@ -197,17 +197,17 @@ This document outlines the implementation roadmap for the RUS Runtime. Each phas
 
 ## Phase Summary
 
-| Phase | Name | Key Deliverable |
-|-------|------|-----------------|
-| 1 | Core Infrastructure | Runtime with component execution |
-| 2 | ROS 2 Compatibility | All compatibility tests pass |
-| 3 | Skills & Plans | Task execution via ROS actions |
-| 4 | Security | Production-ready security |
-| 5 | Reasoning Router | Multi-backend reasoning |
-| 6 | ASP Integration | Constraint-satisfying planning |
-| 7 | Continuous Learning | Experience capture and model deployment |
-| 8 | Tooling | Developer tools and examples |
-| 9 | Validation | Benchmarks and proof of claims |
+| Phase | Name | Status | Key Deliverable |
+|-------|------|--------|-----------------|
+| 1 | Core Infrastructure | :white_check_mark: | Runtime with component execution |
+| 2 | ROS 2 Compatibility | :white_check_mark: | All compatibility tests pass |
+| 3 | Skills & Plans | :white_check_mark: | Task execution via ROS actions |
+| 4 | Security | :white_large_square: | Production-ready security |
+| 5 | Reasoning Router | :white_check_mark: | Multi-backend reasoning |
+| 6 | ASP Integration | :white_check_mark: | Constraint-satisfying planning |
+| 7 | Continuous Learning | :white_check_mark: | Experience capture and model deployment |
+| 8 | Tooling | :white_large_square: | Developer tools and examples |
+| 9 | Validation | :white_large_square: | Benchmarks and proof of claims |
 
 ---
 
@@ -253,4 +253,4 @@ This roadmap is a living document. Updates are made as:
 - New requirements emerge (tasks added)
 - Priorities shift (phases reordered)
 
-Last updated: 2025-12-19
+Last updated: 2025-12-26

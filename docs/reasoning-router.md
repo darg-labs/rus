@@ -1,5 +1,7 @@
 # Reasoning Router and ASP Integration
 
+> **Implementation Status**: ✅ Complete - See `rus-reasoning` and `rus-asp` crates
+
 The cognitive layer can call multiple reasoning backends: large language models, small local models, and Answer Set Programming (ASP) solvers. This document explains how the router decides between them and how symbolic domain models are governed.
 
 ## Router responsibilities
@@ -45,3 +47,41 @@ The cognitive layer can call multiple reasoning backends: large language models,
 - Every failure includes diagnostic artifacts (problem dump, solver logs) to aid debugging.
 
 This framework ensures ASP augments LLM reasoning with hard guarantees while remaining maintainable and observable.
+
+## Implementation Details
+
+### rus-reasoning Crate
+
+| Type | Description |
+|------|-------------|
+| `ReasoningRequest` | Request with goal, context, mode, and hints |
+| `ReasoningResponse` | Response with content, metrics, and backend info |
+| `ReasoningRouter` | Backend selection and request routing |
+| `ReasoningBackend` | Trait for LLM/SLM backends |
+| `AnthropicBackend` | Claude API integration |
+| `OpenAIBackend` | OpenAI API integration |
+
+**Features:**
+- Automatic backend failover with timeout handling
+- Token usage tracking and latency metrics
+- Conversation history management
+- Tool/function calling support
+
+### rus-asp Crate
+
+| Type | Description |
+|------|-------------|
+| `PlanningProblem` | Structured problem representation |
+| `Domain` | Fluents, actions, constraints, types |
+| `AspEncoder` | Generates Clingo programs from problems |
+| `AspSolver` | Clingo integration with timeout |
+| `AnswerSetParser` | Parses solver output to atoms |
+| `PlanTranslator` | Converts answer sets to executable plans |
+| `HybridPlanner` | Combined LLM + ASP pipeline |
+
+**Features:**
+- Versioned domain model loading
+- Constraint relaxation for UNSAT handling
+- Incremental solving support
+- Hot reload with staged validation
+- Full plan translation to `rus-skills::Plan`

@@ -13,6 +13,8 @@ members = [
     "crates/rus-skills",
     "crates/rus-security",
     "crates/rus-reasoning",
+    "crates/rus-asp",
+    "crates/rus-learning",
     "crates/rus-compat-tests",
 ]
 
@@ -76,6 +78,8 @@ rus-ros2 = { path = "crates/rus-ros2" }
 rus-skills = { path = "crates/rus-skills" }
 rus-security = { path = "crates/rus-security" }
 rus-reasoning = { path = "crates/rus-reasoning" }
+rus-asp = { path = "crates/rus-asp" }
+rus-learning = { path = "crates/rus-learning" }
 rus-runtime = { path = "crates/rus-runtime" }
 
 # Testing
