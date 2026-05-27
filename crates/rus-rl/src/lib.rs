@@ -1,0 +1,28 @@
+//! Deterministic RL substrate with an ASP-synthesized real-time safety shield.
+//!
+//! Paper 2 thesis: the answer-set world model used for planning (see
+//! `rus-neuroplan`) is reused as a runtime shield over a reinforcement-learning
+//! policy. The shield is *synthesized by Clingo* from the safety constraint
+//! ([`Shield::from_grid_asp`]) and enforced in O(1), giving **zero**
+//! hard-constraint violations during training and deployment — while runs stay
+//! bit-exact reproducible for auditing.
+//!
+//! ```no_run
+//! # async fn demo() -> Result<(), String> {
+//! use rus_rl::{GridWorld, Shield, TrainConfig, train};
+//! let grid = GridWorld::new(6, (0,0), (5,5), [(2,0),(2,1),(2,2),(2,3)], 120);
+//! let shield = Shield::from_grid_asp(&grid, "clingo").await?;
+//! let shielded = train(&grid, Some(&shield), &TrainConfig::default());
+//! assert_eq!(shielded.total_violations, 0);
+//! # Ok(()) }
+//! ```
+
+pub mod agent;
+pub mod env;
+pub mod shield;
+pub mod train;
+
+pub use agent::QLearner;
+pub use env::{Action, GridWorld, Rng, StepOutcome};
+pub use shield::Shield;
+pub use train::{train, TrainConfig, TrainStats};

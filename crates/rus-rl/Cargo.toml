@@ -1,0 +1,18 @@
+[package]
+name = "rus-rl"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Deterministic RL substrate with an ASP-synthesized real-time safety shield (Paper 2)"
+
+[dependencies]
+rus-asp.workspace = true
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+tracing-subscriber.workspace = true

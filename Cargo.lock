@@ -1630,6 +1630,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "rus-rl"
+version = "0.1.0"
+dependencies = [
+ "rus-asp",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
 name = "rus-ros2"
 version = "0.1.0"
 dependencies = [

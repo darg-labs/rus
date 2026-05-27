@@ -16,6 +16,7 @@ members = [
     "crates/rus-asp",
     "crates/rus-neuroplan",
     "crates/rus-bench",
+    "crates/rus-rl",
     "crates/rus-learning",
     "crates/rus-compat-tests",
 ]
@@ -82,6 +83,7 @@ rus-security = { path = "crates/rus-security" }
 rus-reasoning = { path = "crates/rus-reasoning" }
 rus-asp = { path = "crates/rus-asp" }
 rus-neuroplan = { path = "crates/rus-neuroplan" }
+rus-rl = { path = "crates/rus-rl" }
 rus-learning = { path = "crates/rus-learning" }
 rus-runtime = { path = "crates/rus-runtime" }
 

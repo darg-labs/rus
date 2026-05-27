@@ -86,3 +86,13 @@ pub fn append_jsonl(path: &Path, rows: &[BaselineResult]) -> std::io::Result<()>
     }
     Ok(())
 }
+
+/// Truncate (or create) the output file so a run starts fresh, then results are
+/// appended incrementally — so a long run's progress survives interruption.
+pub fn truncate(path: &Path) -> std::io::Result<()> {
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent)?;
+    }
+    std::fs::File::create(path)?;
+    Ok(())
+}

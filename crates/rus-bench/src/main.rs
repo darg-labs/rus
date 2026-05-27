@@ -82,6 +82,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         selected_baselines.iter().map(|b| b.label()).collect::<Vec<_>>()
     );
 
+    // Start the output fresh, then append each row as it completes so progress
+    // survives interruption of a long matrix run.
+    metrics::truncate(&args.out)?;
     let mut all_rows = Vec::new();
 
     for model in &models {
@@ -108,6 +111,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                         };
                         let row = baselines::run(baseline, &ctx, &domain, task).await;
                         println!("  {}", row.summary());
+                        // Append immediately (incremental, crash-safe).
+                        let _ = metrics::append_jsonl(&args.out, std::slice::from_ref(&row));
                         all_rows.push(row);
                         if args.delay_ms > 0 {
                             tokio::time::sleep(std::time::Duration::from_millis(args.delay_ms))
@@ -119,7 +124,6 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
     }
 
-    metrics::append_jsonl(&args.out, &all_rows)?;
     println!("\nwrote {} rows to {}", all_rows.len(), args.out.display());
     print_aggregate(&all_rows);
     Ok(())
