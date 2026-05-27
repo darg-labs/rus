@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Shim: expose the pip-installed pyclingo (no sudo needed) as a `clingo` CLI.
+# rus-asp shells out to this binary; point SolverConfig::with_clingo_path here,
+# or add tools/ to PATH. Output format matches the native clingo CLI.
+exec /home/dipankar/Code/rus/.venv-bench/bin/python -m clingo "$@"

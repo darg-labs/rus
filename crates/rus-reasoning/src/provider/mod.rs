@@ -4,10 +4,12 @@
 
 mod anthropic;
 mod mock;
+mod ollama;
 mod types;
 
 pub use anthropic::AnthropicProvider;
 pub use mock::MockProvider;
+pub use ollama::{OllamaProvider, DEFAULT_OLLAMA_BASE_URL, DEFAULT_OLLAMA_MODEL};
 pub use types::*;
 
 use crate::error::ReasoningResult;

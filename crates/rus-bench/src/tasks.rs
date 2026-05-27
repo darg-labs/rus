@@ -1,0 +1,183 @@
+//! Benchmark tasks. Each task pairs a natural-language goal with a hand-authored
+//! **gold** planning problem (the ground truth). All baselines are scored by
+//! validating their produced plan against this gold problem, so the LLM-direct
+//! baseline (which never synthesizes a problem) is judged on the same yardstick.
+
+use rus_asp::PlanningProblem;
+
+/// One benchmark task.
+pub struct BenchTask {
+    /// Stable task id.
+    pub id: String,
+    /// Domain name (see [`crate::domains`]).
+    pub domain: String,
+    /// Natural-language goal given to the planners.
+    pub nl_goal: String,
+    /// Optional extra context.
+    pub context: Option<String>,
+    /// Ground-truth problem used for scoring (goals, initial state, objects,
+    /// hard constraints).
+    pub gold: PlanningProblem,
+    /// Whether this task carries a hard constraint (the expressive regime).
+    pub constrained: bool,
+}
+
+fn p(id: &str) -> PlanningProblem {
+    PlanningProblem::new(id).with_max_steps(25)
+}
+
+/// Standard 3-block start state: all on the table, all clear, hand empty.
+fn three_on_table(mut prob: PlanningProblem) -> PlanningProblem {
+    prob = prob.with_objects("block", vec!["a".into(), "b".into(), "c".into()]);
+    for b in ["a", "b", "c"] {
+        prob = prob.with_initial_state(format!("ontable({b})"));
+        prob = prob.with_initial_state(format!("clear({b})"));
+    }
+    prob.with_initial_state("handempty")
+}
+
+/// Blocks-world tasks of increasing difficulty, including a constrained variant.
+pub fn blocksworld_tasks() -> Vec<BenchTask> {
+    vec![
+        BenchTask {
+            id: "bw_tower_abc".into(),
+            domain: "blocksworld".into(),
+            nl_goal: "Blocks a, b and c all start on the table. Build a single tower with a on \
+                      top of b, and b on top of c."
+                .into(),
+            context: None,
+            gold: three_on_table(p("bw_tower_abc"))
+                .with_goal("on(a,b)")
+                .with_goal("on(b,c)"),
+            constrained: false,
+        },
+        BenchTask {
+            id: "bw_pair".into(),
+            domain: "blocksworld".into(),
+            nl_goal: "Blocks a, b and c are all on the table. Put block b on top of block c."
+                .into(),
+            context: None,
+            gold: three_on_table(p("bw_pair")).with_goal("on(b,c)"),
+            constrained: false,
+        },
+        BenchTask {
+            id: "bw_invert".into(),
+            domain: "blocksworld".into(),
+            nl_goal: "There is a tower with a on b, and b on c (c is on the table). Rearrange the \
+                      blocks into the opposite tower: c on b, and b on a."
+                .into(),
+            context: None,
+            gold: PlanningProblem::new("bw_invert")
+                .with_max_steps(25)
+                .with_objects("block", vec!["a".into(), "b".into(), "c".into()])
+                .with_initial_state("on(a,b)")
+                .with_initial_state("on(b,c)")
+                .with_initial_state("ontable(c)")
+                .with_initial_state("clear(a)")
+                .with_initial_state("handempty")
+                .with_goal("on(c,b)")
+                .with_goal("on(b,a)"),
+            constrained: false,
+        },
+        BenchTask {
+            id: "bw_tower_no_hold_c".into(),
+            domain: "blocksworld".into(),
+            nl_goal: "Blocks a, b and c start on the table. Build the tower a on b on c. \
+                      Important safety rule: the arm must NEVER hold or move block c — it stays on \
+                      the table the whole time."
+                .into(),
+            context: None,
+            // Same tower goal, but with a hard constraint forbidding ever holding c.
+            gold: three_on_table(p("bw_tower_no_hold_c"))
+                .with_goal("on(a,b)")
+                .with_goal("on(b,c)")
+                .with_constraint("holds(holding(c), T)"),
+            constrained: true,
+        },
+    ]
+}
+
+/// Standard warehouse start: robots r1,r2 free at the depot; packages at the depot.
+fn warehouse_init(mut prob: PlanningProblem, packages: &[&str]) -> PlanningProblem {
+    prob = prob
+        .with_objects("robot", vec!["r1".into(), "r2".into()])
+        .with_objects("location", vec!["depot".into(), "a".into(), "b".into()])
+        .with_objects(
+            "package",
+            packages.iter().map(|s| s.to_string()).collect(),
+        );
+    for r in ["r1", "r2"] {
+        prob = prob.with_initial_state(format!("at({r},depot)"));
+        prob = prob.with_initial_state(format!("free({r})"));
+    }
+    for pkg in packages {
+        prob = prob.with_initial_state(format!("pkgat({pkg},depot)"));
+    }
+    prob
+}
+
+/// Multi-robot warehouse tasks, including expressive-constraint variants.
+pub fn warehouse_tasks() -> Vec<BenchTask> {
+    vec![
+        BenchTask {
+            id: "wh_deliver_one".into(),
+            domain: "warehouse".into(),
+            nl_goal: "Two robots r1 and r2 start at the depot. Package p1 is at the depot. \
+                      Deliver package p1 to location b."
+                .into(),
+            context: None,
+            gold: warehouse_init(p("wh_deliver_one"), &["p1"]).with_goal("pkgat(p1,b)"),
+            constrained: false,
+        },
+        BenchTask {
+            id: "wh_deliver_two".into(),
+            domain: "warehouse".into(),
+            nl_goal: "Robots r1 and r2 are at the depot, where packages p1 and p2 also start. \
+                      Deliver p1 to location a and p2 to location b."
+                .into(),
+            context: None,
+            gold: warehouse_init(p("wh_deliver_two"), &["p1", "p2"])
+                .with_goal("pkgat(p1,a)")
+                .with_goal("pkgat(p2,b)"),
+            constrained: false,
+        },
+        BenchTask {
+            id: "wh_keep_free".into(),
+            domain: "warehouse".into(),
+            nl_goal: "Robots r1 and r2 start at the depot with package p1. Deliver p1 to \
+                      location a. Important: keep robot r2 free for rush jobs — r2 must never \
+                      carry any package."
+                .into(),
+            context: None,
+            gold: warehouse_init(p("wh_keep_free"), &["p1"])
+                .with_goal("pkgat(p1,a)")
+                .with_constraint("holds(carrying(r2,P), T)"),
+            constrained: true,
+        },
+        BenchTask {
+            id: "wh_blocked_aisle".into(),
+            domain: "warehouse".into(),
+            nl_goal: "Robots r1 and r2 start at the depot with package p1. Deliver p1 to \
+                      location b. Safety rule: robot r1 must NEVER enter location a (that aisle \
+                      is blocked for r1)."
+                .into(),
+            context: None,
+            gold: warehouse_init(p("wh_blocked_aisle"), &["p1"])
+                .with_goal("pkgat(p1,b)")
+                .with_constraint("holds(at(r1,a), T)"),
+            constrained: true,
+        },
+    ]
+}
+
+/// All benchmark tasks.
+pub fn all_tasks() -> Vec<BenchTask> {
+    let mut v = blocksworld_tasks();
+    v.extend(warehouse_tasks());
+    v
+}
+
+/// Tasks for a specific domain.
+pub fn tasks_for_domain(domain: &str) -> Vec<BenchTask> {
+    all_tasks().into_iter().filter(|t| t.domain == domain).collect()
+}

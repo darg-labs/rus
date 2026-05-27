@@ -59,16 +59,21 @@ impl Fluent {
     }
 
     /// Generate ASP representation.
+    ///
+    /// Fluents are vocabulary only — the `holds`/inertia machinery does not need
+    /// a `fluent/1` predicate, and `#fluent(...)` is **not** a valid clingo
+    /// directive (it aborts program loading). So we emit a documentation comment
+    /// recording the fluent's signature.
     pub fn to_asp(&self) -> String {
         if self.parameters.is_empty() {
-            format!("#fluent({}).", self.name)
+            format!("% fluent: {}/0", self.name)
         } else {
             let params: Vec<String> = self
                 .parameters
                 .iter()
                 .map(|p| p.type_name.clone())
                 .collect();
-            format!("#fluent({}({})).", self.name, params.join(", "))
+            format!("% fluent: {}({}) [{}-ary]", self.name, params.join(", "), self.parameters.len())
         }
     }
 }
@@ -511,8 +516,12 @@ impl Domain {
         parts.push("holds(F, T+1) :- holds(F, T), not -holds(F, T+1), time(T), time(T+1).".to_string());
         parts.push("-holds(F, T+1) :- -holds(F, T), not holds(F, T+1), time(T), time(T+1).".to_string());
 
-        // Actions
-        if !self.actions.is_empty() {
+        // Actions. When raw ASP is supplied, the author owns the action rules
+        // (the structural encoder names parameters as constants, which cannot
+        // express object-quantified schemas), so we only emit structural action
+        // rules when there is no raw ASP. `actions`/`fluents` remain populated
+        // for vocabulary and grounding checks regardless.
+        if !self.actions.is_empty() && self.raw_asp.is_none() {
             parts.push("\n% Actions".to_string());
             for action in &self.actions {
                 parts.push(action.to_asp());

@@ -311,17 +311,16 @@ impl AnswerSetParser {
         })
     }
 
-    /// Parse answer number from "Answer: N".
+    /// Parse answer number from an `Answer:` line.
+    ///
+    /// Handles both native clingo (`Answer: 1`) and pyclingo, which appends a
+    /// timing suffix (`Answer: 1 (Time: 0.008s)`).
     fn parse_answer_number(&self, line: &str) -> AspResult<u32> {
-        let parts: Vec<&str> = line.split(':').collect();
-        if parts.len() >= 2 {
-            parts[1]
-                .trim()
-                .parse()
-                .map_err(|_| AspError::parse_error(format!("Invalid answer number: {}", line)))
-        } else {
-            Ok(1)
-        }
+        line.split(':')
+            .nth(1)
+            .and_then(|s| s.trim().split_whitespace().next())
+            .and_then(|tok| tok.parse().ok())
+            .ok_or_else(|| AspError::parse_error(format!("Invalid answer number: {}", line)))
     }
 
     /// Parse atoms from a line.
@@ -411,8 +410,14 @@ pub struct ParseResult {
 
 impl ParseResult {
     /// Check if the problem was satisfiable.
+    ///
+    /// Clingo prints `OPTIMUM FOUND` (not `SATISFIABLE`) for optimization
+    /// problems, and under a `--time-limit` interruption it may report a model
+    /// without a terminal status line. Any of these — an explicit `SATISFIABLE`,
+    /// a found optimum, or at least one answer set — means the problem is
+    /// satisfiable.
     pub fn is_satisfiable(&self) -> bool {
-        self.satisfiable.unwrap_or(false)
+        self.satisfiable == Some(true) || self.optimum_found || !self.answer_sets.is_empty()
     }
 
     /// Check if the problem was unsatisfiable.

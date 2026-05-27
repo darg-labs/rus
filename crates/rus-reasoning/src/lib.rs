@@ -40,7 +40,7 @@ pub use conversation::{Conversation, ConversationManager, ConversationRole, Mess
 pub use error::{ReasoningError, ReasoningResult};
 pub use provider::{
     ChatCompletion, ChatMessage, LlmConfig, LlmProvider, LlmRequest, LlmResponse,
-    MessageRole, MockProvider, StreamChunk, ToolChoice,
+    MessageRole, MockProvider, OllamaProvider, StreamChunk, ToolChoice,
 };
 pub use router::{ReasoningRouter, RouterConfig, RouterResponse};
 pub use security::{ReasoningSecurityGuard, SecurityConfig, ToolCallDecision};

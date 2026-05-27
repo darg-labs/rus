@@ -1,0 +1,24 @@
+[package]
+name = "rus-bench"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Benchmark harness for GROUND: domains, tasks, and baselines B0–B5"
+
+[[bin]]
+name = "rus-bench"
+path = "src/main.rs"
+
+[dependencies]
+rus-asp.workspace = true
+rus-reasoning.workspace = true
+rus-neuroplan.workspace = true
+rus-skills.workspace = true
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+clap.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+chrono.workspace = true

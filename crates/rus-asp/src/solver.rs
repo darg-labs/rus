@@ -37,6 +37,16 @@ pub struct SolverConfig {
 
     /// Keep temporary files for debugging.
     pub keep_temp_files: bool,
+
+    /// Anytime deadline in seconds passed to clingo's own `--time-limit`.
+    ///
+    /// When set, clingo stops gracefully at the deadline and reports the best
+    /// model found so far (for optimization) rather than being killed. Because
+    /// the solver only ever emits constraint-satisfying answer sets, an anytime
+    /// result is always a *valid* (if possibly suboptimal) plan. This is the
+    /// real-time / bounded-time guarantee. Distinct from [`timeout_secs`], which
+    /// is the hard tokio kill backstop.
+    pub time_limit_secs: Option<u64>,
 }
 
 /// Optimization mode for the solver.
@@ -66,6 +76,7 @@ impl Default for SolverConfig {
             optimization_mode: OptimizationMode::OptN,
             extra_args: Vec::new(),
             keep_temp_files: false,
+            time_limit_secs: None,
         }
     }
 }
@@ -107,6 +118,25 @@ impl SolverConfig {
         self
     }
 
+    /// Set an anytime deadline (clingo `--time-limit`). The tokio hard timeout
+    /// is automatically kept a few seconds above this so clingo can finish and
+    /// print its best-so-far model.
+    pub fn with_time_limit(mut self, secs: u64) -> Self {
+        self.time_limit_secs = Some(secs);
+        if self.timeout_secs <= secs {
+            self.timeout_secs = secs + 5;
+        }
+        self
+    }
+
+    /// The effective hard kill timeout for the tokio wrapper.
+    fn effective_timeout_secs(&self) -> u64 {
+        match self.time_limit_secs {
+            Some(limit) => self.timeout_secs.max(limit + 5),
+            None => self.timeout_secs,
+        }
+    }
+
     /// Build command arguments.
     fn build_args(&self) -> Vec<String> {
         let mut args = Vec::new();
@@ -117,6 +147,11 @@ impl SolverConfig {
         // Threads
         if self.threads > 1 {
             args.push(format!("-t{}", self.threads));
+        }
+
+        // Anytime deadline: clingo stops and reports best-so-far.
+        if let Some(limit) = self.time_limit_secs {
+            args.push(format!("--time-limit={}", limit));
         }
 
         // Optimization mode
@@ -288,8 +323,9 @@ impl AspSolver {
             stdin.shutdown().await?;
         }
 
-        // Wait with timeout
-        let timeout_duration = Duration::from_secs(self.config.timeout_secs);
+        // Wait with timeout (kept above any clingo --time-limit so clingo can
+        // print its best-so-far model rather than being killed mid-search).
+        let timeout_duration = Duration::from_secs(self.config.effective_timeout_secs());
 
         let output = match timeout(timeout_duration, child.wait_with_output()).await {
             Ok(Ok(output)) => output,
