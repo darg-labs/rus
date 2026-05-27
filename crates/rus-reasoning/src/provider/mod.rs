@@ -3,11 +3,13 @@
 //! Provides a unified interface for different LLM backends.
 
 mod anthropic;
+mod caching;
 mod mock;
 mod ollama;
 mod types;
 
 pub use anthropic::AnthropicProvider;
+pub use caching::{CacheMode, CachingProvider};
 pub use mock::MockProvider;
 pub use ollama::{OllamaProvider, DEFAULT_OLLAMA_BASE_URL, DEFAULT_OLLAMA_MODEL};
 pub use types::*;

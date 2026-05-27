@@ -270,7 +270,7 @@ pub struct LlmRequest {
 }
 
 /// Response from an LLM provider.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LlmResponse {
     /// Generated message.
     pub message: ChatMessage,

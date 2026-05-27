@@ -132,21 +132,86 @@ pub enum GroundOutcome {
     SynthesisFailed,
 }
 
-/// A machine-checkable certificate for a produced plan.
+/// A self-contained, machine-checkable certificate for a produced plan.
+///
+/// It records everything needed to *independently re-verify* the plan: the
+/// domain hash, the initial state, goals, hard constraints, objects, and the
+/// answer-set witness (the `occurs/2` atoms). [`Certificate::verify`] rebuilds
+/// the problem and re-runs the solver-backed validator — so a third party can
+/// confirm the plan is sound without trusting the planner.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Certificate {
     /// Domain name.
     pub domain: String,
     /// Stable hash of the domain's ASP encoding.
     pub domain_hash: String,
+    /// Initial-state facts (negated facts prefixed with `-`).
+    pub initial_state: Vec<String>,
     /// Required goals that the plan satisfies.
     pub satisfied_goals: Vec<String>,
+    /// Hard constraint expressions enforced.
+    pub constraints: Vec<String>,
+    /// Objects by type.
+    pub objects: std::collections::HashMap<String, Vec<String>>,
     /// The `occurs/2` atoms of the answer set (the witness).
     pub answer_atoms: Vec<String>,
     /// Whether the answer set was proven optimal.
     pub optimal: bool,
     /// Planning horizon used.
     pub horizon: u32,
+}
+
+impl Certificate {
+    /// Recover the plan steps from the answer-set witness.
+    pub fn plan_steps(&self) -> Vec<PlanStep> {
+        let mut steps: Vec<PlanStep> = self
+            .answer_atoms
+            .iter()
+            .filter_map(|s| rus_asp::Atom::parse(s).ok())
+            .filter(|a| a.predicate == "occurs" && a.arguments.len() == 2)
+            .filter_map(|a| {
+                a.arguments[1]
+                    .trim()
+                    .parse::<u32>()
+                    .ok()
+                    .map(|t| PlanStep::new(a.arguments[0].clone(), t))
+            })
+            .collect();
+        steps.sort_by_key(|s| s.time);
+        steps
+    }
+
+    /// Independently verify the certificate against `domain`: the domain hash
+    /// must match, and the recorded plan must validate (executable, achieves the
+    /// goals, respects the constraints) when re-checked by the solver.
+    pub async fn verify(&self, domain: &Domain, solver: &AspSolver) -> bool {
+        let mut hasher = DefaultHasher::new();
+        domain.to_asp().hash(&mut hasher);
+        if format!("{:016x}", hasher.finish()) != self.domain_hash {
+            return false;
+        }
+        let mut prob = PlanningProblem::new("verify");
+        for f in &self.initial_state {
+            prob = match f.strip_prefix('-') {
+                Some(p) => prob.with_initial_negation(p),
+                None => prob.with_initial_state(f),
+            };
+        }
+        for g in &self.satisfied_goals {
+            prob = prob.with_goal(g);
+        }
+        for c in &self.constraints {
+            prob = prob.with_constraint(c);
+        }
+        for (t, objs) in &self.objects {
+            prob = prob.with_objects(t, objs.clone());
+        }
+        prob.max_steps = self.horizon;
+        match solver.validate_plan(domain, &prob, &self.plan_steps()).await {
+            Ok(r) => r.valid,
+            Err(_) => false,
+        }
+    }
 }
 
 /// Per-attempt metrics (everything the benchmark records).
@@ -790,16 +855,101 @@ fn build_certificate(
         .map(|a| a.to_string())
         .collect();
 
+    let initial_state = problem
+        .initial_state
+        .iter()
+        .map(|s| {
+            if s.negated {
+                format!("-{}", s.predicate)
+            } else {
+                s.predicate.clone()
+            }
+        })
+        .collect();
+
     Certificate {
         domain: domain.name.clone(),
         domain_hash,
+        initial_state,
         satisfied_goals: problem
             .required_goals()
             .iter()
             .map(|g| g.predicate.clone())
             .collect(),
+        constraints: problem
+            .hard_constraints()
+            .iter()
+            .map(|c| c.expression.clone())
+            .collect(),
+        objects: problem.objects.clone(),
         answer_atoms,
         optimal: answer.optimal,
         horizon,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use rus_asp::{Fluent, SolverConfig};
+
+    fn switch_domain() -> Domain {
+        Domain::new("switch").with_fluent(Fluent::new("on")).with_raw_asp(
+            "action(flip).\n\
+             holds(on, T+1) :- occurs(flip, T), not holds(on, T), time(T), T < horizon.\n\
+             -holds(on, T+1) :- occurs(flip, T), holds(on, T), time(T), T < horizon.\n\
+             :- occurs(A, T), occurs(B, T), A != B.\n",
+        )
+    }
+
+    fn solver() -> AspSolver {
+        let clingo = std::env::var("CLINGO_PATH").unwrap_or_else(|_| "clingo".to_string());
+        AspSolver::with_config(SolverConfig::default().with_clingo_path(clingo)).unwrap()
+    }
+
+    fn switch_cert() -> Certificate {
+        let mut hasher = DefaultHasher::new();
+        switch_domain().to_asp().hash(&mut hasher);
+        Certificate {
+            domain: "switch".into(),
+            domain_hash: format!("{:016x}", hasher.finish()),
+            initial_state: vec![],
+            satisfied_goals: vec!["on".into()],
+            constraints: vec![],
+            objects: std::collections::HashMap::new(),
+            answer_atoms: vec!["occurs(flip, 0)".into()],
+            optimal: true,
+            horizon: 3,
+        }
+    }
+
+    #[tokio::test]
+    #[ignore = "requires clingo on PATH or CLINGO_PATH"]
+    async fn test_certificate_verify_good_and_tampered() {
+        let domain = switch_domain();
+        let solver = solver();
+
+        // A valid certificate verifies.
+        assert!(switch_cert().verify(&domain, &solver).await);
+
+        // Tampered domain hash fails fast.
+        let mut bad_hash = switch_cert();
+        bad_hash.domain_hash = "deadbeefdeadbeef".into();
+        assert!(!bad_hash.verify(&domain, &solver).await);
+
+        // An empty plan cannot achieve `on`.
+        let mut no_plan = switch_cert();
+        no_plan.answer_atoms = vec![];
+        assert!(!no_plan.verify(&domain, &solver).await);
+    }
+
+    #[test]
+    fn test_plan_steps_parses_witness() {
+        let mut c = switch_cert();
+        c.answer_atoms = vec!["occurs(stack(a,b), 2)".into(), "occurs(flip, 0)".into()];
+        let steps = c.plan_steps();
+        assert_eq!(steps.len(), 2);
+        assert_eq!(steps[0].action, "flip"); // sorted by time
+        assert_eq!(steps[1].action, "stack(a,b)");
     }
 }

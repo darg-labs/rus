@@ -39,8 +39,8 @@ pub mod tools;
 pub use conversation::{Conversation, ConversationManager, ConversationRole, Message};
 pub use error::{ReasoningError, ReasoningResult};
 pub use provider::{
-    ChatCompletion, ChatMessage, LlmConfig, LlmProvider, LlmRequest, LlmResponse,
-    MessageRole, MockProvider, OllamaProvider, StreamChunk, ToolChoice,
+    CacheMode, CachingProvider, ChatCompletion, ChatMessage, LlmConfig, LlmProvider, LlmRequest,
+    LlmResponse, MessageRole, MockProvider, OllamaProvider, StreamChunk, ToolChoice,
 };
 pub use router::{ReasoningRouter, RouterConfig, RouterResponse};
 pub use security::{ReasoningSecurityGuard, SecurityConfig, ToolCallDecision};
