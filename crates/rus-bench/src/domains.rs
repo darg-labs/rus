@@ -85,6 +85,10 @@ holds(carrying(R,P), T+1) :- occurs(load(R,P,X), T).
 holds(pkgat(P,X), T+1)     :- occurs(unload(R,P,X), T).
 holds(free(R), T+1)        :- occurs(unload(R,P,X), T).
 -holds(carrying(R,P), T+1) :- occurs(unload(R,P,X), T).
+% NOTE: objective is makespan only (set by the encoder). An idle robot may take
+% spurious moves that don't extend makespan, so action-count is not minimized;
+% compare plan quality by makespan, not raw action count. Adding a count term
+% slows the anytime solve materially, so it is intentionally omitted.
 "#;
 
 /// Multi-robot warehouse logistics: the expressive-constraint regime (capacity,

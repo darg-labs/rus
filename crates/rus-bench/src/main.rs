@@ -49,6 +49,9 @@ struct Args {
     /// Sampling temperature.
     #[arg(long, default_value_t = 0.2)]
     temperature: f32,
+    /// Delay between runs in milliseconds (paces the cloud API to avoid 429/5xx).
+    #[arg(long, default_value_t = 1500)]
+    delay_ms: u64,
 }
 
 #[tokio::main]
@@ -106,6 +109,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                         let row = baselines::run(baseline, &ctx, &domain, task).await;
                         println!("  {}", row.summary());
                         all_rows.push(row);
+                        if args.delay_ms > 0 {
+                            tokio::time::sleep(std::time::Duration::from_millis(args.delay_ms))
+                                .await;
+                        }
                     }
                 }
             }

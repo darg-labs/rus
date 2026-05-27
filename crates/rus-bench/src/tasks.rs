@@ -80,6 +80,34 @@ pub fn blocksworld_tasks() -> Vec<BenchTask> {
             constrained: false,
         },
         BenchTask {
+            id: "bw_reverse5".into(),
+            domain: "blocksworld".into(),
+            nl_goal: "There is a five-block tower: a on b, b on c, c on d, d on e, with e on the \
+                      table. Completely reverse it into the tower e on d on c on b on a, with a \
+                      on the table."
+                .into(),
+            context: None,
+            gold: PlanningProblem::new("bw_reverse5")
+                .with_max_steps(40)
+                .with_objects(
+                    "block",
+                    vec!["a".into(), "b".into(), "c".into(), "d".into(), "e".into()],
+                )
+                .with_initial_state("on(a,b)")
+                .with_initial_state("on(b,c)")
+                .with_initial_state("on(c,d)")
+                .with_initial_state("on(d,e)")
+                .with_initial_state("ontable(e)")
+                .with_initial_state("clear(a)")
+                .with_initial_state("handempty")
+                .with_goal("on(e,d)")
+                .with_goal("on(d,c)")
+                .with_goal("on(c,b)")
+                .with_goal("on(b,a)")
+                .with_goal("ontable(a)"),
+            constrained: false,
+        },
+        BenchTask {
             id: "bw_tower_no_hold_c".into(),
             domain: "blocksworld".into(),
             nl_goal: "Blocks a, b and c start on the table. Build the tower a on b on c. \
@@ -170,10 +198,65 @@ pub fn warehouse_tasks() -> Vec<BenchTask> {
     ]
 }
 
+/// Warehouse start with 4 locations (depot,a,b,c) and the given packages.
+fn warehouse4(mut prob: PlanningProblem, packages: &[&str]) -> PlanningProblem {
+    prob = prob
+        .with_objects("robot", vec!["r1".into(), "r2".into()])
+        .with_objects(
+            "location",
+            vec!["depot".into(), "a".into(), "b".into(), "c".into()],
+        )
+        .with_objects("package", packages.iter().map(|s| s.to_string()).collect());
+    for r in ["r1", "r2"] {
+        prob = prob.with_initial_state(format!("at({r},depot)"));
+        prob = prob.with_initial_state(format!("free({r})"));
+    }
+    for pkg in packages {
+        prob = prob.with_initial_state(format!("pkgat({pkg},depot)"));
+    }
+    prob
+}
+
+/// Harder warehouse tasks: 3 packages, 2 robots (capacity 1) — scheduling is
+/// non-trivial, and the constrained variant forces long sequential planning.
+pub fn warehouse_hard_tasks() -> Vec<BenchTask> {
+    vec![
+        BenchTask {
+            id: "wh_busy".into(),
+            domain: "warehouse".into(),
+            nl_goal: "Robots r1 and r2 start at the depot, where packages p1, p2 and p3 also \
+                      start. Deliver p1 to location a, p2 to location b, and p3 to location c."
+                .into(),
+            context: None,
+            gold: warehouse4(p("wh_busy").with_max_steps(20), &["p1", "p2", "p3"])
+                .with_goal("pkgat(p1,a)")
+                .with_goal("pkgat(p2,b)")
+                .with_goal("pkgat(p3,c)"),
+            constrained: false,
+        },
+        BenchTask {
+            id: "wh_busy_free".into(),
+            domain: "warehouse".into(),
+            nl_goal: "Robots r1 and r2 start at the depot with packages p1, p2 and p3. Deliver \
+                      p1 to a, p2 to b, and p3 to c. Critical: keep robot r2 completely free — \
+                      it must never carry any package (so r1 must handle every delivery)."
+                .into(),
+            context: None,
+            gold: warehouse4(p("wh_busy_free").with_max_steps(25), &["p1", "p2", "p3"])
+                .with_goal("pkgat(p1,a)")
+                .with_goal("pkgat(p2,b)")
+                .with_goal("pkgat(p3,c)")
+                .with_constraint("holds(carrying(r2,P), T)"),
+            constrained: true,
+        },
+    ]
+}
+
 /// All benchmark tasks.
 pub fn all_tasks() -> Vec<BenchTask> {
     let mut v = blocksworld_tasks();
     v.extend(warehouse_tasks());
+    v.extend(warehouse_hard_tasks());
     v
 }
 
