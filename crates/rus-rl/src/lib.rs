@@ -21,6 +21,7 @@ pub mod agent;
 pub mod agent_cpo;
 pub mod agent_dqn;
 pub mod agent_ippo;
+pub mod agent_mappo;
 pub mod agent_ppo;
 pub mod agent_ppo_lagrangian;
 pub mod env;
