@@ -18,6 +18,7 @@
 //! ```
 
 pub mod agent;
+pub mod agent_cpo;
 pub mod agent_dqn;
 pub mod agent_ippo;
 pub mod agent_ppo;
