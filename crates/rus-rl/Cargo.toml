@@ -8,10 +8,16 @@ description = "Deterministic RL substrate with an ASP-synthesized real-time safe
 
 [dependencies]
 rus-asp.workspace = true
+# rus-neuroplan + rus-reasoning power the NL→Shield demo (Phase D). The
+# template matcher (`nl_shield`) only depends on `regex`, so unit tests stay
+# light; only the example binary pulls in the neuroplan + reasoning machinery.
+rus-neuroplan.workspace = true
+rus-reasoning.workspace = true
 tokio.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 tracing.workspace = true
+regex.workspace = true
 
 # Small-MLP DQN for the Paper 2 warehouse experiments. CPU only; candle's CPU
 # kernels are sufficient for a 2-layer MLP at this scale.

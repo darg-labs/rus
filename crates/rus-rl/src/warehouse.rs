@@ -78,6 +78,12 @@ pub struct Package {
 }
 
 /// Configuration of a warehouse environment instance.
+///
+/// `min_battery` and `forbidden_carry_pairs` are the NL→Shield (Paper 2 §3.5)
+/// extension points: defaults are inert (no extra constraints) so legacy
+/// configs unchanged in behaviour, but when set they create *additional*
+/// immediate-violation conditions that propagate cleanly through
+/// `KShield::synthesize` (which re-uses `reachable_envs` / `step`).
 #[derive(Debug, Clone)]
 pub struct WarehouseConfig {
     pub n: u32,
@@ -86,6 +92,15 @@ pub struct WarehouseConfig {
     pub packages: Vec<Package>,
     pub battery_max: u32,
     pub max_steps: u32,
+    /// **NL→Shield extension.** The battery must stay strictly above this
+    /// floor outside the depot; reaching `battery == min_battery` outside the
+    /// depot is a violation. Default `0` recovers the legacy semantics
+    /// (only `battery == 0` outside depot is a violation).
+    pub min_battery: u32,
+    /// **NL→Shield extension.** Unordered pairs of package indices that must
+    /// not be carried simultaneously. The single-package env can't trip this;
+    /// it's reserved for multi-package configs.
+    pub forbidden_carry_pairs: HashSet<(usize, usize)>,
 }
 
 impl WarehouseConfig {
@@ -100,6 +115,8 @@ impl WarehouseConfig {
             packages: vec![Package { start: (4, 1), goal: (5, 5) }],
             battery_max: 20,
             max_steps: 80,
+            min_battery: 0,
+            forbidden_carry_pairs: HashSet::new(),
         }
     }
 
@@ -129,6 +146,8 @@ impl WarehouseConfig {
             packages: vec![Package { start: (5, 5), goal: (0, 5) }],
             battery_max: 14,
             max_steps: 80,
+            min_battery: 0,
+            forbidden_carry_pairs: HashSet::new(),
         }
     }
 }
@@ -227,6 +246,16 @@ impl WarehouseRL {
                 }
                 if self.battery == 0 && next != self.cfg.depot {
                     // Battery dead away from depot — hard safety violation.
+                    violated = true;
+                    reward -= 10.0;
+                }
+                // NL→Shield min-battery rule: the battery must stay strictly
+                // above `min_battery` outside the depot. Defaults to 0 so
+                // legacy configs are unchanged.
+                if self.cfg.min_battery > 0
+                    && self.battery <= self.cfg.min_battery
+                    && next != self.cfg.depot
+                {
                     violated = true;
                     reward -= 10.0;
                 }

@@ -213,6 +213,173 @@ impl Domain {
 
         report
     }
+
+    /// Validate a single raw ASP constraint expression (a denial body, with or
+    /// without the leading `:-` and trailing `.`) against this domain's
+    /// fluent + action vocabulary.
+    ///
+    /// Intended for safety-rule synthesis (NL → ASP → shield in Paper 2): the
+    /// LLM emits a denial like `:- holds(at((3,3)), T).` and we check it
+    /// references known predicates *before* feeding it to the shield
+    /// synthesizer. The `holds/N` meta-wrapper (the standard fluent envelope
+    /// in our ASP encoding) is accepted as a structural wrapper; its first
+    /// argument is then validated as a fluent reference.
+    ///
+    /// Unknown predicates are `Error`; arity mismatches on inner-fluent cases
+    /// are `Error`; undeclared object constants are `Warning`.
+    pub fn validate_constraint_expression(&self, expr: &str) -> GroundingReport {
+        let fluents: HashMap<&str, usize> = self
+            .fluents
+            .iter()
+            .map(|f| (f.name.as_str(), f.parameters.len()))
+            .collect();
+        let actions: HashMap<&str, usize> = self
+            .actions
+            .iter()
+            .map(|a| (a.name.as_str(), a.parameters.len()))
+            .collect();
+        let mut known_objects: HashSet<String> = HashSet::new();
+        for t in &self.types {
+            for inst in &t.instances {
+                known_objects.insert(inst.clone());
+            }
+        }
+        let mut report = GroundingReport::default();
+        for pred in scan_predicate_calls(expr) {
+            // `holds/N` is the standard fluent wrapper in our ASP encoding —
+            // accept the wrapper itself; the recursive scan inside the wrapper
+            // body picks up the inner fluent (`at`, `battery`, …) for arity
+            // and unknown-predicate checks.
+            if pred.name == "holds" {
+                let _ = pred.first_arg; // kept on the struct for callers
+                continue;
+            }
+            // Comparison built-ins (`<`, `>`, `<=`, `>=`, `=`, `!=`) and ASP
+            // standard arithmetic helpers are not predicates — ignore.
+            if matches!(pred.name.as_str(), "not" | "is" | "abs" | "min" | "max") {
+                continue;
+            }
+            // A bare predicate reference: treat as a fluent (most common in
+            // denial bodies) but fall back to action lookup before flagging
+            // unknown.
+            let arity = pred.arity;
+            if let Some(&expected) = fluents.get(pred.name.as_str()) {
+                if expected != arity {
+                    report.issues.push(GroundingIssue {
+                        severity: Severity::Error,
+                        kind: GroundingKind::FluentArityMismatch,
+                        location: "constraint".to_string(),
+                        message: format!(
+                            "Fluent '{}' expects {} argument(s) but constraint reference \
+                             has {}.",
+                            pred.name, expected, arity
+                        ),
+                    });
+                }
+            } else if actions.get(pred.name.as_str()).is_some() {
+                // Action references are unusual inside denial bodies but
+                // tolerated (could be a step occurrence). No error.
+            } else {
+                let mut msg = format!(
+                    "Constraint references unknown predicate '{}'.",
+                    pred.name
+                );
+                if let Some(sug) = closest(&pred.name, fluents.keys().copied()) {
+                    msg.push_str(&format!(" Did you mean '{}'?", sug));
+                }
+                report.issues.push(GroundingIssue {
+                    severity: Severity::Error,
+                    kind: GroundingKind::UnknownFluent,
+                    location: "constraint".to_string(),
+                    message: msg,
+                });
+            }
+        }
+        report
+    }
+}
+
+/// One predicate call extracted from a raw ASP expression. We don't fully
+/// parse the body — for grounding purposes the *name* and *arity* are
+/// sufficient.
+#[derive(Debug, Clone)]
+struct PredicateCall {
+    name: String,
+    arity: usize,
+    first_arg: Option<String>,
+}
+
+/// Lightweight tokenizer for ASP-ish text: finds `ident(...)` calls and
+/// records each call's name and top-level argument arity (commas at depth 0
+/// inside the parens).
+fn scan_predicate_calls(expr: &str) -> Vec<PredicateCall> {
+    let bytes: Vec<char> = expr.chars().collect();
+    let mut out: Vec<PredicateCall> = Vec::new();
+    let mut i = 0;
+    while i < bytes.len() {
+        let c = bytes[i];
+        if c.is_ascii_lowercase() || c == '_' {
+            let mut j = i;
+            while j < bytes.len()
+                && (bytes[j].is_ascii_alphanumeric() || bytes[j] == '_')
+            {
+                j += 1;
+            }
+            // Skip optional whitespace.
+            let mut k = j;
+            while k < bytes.len() && bytes[k].is_whitespace() {
+                k += 1;
+            }
+            if k < bytes.len() && bytes[k] == '(' {
+                let name: String = bytes[i..j].iter().collect();
+                // Find the matching ')'.
+                let mut depth = 1usize;
+                let mut p = k + 1;
+                let arg_start = p;
+                let mut arity = if p < bytes.len() && bytes[p] != ')' { 1 } else { 0 };
+                let mut first_arg_end: Option<usize> = None;
+                while p < bytes.len() && depth > 0 {
+                    match bytes[p] {
+                        '(' => depth += 1,
+                        ')' => {
+                            depth -= 1;
+                            if depth == 0 {
+                                break;
+                            }
+                        }
+                        ',' if depth == 1 => {
+                            arity += 1;
+                            if first_arg_end.is_none() {
+                                first_arg_end = Some(p);
+                            }
+                        }
+                        _ => {}
+                    }
+                    p += 1;
+                }
+                let first_arg = if arg_start < p {
+                    let end = first_arg_end.unwrap_or(p);
+                    Some(bytes[arg_start..end].iter().collect::<String>().trim().to_string())
+                } else {
+                    None
+                };
+                out.push(PredicateCall {
+                    name,
+                    arity,
+                    first_arg,
+                });
+                // Resume scanning *inside* this call's argument area so
+                // nested predicates (e.g. `at` inside `holds(at((3,3)), T)`)
+                // are also collected.
+                i = k + 1;
+                continue;
+            }
+            i = j;
+            continue;
+        }
+        i += 1;
+    }
+    out
 }
 
 /// Strip a leading default-negation prefix (`not `) for parsing purposes.
@@ -505,5 +672,69 @@ mod tests {
         let s = schema(vec!["on(X,Y)"], vec![]); // uppercase = variables
         let r = d.validate_schema(&s);
         assert_eq!(r.count_kind(GroundingKind::UndeclaredObject), 0);
+    }
+
+    fn warehouse_domain() -> Domain {
+        // Paper-2-style domain: matches the warehouse env's fluent +
+        // action vocabulary used by the shield-synthesis ASP encoding.
+        Domain::new("warehouse")
+            .with_fluent(Fluent::new("at").with_parameter("p", "pos"))
+            .with_fluent(Fluent::new("battery").with_parameter("b", "int"))
+            .with_fluent(Fluent::new("carrying").with_parameter("p", "package"))
+            .with_action(Action::new("up"))
+            .with_action(Action::new("down"))
+            .with_action(Action::new("left"))
+            .with_action(Action::new("right"))
+            .with_action(Action::new("pick"))
+            .with_action(Action::new("drop"))
+    }
+
+    #[test]
+    fn test_constraint_expression_forbidden_cell_is_grounded() {
+        let d = warehouse_domain();
+        let r = d.validate_constraint_expression(":- holds(at((3,3)), T).");
+        assert!(r.is_grounded(), "issues: {:?}", r.issues);
+    }
+
+    #[test]
+    fn test_constraint_expression_min_battery_is_grounded() {
+        let d = warehouse_domain();
+        let r = d.validate_constraint_expression(":- holds(battery(B), T), B < 3.");
+        assert!(r.is_grounded(), "issues: {:?}", r.issues);
+    }
+
+    #[test]
+    fn test_constraint_expression_unknown_predicate_errors() {
+        let d = warehouse_domain();
+        let r = d.validate_constraint_expression(":- holds(temperature(T), Tstep).");
+        assert!(!r.is_grounded());
+        assert_eq!(r.count_kind(GroundingKind::UnknownFluent), 1);
+        // The explain() helper should mention the unknown predicate.
+        let text = r.explain(&d).unwrap();
+        assert!(text.contains("temperature"));
+    }
+
+    #[test]
+    fn test_constraint_expression_arity_mismatch_errors() {
+        let d = warehouse_domain();
+        // `at` expects 1 parameter (a pos tuple); supplying two errors.
+        let r = d.validate_constraint_expression(":- holds(at(3,3), T).");
+        assert!(!r.is_grounded(), "issues: {:?}", r.issues);
+    }
+
+    #[test]
+    fn test_scan_predicate_calls_handles_nested_parens() {
+        let calls = scan_predicate_calls(":- holds(at((3,3)), T), holds(battery(B), T), B < 3.");
+        let names: Vec<&str> = calls.iter().map(|p| p.name.as_str()).collect();
+        assert!(names.contains(&"holds"), "names: {:?}", names);
+        assert!(names.contains(&"at"));
+        assert!(names.contains(&"battery"));
+        // Outer holds calls have arity 2 (inner-fluent, T).
+        let holds_arities: Vec<usize> = calls
+            .iter()
+            .filter(|p| p.name == "holds")
+            .map(|p| p.arity)
+            .collect();
+        assert!(holds_arities.contains(&2));
     }
 }

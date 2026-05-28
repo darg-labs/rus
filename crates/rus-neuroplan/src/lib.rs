@@ -21,8 +21,10 @@
 //! LLM-as-formalizer re-prompting.
 
 mod error;
+pub mod shield_synthesis;
 
 pub use error::NeuroError;
+pub use shield_synthesis::{SafetyConfig, SafetyConstraintSynthesizer};
 
 use rus_asp::parser::AnswerSet;
 use rus_asp::{
@@ -662,7 +664,7 @@ fn build_system_prompt(domain: &Domain) -> String {
 
 /// Extract the first balanced top-level JSON object from text (handles models
 /// that wrap JSON in prose or markdown fences). Skips braces inside strings.
-fn extract_json_object(text: String) -> Option<String> {
+pub(crate) fn extract_json_object(text: String) -> Option<String> {
     let bytes = text.as_bytes();
     let start = text.find('{')?;
     let mut depth = 0usize;
