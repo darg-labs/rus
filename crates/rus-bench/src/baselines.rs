@@ -195,6 +195,7 @@ fn blank_result(baseline: Baseline, ctx: &RunCtx<'_>, task: &BenchTask) -> Basel
         outcome: "init".into(),
         notes: String::new(),
         error_class: "ok".into(),
+        deadline_secs: ctx.deadline_secs,
     }
 }
 

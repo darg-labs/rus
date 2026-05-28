@@ -35,6 +35,10 @@ pub struct BaselineResult {
     /// "ok" (plan produced), "infra" (HTTP 5xx / rate limit / network — exclude
     /// from capability metrics), or "model" (genuine synthesis/planning failure).
     pub error_class: String,
+    /// Anytime solver deadline (seconds) used for this run — recorded so the
+    /// anytime quality-vs-deadline curve can group by it.
+    #[serde(default)]
+    pub deadline_secs: u64,
 }
 
 /// Classify a failure from its outcome/notes so infrastructure noise (server

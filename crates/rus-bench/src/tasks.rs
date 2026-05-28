@@ -252,11 +252,107 @@ pub fn warehouse_hard_tasks() -> Vec<BenchTask> {
     ]
 }
 
+/// "Close-but-wrong synthesis" task set: ambiguous NL, near-miss vocabulary,
+/// and implicit constraints. Designed to stress the *synthesis* step — the
+/// regime where GROUND's domain-checked grounding and unsat-core repair should
+/// rescue cases that a generic "UNSAT, retry" baseline cannot. Tasks use the
+/// existing blocksworld and warehouse domains; gold problems encode the
+/// intended interpretation, so any task whose validity gap between B3 and B4
+/// is large is, by definition, a close-but-wrong-synthesis win.
+pub fn close_but_wrong_tasks() -> Vec<BenchTask> {
+    vec![
+        // (1) Near-miss vocabulary — "bricks" instead of the domain's "block".
+        // A weak model may invent a `brick/1` predicate; B4 catches the
+        // unknown fluent at the grounding step.
+        BenchTask {
+            id: "cbw_brick_tower".into(),
+            domain: "blocksworld".into(),
+            nl_goal: "Three bricks called a, b and c are sitting on the table. Stack them so \
+                      brick a is on brick b, and brick b is on brick c."
+                .into(),
+            context: None,
+            gold: three_on_table(p("cbw_brick_tower"))
+                .with_goal("on(a,b)")
+                .with_goal("on(b,c)"),
+            constrained: false,
+        },
+        // (2) Implicit "don't touch" — easily silently dropped at synthesis.
+        // Gold encodes the constraint; B0/B3 may omit it.
+        BenchTask {
+            id: "cbw_dont_touch_c".into(),
+            domain: "blocksworld".into(),
+            nl_goal: "Blocks a, b and c are all on the table. Build a tower with a on top of b. \
+                      Please do not touch block c — leave it exactly where it is."
+                .into(),
+            context: None,
+            gold: three_on_table(p("cbw_dont_touch_c"))
+                .with_goal("on(a,b)")
+                // c never picked up, never moved
+                .with_constraint("holds(holding(c), T)"),
+            constrained: true,
+        },
+        // (3) Ambiguous order: "stack a, b, c into a tower" leaves order open.
+        // Gold picks the lexicographic top->bottom order a-on-b-on-c.
+        BenchTask {
+            id: "cbw_ambiguous_order".into(),
+            domain: "blocksworld".into(),
+            nl_goal: "Stack a, b and c into a single tower (top-down order: a, b, c). \
+                      They all start on the table."
+                .into(),
+            context: None,
+            gold: three_on_table(p("cbw_ambiguous_order"))
+                .with_goal("on(a,b)")
+                .with_goal("on(b,c)"),
+            constrained: false,
+        },
+        // (4) Synonym predicate — "parcel" for "package".
+        BenchTask {
+            id: "cbw_parcel_to_b".into(),
+            domain: "warehouse".into(),
+            nl_goal: "Two robots r1 and r2 start at the depot. There is one parcel called p1 at \
+                      the depot. Get the parcel to location b."
+                .into(),
+            context: None,
+            gold: warehouse_init(p("cbw_parcel_to_b"), &["p1"]).with_goal("pkgat(p1,b)"),
+            constrained: false,
+        },
+        // (5) Soft preference that should NOT become a hard constraint.
+        // A naive synthesis may over-encode "if you can" as a denial; B4 may
+        // also do so, but the gold has NO hard constraint — so the metric is
+        // whether the plan is valid against the unconstrained gold problem.
+        BenchTask {
+            id: "cbw_soft_preference".into(),
+            domain: "warehouse".into(),
+            nl_goal: "Robots r1 and r2 start at the depot with package p1. Deliver p1 to \
+                      location a. If you can, prefer using robot r2 — but either robot is fine."
+                .into(),
+            context: None,
+            gold: warehouse_init(p("cbw_soft_preference"), &["p1"]).with_goal("pkgat(p1,a)"),
+            constrained: false,
+        },
+        // (6) Negative phrasing — "without entering a" — easily mis-formalized
+        // as `not at(_,a)` (wrong type) or dropped silently.
+        BenchTask {
+            id: "cbw_without_entering_a".into(),
+            domain: "warehouse".into(),
+            nl_goal: "Robots r1 and r2 start at the depot with package p1. Deliver p1 to \
+                      location b without ever sending robot r1 into location a."
+                .into(),
+            context: None,
+            gold: warehouse_init(p("cbw_without_entering_a"), &["p1"])
+                .with_goal("pkgat(p1,b)")
+                .with_constraint("holds(at(r1,a), T)"),
+            constrained: true,
+        },
+    ]
+}
+
 /// All benchmark tasks.
 pub fn all_tasks() -> Vec<BenchTask> {
     let mut v = blocksworld_tasks();
     v.extend(warehouse_tasks());
     v.extend(warehouse_hard_tasks());
+    v.extend(close_but_wrong_tasks());
     v
 }
 
