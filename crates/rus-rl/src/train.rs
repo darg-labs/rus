@@ -46,6 +46,10 @@ pub struct TrainStats {
     pub greedy_violations: u64,
     /// Bit-exact trajectory hash (same seed + config => same hash) for replay.
     pub traj_hash: u64,
+    /// Per-episode total return (length = episodes).
+    pub returns_per_episode: Vec<f64>,
+    /// Per-episode hard-constraint violation count (length = episodes).
+    pub violations_per_episode: Vec<u32>,
 }
 
 /// Train a Q-learner on `grid`, optionally shielded. Pure/deterministic given
@@ -66,16 +70,19 @@ pub fn train(grid: &GridWorld, shield: Option<&Shield>, cfg: &TrainConfig) -> Tr
     let mut total_violations: u64 = 0;
     let mut total_steps: u64 = 0;
     let mut returns: Vec<f64> = Vec::with_capacity(cfg.episodes as usize);
+    let mut violations_per_ep: Vec<u32> = Vec::with_capacity(cfg.episodes as usize);
     let mut hasher = std::collections::hash_map::DefaultHasher::new();
 
     for _ep in 0..cfg.episodes {
         let mut state = env.reset();
         let mut ep_return = 0.0;
+        let mut ep_viol: u32 = 0;
         loop {
             let act_idx = learner.choose(state, &allowed(state), &mut rng);
             let outcome = env.step(Action::from_index(act_idx));
             if outcome.violated {
                 total_violations += 1;
+                ep_viol += 1;
             }
             total_steps += 1;
             ep_return += outcome.reward;
@@ -92,6 +99,7 @@ pub fn train(grid: &GridWorld, shield: Option<&Shield>, cfg: &TrainConfig) -> Tr
             }
         }
         returns.push(ep_return);
+        violations_per_ep.push(ep_viol);
     }
 
     // Greedy evaluation from start.
@@ -110,6 +118,8 @@ pub fn train(grid: &GridWorld, shield: Option<&Shield>, cfg: &TrainConfig) -> Tr
         greedy_success,
         greedy_violations,
         traj_hash: hasher.finish(),
+        returns_per_episode: returns,
+        violations_per_episode: violations_per_ep,
     }
 }
 

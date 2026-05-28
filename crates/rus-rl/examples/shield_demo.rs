@@ -5,7 +5,8 @@
 //! cargo run -p rus-rl --example shield_demo
 //! ```
 
-use rus_rl::{train, GridWorld, Shield, TrainConfig};
+use rus_rl::{train, GridWorld, Shield, TrainConfig, TrainStats};
+use std::io::Write;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -58,5 +59,25 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         unshielded.total_violations, shielded.total_violations
     );
     assert_eq!(shielded.total_violations, 0, "shield must guarantee zero violations");
+
+    // Write per-episode metrics for plotting (read by benchmarks/analysis/rl_curve.py).
+    let out = std::path::PathBuf::from("benchmarks/results/rl_shield_demo.csv");
+    if let Some(parent) = out.parent() {
+        std::fs::create_dir_all(parent).ok();
+    }
+    write_csv(&out, &unshielded, &shielded)?;
+    println!("wrote per-episode metrics to {}", out.display());
+    Ok(())
+}
+
+fn write_csv(path: &std::path::Path, u: &TrainStats, s: &TrainStats) -> std::io::Result<()> {
+    let mut f = std::fs::File::create(path)?;
+    writeln!(f, "episode,policy,return,violations")?;
+    for (i, (r, v)) in u.returns_per_episode.iter().zip(&u.violations_per_episode).enumerate() {
+        writeln!(f, "{},unshielded,{},{}", i, r, v)?;
+    }
+    for (i, (r, v)) in s.returns_per_episode.iter().zip(&s.violations_per_episode).enumerate() {
+        writeln!(f, "{},shielded,{},{}", i, r, v)?;
+    }
     Ok(())
 }
