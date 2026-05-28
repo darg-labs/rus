@@ -2516,7 +2516,10 @@ version = "0.1.0"
 dependencies = [
  "candle-core",
  "candle-nn",
+ "regex",
  "rus-asp",
+ "rus-neuroplan",
+ "rus-reasoning",
  "serde",
  "serde_json",
  "tokio",

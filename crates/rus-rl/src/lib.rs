@@ -22,6 +22,7 @@ pub mod agent_dqn;
 pub mod agent_ppo;
 pub mod agent_ppo_lagrangian;
 pub mod env;
+pub mod nl_shield;
 pub mod rollout;
 pub mod shield;
 pub mod shield_k;
