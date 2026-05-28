@@ -19,7 +19,10 @@
 
 pub mod agent;
 pub mod agent_dqn;
+pub mod agent_ppo;
+pub mod agent_ppo_lagrangian;
 pub mod env;
+pub mod rollout;
 pub mod shield;
 pub mod shield_k;
 pub mod train;
@@ -28,11 +31,17 @@ pub mod warehouse;
 
 pub use agent::QLearner;
 pub use agent_dqn::{Dqn, DqnConfig, Transition};
+pub use agent_ppo::{Ppo, PpoConfig};
+pub use agent_ppo_lagrangian::{LagrangianConfig, PpoLagrangian};
 pub use env::{Action, GridWorld, Rng, StepOutcome};
+pub use rollout::Rollout;
 pub use shield::Shield;
 pub use shield_k::KShield;
 pub use train::{train, TrainConfig, TrainStats};
-pub use train_warehouse::{train_warehouse_dqn, WarehouseEpisode, WarehouseTrainConfig};
+pub use train_warehouse::{
+    train_warehouse_dqn, train_warehouse_ppo, train_warehouse_ppo_lagrangian, PpoBaseline,
+    WarehouseEpisode, WarehouseTrainConfig,
+};
 pub use warehouse::{
     Package, PkgState, WAction, WStateKey, WStep, WarehouseConfig, WarehouseRL,
 };
