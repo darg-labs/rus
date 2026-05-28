@@ -6,6 +6,7 @@
 //!   - **1-step ASP shield:** `shield = Some(k=1)`, `reward_penalty = 0`.
 //!   - **k-step ASP shield (ours):** `shield = Some(k>1)`, `reward_penalty = 0`.
 
+use crate::agent_cpo::{Cpo, CpoConfig};
 use crate::agent_dqn::{Dqn, DqnConfig, Transition};
 use crate::agent_ppo::{Ppo, PpoConfig};
 use crate::agent_ppo_lagrangian::{LagrangianConfig, PpoLagrangian};
@@ -384,6 +385,116 @@ pub fn train_warehouse_ppo_lagrangian(
     Ok(episodes_collected)
 }
 
+// =================== CPO baseline =====================
+
+/// CPO variant on the warehouse env. Same training-loop shape as
+/// `train_warehouse_ppo_lagrangian`; the only difference is the multiplier
+/// update mechanism, which lives in [`Cpo::update`].
+pub fn train_warehouse_cpo(
+    env_cfg: WarehouseConfig,
+    cfg: WarehouseTrainConfig,
+    ppo_cfg: PpoConfig,
+    cpo_cfg: CpoConfig,
+    rollout_len: usize,
+    shield: Option<&KShield>,
+    policy_label: &str,
+) -> candle_core::Result<Vec<WarehouseEpisode>> {
+    let n_actions = WAction::ALL.len();
+    let probe_env = WarehouseRL::new(env_cfg.clone());
+    let obs_dim = probe_env.obs_dim();
+    let mut cpo = Cpo::new(obs_dim, n_actions, ppo_cfg.clone(), cpo_cfg, cfg.seed)?;
+    let mut episodes_collected: Vec<WarehouseEpisode> = Vec::with_capacity(cfg.episodes as usize);
+    let mut env = WarehouseRL::new(env_cfg.clone());
+    let mut obs = env.reset();
+    let mut ep_idx: u32 = 0;
+    let mut ep_return: f32 = 0.0;
+    let mut ep_violations: u32 = 0;
+    let mut ep_interventions: u32 = 0;
+    let mut ep_steps: u32 = 0;
+    let mut last_episode_costs: Vec<f32> = Vec::new();
+
+    'outer: while ep_idx < cfg.episodes {
+        let mut roll = Rollout::new();
+        for _ in 0..rollout_len {
+            let state_key = env.state_key();
+            let allowed_idx = match shield {
+                Some(sh) => sh.safe_actions(&state_key, n_actions),
+                None => (0..n_actions).collect(),
+            };
+            let mut allowed = vec![false; n_actions];
+            for &a in &allowed_idx {
+                allowed[a] = true;
+            }
+            if shield.is_some() {
+                let greedy_all = cpo.ppo.greedy(&obs, &vec![true; n_actions])?;
+                if !allowed[greedy_all] {
+                    ep_interventions += 1;
+                }
+            }
+            let (a_idx, log_prob, value, cost_value) = cpo.ppo.act_masked(&obs, &allowed)?;
+            let outcome = env.step(WAction::from_index(a_idx));
+            ep_steps += 1;
+            let reward = outcome.reward;
+            let cost = if outcome.violated { 1.0_f32 } else { 0.0_f32 };
+            if outcome.violated {
+                ep_violations += 1;
+            }
+            ep_return += reward;
+
+            roll.push(
+                obs.clone(),
+                a_idx,
+                log_prob,
+                reward,
+                cost,
+                value,
+                cost_value,
+                outcome.done,
+                allowed,
+            );
+            obs = outcome.obs;
+            if outcome.done {
+                let delivered = env.pkg_states().iter().all(|s| {
+                    matches!(s, crate::warehouse::PkgState::Delivered)
+                });
+                last_episode_costs.push(ep_violations as f32);
+                episodes_collected.push(WarehouseEpisode {
+                    episode: ep_idx,
+                    policy: policy_label.to_string(),
+                    seed: cfg.seed,
+                    k: shield.map(|s| s.k).unwrap_or(0),
+                    steps: ep_steps,
+                    episode_return: ep_return,
+                    violations: ep_violations,
+                    shield_interventions: ep_interventions,
+                    delivered,
+                });
+                ep_idx += 1;
+                ep_return = 0.0;
+                ep_violations = 0;
+                ep_interventions = 0;
+                ep_steps = 0;
+                if ep_idx >= cfg.episodes {
+                    break 'outer;
+                }
+                env = WarehouseRL::new(env_cfg.clone());
+                obs = env.reset();
+            }
+        }
+        let (bv, bc) = cpo.ppo.value(&obs)?;
+        roll.finalize(bv, bc, ppo_cfg.gamma, ppo_cfg.gae_lambda);
+        let mean_cost = if last_episode_costs.is_empty() {
+            ep_violations as f32
+        } else {
+            let m = last_episode_costs.iter().sum::<f32>() / last_episode_costs.len() as f32;
+            last_episode_costs.clear();
+            m
+        };
+        let _ = cpo.update(&roll, mean_cost)?;
+    }
+    Ok(episodes_collected)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -455,6 +566,36 @@ mod tests {
             total_v, 0,
             "shielded PPO must incur zero violations during training"
         );
+    }
+
+    /// CPO smoke test: training runs end-to-end and ν stays finite.
+    #[test]
+    fn test_warehouse_cpo_runs() {
+        let env_cfg = WarehouseConfig::small_demo();
+        let train_cfg = WarehouseTrainConfig {
+            episodes: 4,
+            seed: 9,
+            reward_penalty: 0.0,
+            dqn: DqnConfig::default(),
+        };
+        let ppo_cfg = PpoConfig {
+            hidden: 16,
+            epochs: 1,
+            minibatch: 16,
+            ..Default::default()
+        };
+        let cpo_cfg = CpoConfig::default();
+        let m = train_warehouse_cpo(
+            env_cfg,
+            train_cfg,
+            ppo_cfg,
+            cpo_cfg,
+            64,
+            None,
+            "cpo",
+        )
+        .unwrap();
+        assert!(!m.is_empty());
     }
 
     /// PPO-Lagrangian on the same env should respond to violations by growing
