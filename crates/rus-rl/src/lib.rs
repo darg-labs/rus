@@ -28,11 +28,13 @@ pub mod env;
 pub mod multi_shield;
 pub mod multi_warehouse;
 pub mod nl_shield;
+pub mod point_circle;
 pub mod rollout;
 pub mod shield;
 pub mod shield_k;
 pub mod train;
 pub mod train_multi_warehouse;
+pub mod train_point_circle;
 pub mod train_warehouse;
 pub mod warehouse;
 
