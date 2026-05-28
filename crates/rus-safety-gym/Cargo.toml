@@ -1,0 +1,17 @@
+[package]
+name = "rus-safety-gym"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "PyO3 bridge from rus-rl agents to Gymnasium / Safety-Gymnasium environments (Paper 2 §3.7)."
+
+[dependencies]
+# auto-initialize: the bridge starts a Python interpreter on first use so
+# Rust-side callers don't have to manage Python state. Single-threaded only
+# (Python's GIL).
+pyo3 = { version = "0.22", features = ["auto-initialize"] }
+
+[dev-dependencies]
+# Tests query a stock Gymnasium env (CartPole) to verify the bridge
+# round-trip; safety-gymnasium-specific tests are gated on env availability.

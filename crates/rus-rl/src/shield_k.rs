@@ -44,12 +44,23 @@ impl KShield {
         let env = WarehouseRL::new(cfg.clone());
         let reachable: HashMap<WStateKey, WarehouseRL> = env.reachable_envs();
 
+        // Stable iteration order over reachable states. `HashMap.keys()` is
+        // hash-randomized; the trap fixed-point's mid-iteration unsafe-pair
+        // counts depend on which states get checked first, so two
+        // configurations with identical reachable sets could land different
+        // numbers at the same `k` before convergence. Sorting by the packed
+        // `WStateKey` makes the synthesis deterministic and reproducible
+        // across runs.
+        let mut ordered_keys: Vec<WStateKey> = reachable.keys().copied().collect();
+        ordered_keys.sort_by_key(|k| k.0);
+
         // (1) Immediate-violation set: which (state, action) directly violates
         //     a hard safety constraint (hazard entry or battery depletion away
         //     from the depot)?
         let mut immediate: HashSet<(WStateKey, usize)> = HashSet::new();
         let mut next_state: HashMap<(WStateKey, usize), WStateKey> = HashMap::new();
-        for (key, e) in &reachable {
+        for key in &ordered_keys {
+            let e = &reachable[key];
             for a in WAction::ALL {
                 let mut sim = e.clone();
                 let outcome = sim.step(a);
@@ -81,7 +92,7 @@ impl KShield {
         // unsafe. Trap fixed-point engages from `k = 2` upward.
         let mut trap: HashSet<WStateKey> = HashSet::new();
         if k >= 2 {
-            for key in reachable.keys() {
+            for key in &ordered_keys {
                 let all_stuck = WAction::ALL
                     .iter()
                     .all(|a| stuck_in(key, *a, &trap));
@@ -91,7 +102,7 @@ impl KShield {
             }
             for _ in 2..k {
                 let mut grew = false;
-                for key in reachable.keys() {
+                for key in &ordered_keys {
                     if trap.contains(key) {
                         continue;
                     }

@@ -101,6 +101,12 @@ pub struct WarehouseConfig {
     /// not be carried simultaneously. The single-package env can't trip this;
     /// it's reserved for multi-package configs.
     pub forbidden_carry_pairs: HashSet<(usize, usize)>,
+    /// **NL→Shield extension (escort / sequencing).** Cells the robot must
+    /// not enter *while carrying any package*. Distinct from `hazards`
+    /// (always forbidden) — these are allowed when empty-handed. Lets a
+    /// safety rule say "don't enter the loading dock while carrying".
+    /// Empty by default; legacy configs unchanged.
+    pub forbidden_cells_while_carrying: HashSet<(u32, u32)>,
 }
 
 impl WarehouseConfig {
@@ -117,6 +123,7 @@ impl WarehouseConfig {
             max_steps: 80,
             min_battery: 0,
             forbidden_carry_pairs: HashSet::new(),
+            forbidden_cells_while_carrying: HashSet::new(),
         }
     }
 
@@ -148,6 +155,7 @@ impl WarehouseConfig {
             max_steps: 80,
             min_battery: 0,
             forbidden_carry_pairs: HashSet::new(),
+            forbidden_cells_while_carrying: HashSet::new(),
         }
     }
 }
@@ -255,6 +263,15 @@ impl WarehouseRL {
                 if self.cfg.min_battery > 0
                     && self.battery <= self.cfg.min_battery
                     && next != self.cfg.depot
+                {
+                    violated = true;
+                    reward -= 10.0;
+                }
+                // NL→Shield escort rule (carry-conditioned forbidden cell):
+                // entering one of these cells *while carrying any package* is
+                // a violation; the same cell is fine when empty-handed.
+                if self.carrying.is_some()
+                    && self.cfg.forbidden_cells_while_carrying.contains(&next)
                 {
                     violated = true;
                     reward -= 10.0;

@@ -17,6 +17,7 @@ members = [
     "crates/rus-neuroplan",
     "crates/rus-bench",
     "crates/rus-rl",
+    "crates/rus-safety-gym",
     "crates/rus-learning",
     "crates/rus-compat-tests",
 ]

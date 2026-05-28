@@ -354,6 +354,107 @@ impl Ppo {
     pub(crate) fn varmap(&self) -> &VarMap {
         &self.vmap
     }
+
+    /// Flatten the actor-critic parameters into a `Vec<f32>` in a
+    /// deterministic order (alphabetical by variable name). Counterpart to
+    /// [`Ppo::set_flat_params`]. Used by [`crate::agent_cpo_faithful`] for
+    /// the natural-gradient + line-search update.
+    pub fn get_flat_params(&self) -> candle_core::Result<Vec<f32>> {
+        let data = self.vmap.data().lock().unwrap();
+        let mut names: Vec<&String> = data.keys().collect();
+        names.sort();
+        let mut out: Vec<f32> = Vec::new();
+        for n in names {
+            let v = &data[n];
+            let t = v.as_tensor().flatten_all()?.to_vec1::<f32>()?;
+            out.extend_from_slice(&t);
+        }
+        Ok(out)
+    }
+
+    /// Set the actor-critic parameters from a flat `Vec<f32>` produced by
+    /// [`Ppo::get_flat_params`].
+    pub fn set_flat_params(&mut self, flat: &[f32]) -> candle_core::Result<()> {
+        let data = self.vmap.data().lock().unwrap();
+        let mut names: Vec<String> = data.keys().cloned().collect();
+        drop(data);
+        names.sort();
+        let mut offset = 0usize;
+        for n in &names {
+            let data = self.vmap.data().lock().unwrap();
+            let v = &data[n];
+            let shape = v.as_tensor().shape().clone();
+            let numel = shape.elem_count();
+            let chunk = &flat[offset..offset + numel];
+            let new_t = Tensor::from_vec(chunk.to_vec(), &shape, &self.device)?;
+            v.set(&new_t)?;
+            offset += numel;
+        }
+        Ok(())
+    }
+
+    /// Surrogate loss used by the natural-gradient CPO: the **un-clipped**
+    /// negative-mean of importance-weighted reward and cost advantages,
+    /// suitable for differentiation. Returns
+    /// `(reward_loss, cost_loss, mean_kl)` so the natural-gradient step can
+    /// read all three quantities from a single backward pass.
+    pub fn cpo_surrogate(
+        &self,
+        rollout: &Rollout,
+    ) -> candle_core::Result<(Tensor, Tensor, Tensor)> {
+        let n = rollout.len();
+        let mut obs_flat: Vec<f32> = Vec::with_capacity(n * self.obs_dim);
+        for o in &rollout.obs {
+            obs_flat.extend_from_slice(o);
+        }
+        let actions: Vec<u32> = rollout.actions.iter().map(|&a| a as u32).collect();
+        let mut mask_flat: Vec<f32> = Vec::with_capacity(n * self.n_actions);
+        for row in &rollout.allowed_masks {
+            for &b in row {
+                mask_flat.push(if b { 1.0 } else { 0.0 });
+            }
+        }
+        let old_lp_v: Vec<f32> = rollout.log_probs.clone();
+        let adv: Vec<f32> = rollout.advantages.clone();
+        let cadv: Vec<f32> = rollout.cost_advantages.clone();
+
+        let s = Tensor::from_vec(obs_flat, (n, self.obs_dim), &self.device)?;
+        let m = Tensor::from_vec(mask_flat, (n, self.n_actions), &self.device)?;
+        let a = Tensor::from_vec(actions, (n,), &self.device)?;
+        let old_lp = Tensor::from_vec(old_lp_v, (n,), &self.device)?;
+        let adv_t = Tensor::from_vec(adv, (n,), &self.device)?;
+        let cadv_t = Tensor::from_vec(cadv, (n,), &self.device)?;
+
+        let (logits, _value, _cost_value) = self.net.forward(&s)?;
+        let neg_inf = Tensor::from_vec(
+            vec![-1e9_f32; n * self.n_actions],
+            (n, self.n_actions),
+            &self.device,
+        )?;
+        let inv_m = m.affine(-1.0, 1.0)?;
+        let masked_logits = (logits + inv_m.broadcast_mul(&neg_inf)?)?;
+        let log_probs = ops::log_softmax(&masked_logits, 1)?;
+        let probs = log_probs.exp()?;
+        let new_lp = log_probs
+            .gather(&a.unsqueeze(1)?, 1)?
+            .squeeze(1)?;
+        // Importance ratio for the surrogate (no clipping — natural gradient
+        // handles the trust region geometrically).
+        let ratio = (new_lp.clone() - &old_lp)?.exp()?;
+        let reward_loss =
+            ratio.broadcast_mul(&adv_t)?.mean_all()?.affine(-1.0, 0.0)?;
+        let cost_loss =
+            ratio.broadcast_mul(&cadv_t)?.mean_all()?.affine(-1.0, 0.0)?;
+        // KL(old || new) ≈ E_old [log π_old - log π_new] (per-step). Using
+        // the *behaviour* log-probs as a stable reference: since `old_lp`
+        // came from the same policy parameters that produced `new_lp` on
+        // the *original* θ, the recomputed `new_lp` at the *current* θ
+        // gives the KL signal needed by the line search.
+        let kl_per_step = (old_lp - &new_lp)?;
+        let mean_kl = kl_per_step.mean_all()?;
+        let _ = probs; // (kept for future entropy regularisation hooks)
+        Ok((reward_loss, cost_loss, mean_kl))
+    }
 }
 
 /// Log-softmax of `logits` with allowed-mask: disallowed entries get `-1e9`
