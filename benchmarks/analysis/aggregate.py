@@ -156,20 +156,37 @@ def main():
     out_tab.write_text("\n".join(lines))
     print(f"wrote {out_tab}")
 
-    # ---- small-model rescue figure: B0 vs B4 valid-rate by model ----
-    sub = df[df["baseline"].isin(["B0_llm_direct", "B4_ground"])]
-    if not sub.empty:
+    # ---- rescue figure: grouped bars for B0/B3/B4 by model.
+    # Shows both stories at once: (a) solver-grounding lifts weak models (B0 -> B4),
+    # and (b) GROUND's targeted repair vs the generic-reprompt SOTA (B3 vs B4).
+    cols = ["B0_llm_direct", "B3_generic", "B4_ground"]
+    fig_src = df[df["baseline"].isin(cols)]
+    # Drop models with no usable LLM-baseline data (e.g. cloud-throttled cells).
+    valid_models = (
+        fig_src.groupby("model")["produced_plan"].any().loc[lambda s: s].index.tolist()
+    )
+    fig_src = fig_src[fig_src["model"].isin(valid_models)]
+    if not fig_src.empty:
         piv = (
-            sub.groupby(["model", "baseline"])["valid"].mean().unstack("baseline") * 100
-        )
-        piv = piv.reindex(columns=["B0_llm_direct", "B4_ground"])
-        ax = piv.plot(kind="bar", figsize=(6, 3.5), color=["#b0b0b0", "#2c7fb8"])
+            fig_src.groupby(["model", "baseline"])["valid"].mean().unstack("baseline") * 100
+        ).reindex(columns=cols).fillna(0.0)
+        # Stable model order: gemma small-to-large, then gpt-oss small-to-large.
+        order = ["gemma3:4b", "gemma3:12b", "gemma3:27b", "gpt-oss:20b", "gpt-oss:120b"]
+        piv = piv.reindex([m for m in order if m in piv.index])
+        ax = piv.plot(kind="bar", figsize=(7.5, 3.8),
+                      color=["#b0b0b0", "#fdae61", "#2c7fb8"], edgecolor="black", width=0.8)
         ax.set_ylabel("valid-plan rate (%)")
         ax.set_xlabel("model")
-        ax.set_ylim(0, 100)
-        ax.legend(["B0 LLM-direct", "B4 GROUND (ours)"])
-        ax.set_title("GROUND vs LLM-direct by model")
-        plt.xticks(rotation=20, ha="right")
+        ax.set_ylim(0, 105)
+        ax.legend(
+            ["B0 LLM-direct", "B3 generic re-prompt (SOTA)", "B4 GROUND (ours)"],
+            loc="lower right",
+            framealpha=0.95,
+        )
+        ax.set_title("Plan validity by baseline and model (avg. over tasks)")
+        for c in ax.containers:
+            ax.bar_label(c, fmt="%.0f", padding=2, fontsize=8)
+        plt.xticks(rotation=15, ha="right")
         plt.tight_layout()
         fig_path = PAPER_DIR / "figures" / "small_model_rescue.pdf"
         plt.savefig(fig_path)
