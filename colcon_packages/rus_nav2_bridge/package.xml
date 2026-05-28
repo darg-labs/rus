@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<?xml-model
+   href="http://download.ros.org/schema/package_format3.xsd"
+   schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>rus_nav2_bridge</name>
+  <version>0.1.0</version>
+  <description>
+    Bridge from GROUND-emitted symbolic plans to Nav2: subscribes to a plan
+    source (file or topic) and publishes geometry_msgs/PoseStamped goals
+    on /goal_pose so the standard Nav2 stack can drive a (simulated) robot.
+    Uses ros2_rust/rclrs.
+  </description>
+  <maintainer email="me@dipankar.name">Dipankar Sarkar</maintainer>
+  <license>MIT OR Apache-2.0</license>
+
+  <depend>rclrs</depend>
+  <depend>rosidl_runtime_rs</depend>
+  <depend>geometry_msgs</depend>
+
+  <export>
+    <build_type>ament_cargo</build_type>
+  </export>
+</package>

@@ -1,0 +1,23 @@
+[package]
+name = "rus_nav2_bridge"
+version = "0.1.0"
+edition = "2021"
+authors = ["Dipankar Sarkar <me@dipankar.name>"]
+license = "MIT OR Apache-2.0"
+description = "Bridge GROUND plans to Nav2 goal poses via rclrs."
+
+[[bin]]
+name = "nav2_goal"
+path = "src/nav2_goal.rs"
+
+[[bin]]
+name = "plan_to_nav2"
+path = "src/plan_to_nav2.rs"
+
+[dependencies]
+anyhow = "1"
+rclrs = "0.7"
+geometry_msgs = "*"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+backtrace = "=0.3.74"

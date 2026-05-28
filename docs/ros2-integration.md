@@ -55,12 +55,61 @@ and now a real-ROS-2 path gated by `features = ["ros2"]` that pulls
   is healthy. The mismatch is in r2r's interop with the rosidl typesupport on
   Jazzy — r2r was developed primarily against Iron.
 
-**Recommended follow-up:** migrate `crates/rus-ros2` to
-[`ros2_rust`/rclrs](https://github.com/ros2-rust/ros2_rust) (the official Rust
-bindings maintained by the ROS 2 Rust WG). rclrs is built from source inside a
-colcon workspace alongside the ROS 2 install and is the long-term path. The
-`r2r` feature can stay around as a lighter alternative when interop is fixed.
+## rclrs migration (working)
 
-Until then, the cross-language bridge for a Nav2 embodied demo can use a Python
-relay (`rclpy` subscribes to a JSON-over-IPC plan stream emitted by GROUND and
-publishes Nav2 goals), keeping the Rust planner core unchanged.
+`r2r` is preserved for reference but the active path is
+[ros2_rust](https://github.com/ros2-rust/ros2_rust)/rclrs, built in a colcon
+workspace at `~/Code/ros2_ws/`.
+
+### Setup (verified on Ubuntu 24.04 + ROS 2 Jazzy)
+
+```bash
+# colcon plugins (no sudo; install into user site)
+pip install --user --break-system-packages colcon-cargo colcon-ros-cargo
+cargo install cargo-ament-build
+
+# clone ros2_rust + Jazzy companion repos
+mkdir -p ~/Code/ros2_ws/src && cd ~/Code/ros2_ws
+git clone --depth 1 https://github.com/ros2-rust/ros2_rust.git src/ros2_rust
+vcs import src < src/ros2_rust/ros2_rust_jazzy.repos
+
+# symlink the rus_nav2_bridge colcon package into the workspace
+ln -s /home/dipankar/Code/rus/colcon_packages/rus_nav2_bridge src/rus_nav2_bridge
+
+# build (≈7 min for ros2_rust + ≈30 s for the bridge)
+source /opt/ros/jazzy/setup.bash
+colcon build
+```
+
+### Verified: rclrs delivers to non-rclrs subscribers
+
+This is the test r2r 0.9.5 *failed*. With Cyclone DDS:
+
+```bash
+source /opt/ros/jazzy/setup.bash
+source ~/Code/ros2_ws/install/setup.bash
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+ros2 run rus_nav2_bridge nav2_goal &
+ros2 topic echo /goal_pose --once
+# → prints the published PoseStamped (frame_id=map, position=(2,1)). ✓
+```
+
+### Plan → Nav2 bridge
+
+`rus_nav2_bridge::plan_to_nav2` consumes a GROUND `GroundResult` JSON
+(produced by `cargo run -p rus-neuroplan --example ground_demo` etc.), maps
+each `move(_, _, to)` and `unload(_, _, to)` action term to a goal pose via a
+static `location → (x, y)` config, and publishes goals sequentially on
+`/goal_pose`. Pacing is configurable via `RUS_PER_GOAL_SECS`.
+
+### Remaining: full TurtleBot 4 sim demo
+
+`ros-jazzy-nav2-minimal-tb4-sim` is installed. For the full Gazebo Harmonic
+demo, also install:
+
+```bash
+sudo apt install -y ros-jazzy-turtlebot4-simulator ros-jazzy-ros-gz
+```
+
+Then `ros2 launch nav2_minimal_tb4_sim simulation.launch.py` runs Nav2 against
+a simulated TB4; `ros2 run rus_nav2_bridge plan_to_nav2 plan.json` drives it.
