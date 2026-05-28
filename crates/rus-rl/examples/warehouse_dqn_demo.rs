@@ -15,16 +15,26 @@ use rus_rl::{
 use std::io::Write;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let env_cfg = WarehouseConfig::small_demo();
-    let n_episodes: u32 = std::env::var("RUS_RL_EPISODES")
-        .ok()
-        .and_then(|v| v.parse().ok())
-        .unwrap_or(150);
-    let seeds: Vec<u64> = (1..=3).collect(); // 3-seed average
+    // Env knobs (battery shrinks ⇒ more states become multi-step traps that
+    // 1-step shielding misses, exposing the k-step contribution).
+    let battery_max: u32 = std::env::var("RUS_RL_BATTERY").ok().and_then(|v| v.parse().ok()).unwrap_or(20);
+    let max_steps: u32 = std::env::var("RUS_RL_MAX_STEPS").ok().and_then(|v| v.parse().ok()).unwrap_or(80);
+    let k_lookahead: u32 = std::env::var("RUS_RL_K").ok().and_then(|v| v.parse().ok()).unwrap_or(3);
+    let n_seeds: u64 = std::env::var("RUS_RL_SEEDS").ok().and_then(|v| v.parse().ok()).unwrap_or(3);
+    let n_episodes: u32 = std::env::var("RUS_RL_EPISODES").ok().and_then(|v| v.parse().ok()).unwrap_or(150);
 
-    // Synthesize the shields once per config (cheap; ~1500 reachable states).
+    let mut env_cfg = WarehouseConfig::small_demo();
+    env_cfg.battery_max = battery_max;
+    env_cfg.max_steps = max_steps;
+    let seeds: Vec<u64> = (1..=n_seeds).collect();
+
+    // Synthesize the shields once per config.
     let shield_1 = KShield::synthesize(&env_cfg, 1);
-    let shield_k = KShield::synthesize(&env_cfg, 3);
+    let shield_k = KShield::synthesize(&env_cfg, k_lookahead);
+    eprintln!(
+        "[demo] config: battery={}, max_steps={}, k={}, seeds={}, episodes={}",
+        battery_max, max_steps, k_lookahead, n_seeds, n_episodes
+    );
     eprintln!(
         "[demo] shields synthesized: 1-step unsafe={}, k=3 unsafe={} (reachable={})",
         shield_1.num_unsafe(),
@@ -72,7 +82,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         eprintln!("[demo] seed={seed} shield_1 ...");
         let r3 = train_warehouse_dqn(env_cfg.clone(), base.clone(), Some(&shield_1), "shield_1")?;
 
-        eprintln!("[demo] seed={seed} shield_k (ours, k=3) ...");
+        eprintln!("[demo] seed={seed} shield_k (ours, k={k_lookahead}) ...");
         let r4 = train_warehouse_dqn(env_cfg.clone(), base.clone(), Some(&shield_k), "shield_k")?;
 
         for ep in r1.iter().chain(&r2).chain(&r3).chain(&r4) {
