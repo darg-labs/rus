@@ -12,14 +12,25 @@ Robotics teams routinely hit the same limits: DDS overhead on high-rate sensors,
 
 ## Current Status
 
-**Phase 1: Core Infrastructure** ✅ Complete
-**Phase 2: ROS 2 Compatibility** ✅ Complete
-**Phase 3: Skills & Plan Execution** ✅ Complete
-**Phase 5: Reasoning Router** ✅ Complete
-**Phase 6: ASP Integration** ✅ Complete
-**Phase 7: Continuous Learning** ✅ Complete
+**Foundation phases** ✅ — Core Infrastructure, ROS 2 compat surface, Skills/Plans,
+Reasoning Router, ASP Integration, Continuous Learning.
 
-**512+ tests passing** across 14 crates.
+**Research program built on top** (see [`ROADMAP.md`](ROADMAP.md) and
+[`../rus-paper`](../rus-paper)):
+- **GROUND** ✅ — closed-loop LLM ↔ ASP planning with domain-checked grounding and
+  unsat-core-guided repair (`rus-neuroplan`); benchmark harness with 5 baselines
+  (`rus-bench`); uniform 5-model × 11-task matrix collected. Paper 1 drafted.
+- **Shielded RL** ✅ — deterministic RL with an ASP-synthesized real-time safety
+  shield (`rus-rl`); zero hard-constraint violations during training. Paper 2 in
+  progress.
+- **Determinism & certificates** ✅ — caching LLM provider (record/replay) and
+  self-verifying plan certificates.
+- **ROS 2 integration** 🚧 — Jazzy + Nav2 installed, `r2r` Rust bindings build;
+  end-to-end Nav2 demo gated on `ros2_rust`/rclrs migration (see
+  [`docs/ros2-integration.md`](docs/ros2-integration.md)).
+
+**500+ tests passing** across all crates; the GROUND pipeline runs live against
+open-weight models via Ollama Cloud.
 
 ## Roadmap
 
@@ -52,8 +63,11 @@ See **[ROADMAP.md](ROADMAP.md)** for the complete implementation plan organized 
 | `rus-ros2` | ROS 2 compatibility bridge |
 | `rus-skills` | Skill system and plan execution |
 | `rus-security` | Security primitives, audit logging, authorization |
-| `rus-reasoning` | Multi-backend reasoning router (LLM/SLM) |
-| `rus-asp` | Answer Set Programming integration (Clingo) |
+| `rus-reasoning` | LLM provider abstraction; Anthropic, **Ollama Cloud**, Mock, and a record/replay **CachingProvider** for reproducible runs |
+| `rus-asp` | Answer Set Programming integration (Clingo): domain model, anytime solver, **domain-checked grounding**, **unsat-core/conflict extraction**, independent plan validator |
+| `rus-neuroplan` | **GROUND**: closed-loop neurosymbolic planner (LLM synthesis → grounding-check → anytime ASP → unsat-core repair → validate → self-verifying certificate) |
+| `rus-bench` | Benchmark harness: domains (blocksworld, multi-robot warehouse) + tasks (gold problems) + baselines B0/B2/B3/B4/B5 + JSONL output; analysis scripts emit LaTeX into `../rus-paper` |
+| `rus-rl` | **Shielded RL**: deterministic gridworld + tabular Q-learner + ASP-synthesized real-time safety shield (zero training violations) |
 | `rus-learning` | Experience capture, episode storage, model registry |
 | `rus-compat-tests` | ROS 2 compatibility test suite |
 

@@ -207,7 +207,11 @@ This document outlines the implementation roadmap for the RUS Runtime. Each phas
 | 6 | ASP Integration | :white_check_mark: | Constraint-satisfying planning |
 | 7 | Continuous Learning | :white_check_mark: | Experience capture and model deployment |
 | 8 | Tooling | :white_large_square: | Developer tools and examples |
-| 9 | Validation | :white_large_square: | Benchmarks and proof of claims |
+| 9 | Validation | :construction: | `rus-bench` harness + uniform 5-model × 11-task matrix collected (see [research program](#research-program) below) |
+| 10 | Neurosymbolic Planning (GROUND) | :white_check_mark: | `rus-neuroplan`: domain-checked grounding + unsat-core repair; runs live; Paper 1 drafted |
+| 11 | Shielded RL | :white_check_mark: | `rus-rl`: ASP-synthesized real-time shield; 0 hard-constraint violations during training |
+| 12 | Determinism & Certificates | :white_check_mark: | `CachingProvider` (record/replay) + self-verifying plan certificates; bit-exact RL replay |
+| 13 | ROS 2 Integration | :construction: | Jazzy + Nav2 installed and `r2r` builds; full Nav2 bidirectional demo pending [rclrs migration](docs/ros2-integration.md) |
 
 ---
 
@@ -231,6 +235,36 @@ Phase 1 ──→ Phase 2 ──→ Phase 3 ──→ Phase 5 ──→ Phase 6
 - **Phase 7** requires Phase 5 (learning from reasoning outcomes)
 - **Phase 8** can proceed incrementally throughout
 - **Phase 9** requires all other phases
+- **Phase 10–12** (research program) build on Phases 3, 5, 6 (skills, reasoning, ASP)
+- **Phase 13** (real ROS 2 via rclrs) extends Phase 2's compat surface
+
+---
+
+## Research Program
+
+Phases 10–12 form a publishable research program on top of the runtime. Code in
+this repo; paper artefacts in [`../rus-paper`](../rus-paper).
+
+**Paper 1 — Grounded Neurosymbolic Task Planning (GROUND).** Closed-loop LLM↔ASP
+planning with domain-checked grounding and unsat-core-guided repair, anytime
+under deadlines, certificate-carrying. Implemented in `rus-neuroplan`; evaluated
+against a 2025 LLM-as-formalizer SOTA baseline by `rus-bench` across blocksworld
+and a multi-robot warehouse with five open-weight models (gemma3:4b/12b/27b,
+gpt-oss:20b/120b). Headline: solver-grounding lifts plan validity dramatically on
+weaker models (e.g.\ `gemma3:4b` blocksworld 0%→40%) while strong models saturate;
+GROUND doubles the generic-repair SOTA in the close-but-wrong-synthesis regime
+and matches it elsewhere with fewer LLM calls.
+
+**Paper 2 — Shielded RL with Answer-Set Constraints.** The same ASP world model
+is reused as a runtime shield over an RL policy. Implemented in `rus-rl`:
+deterministic gridworld + tabular Q-learner + ASP-synthesized real-time shield.
+Demonstration: unshielded RL incurs 98 hard-constraint violations during training
+on a hazard grid; ASP-shielded RL incurs **zero**, with comparable return and
+bit-exact deterministic replay.
+
+**Determinism & certificates** (Phase 12) underpin both papers: a record/replay
+`CachingProvider` makes LLM-driven runs reproducible; plan certificates are
+self-contained and re-verifiable by a third party.
 
 ---
 
@@ -253,4 +287,4 @@ This roadmap is a living document. Updates are made as:
 - New requirements emerge (tasks added)
 - Priorities shift (phases reordered)
 
-Last updated: 2025-12-26
+Last updated: 2026-05-28 (research program: Phases 10–13 added)
