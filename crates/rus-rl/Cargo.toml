@@ -13,6 +13,11 @@ serde.workspace = true
 serde_json.workspace = true
 tracing.workspace = true
 
+# Small-MLP DQN for the Paper 2 warehouse experiments. CPU only; candle's CPU
+# kernels are sufficient for a 2-layer MLP at this scale.
+candle-core = "0.10"
+candle-nn = "0.10"
+
 [dev-dependencies]
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
 tracing-subscriber.workspace = true

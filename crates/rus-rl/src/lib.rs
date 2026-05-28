@@ -18,17 +18,21 @@
 //! ```
 
 pub mod agent;
+pub mod agent_dqn;
 pub mod env;
 pub mod shield;
 pub mod shield_k;
 pub mod train;
+pub mod train_warehouse;
 pub mod warehouse;
 
 pub use agent::QLearner;
+pub use agent_dqn::{Dqn, DqnConfig, Transition};
 pub use env::{Action, GridWorld, Rng, StepOutcome};
 pub use shield::Shield;
 pub use shield_k::KShield;
 pub use train::{train, TrainConfig, TrainStats};
+pub use train_warehouse::{train_warehouse_dqn, WarehouseEpisode, WarehouseTrainConfig};
 pub use warehouse::{
     Package, PkgState, WAction, WStateKey, WStep, WarehouseConfig, WarehouseRL,
 };
