@@ -19,14 +19,18 @@
 
 pub mod agent;
 pub mod agent_dqn;
+pub mod agent_ippo;
 pub mod agent_ppo;
 pub mod agent_ppo_lagrangian;
 pub mod env;
+pub mod multi_shield;
+pub mod multi_warehouse;
 pub mod nl_shield;
 pub mod rollout;
 pub mod shield;
 pub mod shield_k;
 pub mod train;
+pub mod train_multi_warehouse;
 pub mod train_warehouse;
 pub mod warehouse;
 
