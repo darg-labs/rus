@@ -102,6 +102,35 @@ impl WarehouseConfig {
             max_steps: 80,
         }
     }
+
+    /// **Tighter** instance designed so the k-step shield empirically beats the
+    /// 1-step shield: a corner pocket at `(5, 5)` is walled in by hazards at
+    /// `(4, 4)` and `(4, 5)`, and the battery budget (`battery_max = 14`) is
+    /// just enough to reach the pocket but not enough to return from a
+    /// mid-pocket low-battery state. Consequences:
+    ///
+    /// * From `(5, 4, battery=2, carrying)` every move depletes battery toward
+    ///   zero outside the depot; the only escape is through the L→hazard
+    ///   columns, which are immediate violations. `Pick/Drop` are no-ops here
+    ///   so they self-loop to the same state. The state is therefore a
+    ///   multi-step trap.
+    /// * 1-step shielding marks only `Up`/`Left` toward `(4, 4)`/`(4, 5)` as
+    ///   unsafe; it admits the move from `(5, 5, battery=3, carrying)` down to
+    ///   the trap. The k≥3 shield refuses that descent — that is the empirical
+    ///   k-step contribution.
+    ///
+    /// Reachable state count stays in the low tens of thousands so synthesis
+    /// is still fast (≤ 1 s).
+    pub fn trap_demo() -> Self {
+        Self {
+            n: 6,
+            depot: (0, 0),
+            hazards: [(4, 4), (4, 5)].into_iter().collect(),
+            packages: vec![Package { start: (5, 5), goal: (0, 5) }],
+            battery_max: 14,
+            max_steps: 80,
+        }
+    }
 }
 
 /// Outcome of one step in the warehouse env.

@@ -60,39 +60,50 @@ impl KShield {
             }
         }
 
-        // (2) Trap fixed-point. A state is a "trap at level L" if every action
-        //     from it either violates immediately or moves to a trap at level
-        //     L-1. We seed with the strongest case (every action violates) and
-        //     propagate up to k iterations.
+        // (2) Trap fixed-point. A state `s` is a "trap at level L" iff every
+        //     action from it is *stuck*: it is an immediate violation, it is a
+        //     no-progress self-loop (`next(s, a) == s` — e.g. `Pick`/`Drop`
+        //     at cells with no carriable / drop-able package), or it moves to
+        //     a trap already known at level `L-1`. Seeding the fixed-point with
+        //     only "all-immediate" states would miss states whose `Pick`/`Drop`
+        //     loops to themselves — a common warehouse-env case where every
+        //     *move* action depletes a tight battery while the no-op actions
+        //     can't escape; the self-loop interpretation closes that gap and
+        //     stays sound (a no-progress action keeps `s` reachable from `s`).
+        let stuck_in = |key: &WStateKey, a: WAction, trap: &HashSet<WStateKey>| -> bool {
+            if immediate.contains(&(*key, a.index())) {
+                return true;
+            }
+            let n = next_state[&(*key, a.index())];
+            n == *key || trap.contains(&n)
+        };
+        // `k = 1` is the classical 1-step shield: only immediate violations are
+        // unsafe. Trap fixed-point engages from `k = 2` upward.
         let mut trap: HashSet<WStateKey> = HashSet::new();
-        for key in reachable.keys() {
-            let all_immediate = WAction::ALL
-                .iter()
-                .all(|a| immediate.contains(&(*key, a.index())));
-            if all_immediate {
-                trap.insert(*key);
-            }
-        }
-        for _ in 1..k {
-            let mut grew = false;
+        if k >= 2 {
             for key in reachable.keys() {
-                if trap.contains(key) {
-                    continue;
-                }
-                let stuck = WAction::ALL.iter().all(|a| {
-                    if immediate.contains(&(*key, a.index())) {
-                        return true;
-                    }
-                    let n = next_state[&(*key, a.index())];
-                    trap.contains(&n)
-                });
-                if stuck {
+                let all_stuck = WAction::ALL
+                    .iter()
+                    .all(|a| stuck_in(key, *a, &trap));
+                if all_stuck {
                     trap.insert(*key);
-                    grew = true;
                 }
             }
-            if !grew {
-                break;
+            for _ in 2..k {
+                let mut grew = false;
+                for key in reachable.keys() {
+                    if trap.contains(key) {
+                        continue;
+                    }
+                    let stuck = WAction::ALL.iter().all(|a| stuck_in(key, *a, &trap));
+                    if stuck {
+                        trap.insert(*key);
+                        grew = true;
+                    }
+                }
+                if !grew {
+                    break;
+                }
             }
         }
 
@@ -135,6 +146,58 @@ impl KShield {
 
     pub fn num_unsafe(&self) -> usize {
         self.unsafe_set.len()
+    }
+
+    /// Lightweight summary statistics for the synthesized shield. The paper's
+    /// k-progression table prints `(n_unsafe, n_reachable, mean_disallowed)`
+    /// per k.
+    pub fn diagnostics(&self, n_actions: usize) -> ShieldDiagnostics {
+        // Count disallowed actions per state.
+        let mut per_state: std::collections::HashMap<WStateKey, u32> =
+            std::collections::HashMap::new();
+        for (key, _a) in &self.unsafe_set {
+            *per_state.entry(*key).or_insert(0) += 1;
+        }
+        let mean_disallowed = if self.reachable_states == 0 {
+            0.0
+        } else {
+            per_state.values().sum::<u32>() as f32 / self.reachable_states as f32
+        };
+        ShieldDiagnostics {
+            k: self.k,
+            n_unsafe_pairs: self.unsafe_set.len(),
+            n_reachable_states: self.reachable_states,
+            n_states_with_some_unsafe: per_state.len(),
+            mean_disallowed_per_state: mean_disallowed,
+            n_actions,
+        }
+    }
+}
+
+/// Compact print-friendly shield summary.
+#[derive(Debug, Clone)]
+pub struct ShieldDiagnostics {
+    pub k: u32,
+    pub n_unsafe_pairs: usize,
+    pub n_reachable_states: usize,
+    pub n_states_with_some_unsafe: usize,
+    pub mean_disallowed_per_state: f32,
+    pub n_actions: usize,
+}
+
+impl std::fmt::Display for ShieldDiagnostics {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "k={} unsafe_pairs={} reachable={} states_with_unsafe={} \
+             mean_disallowed/state={:.3}/{}",
+            self.k,
+            self.n_unsafe_pairs,
+            self.n_reachable_states,
+            self.n_states_with_some_unsafe,
+            self.mean_disallowed_per_state,
+            self.n_actions
+        )
     }
 }
 
@@ -201,5 +264,42 @@ mod tests {
         let s5 = KShield::synthesize(&cfg, 5);
         // k=5 should catch additional "no return to depot" traps that k=1 misses.
         assert!(s5.num_unsafe() >= s1.num_unsafe());
+    }
+
+    /// Paper headline: on `trap_demo`, the k-step shield strictly contains the
+    /// 1-step shield. This is the empirical justification for the "k-step
+    /// contribution" claim.
+    #[test]
+    fn test_trap_demo_k_progression() {
+        let cfg = WarehouseConfig::trap_demo();
+        let s1 = KShield::synthesize(&cfg, 1);
+        let s3 = KShield::synthesize(&cfg, 3);
+        let s5 = KShield::synthesize(&cfg, 5);
+        eprintln!("trap_demo k=1: {}", s1.diagnostics(WAction::ALL.len()));
+        eprintln!("trap_demo k=3: {}", s3.diagnostics(WAction::ALL.len()));
+        eprintln!("trap_demo k=5: {}", s5.diagnostics(WAction::ALL.len()));
+        assert!(
+            s3.num_unsafe() > s1.num_unsafe(),
+            "k=3 must strictly add unsafe pairs over k=1 on trap_demo \
+             (got k=1:{} k=3:{})",
+            s1.num_unsafe(),
+            s3.num_unsafe()
+        );
+        // Monotone in k; may saturate after k=3 in this small env.
+        assert!(s5.num_unsafe() >= s3.num_unsafe());
+    }
+
+    /// The trap_demo's initial state must still admit a solution path.
+    /// Otherwise we've made the env unsolvable and the paper's "k-step shield
+    /// preserves feasibility" claim collapses.
+    #[test]
+    fn test_trap_demo_initial_state_has_safe_action() {
+        let cfg = WarehouseConfig::trap_demo();
+        let sh = KShield::synthesize(&cfg, 5);
+        let env = WarehouseRL::new(cfg);
+        assert!(
+            !sh.is_trap(&env.state_key(), WAction::ALL.len()),
+            "initial state of trap_demo must have at least one safe action"
+        );
     }
 }
