@@ -20,9 +20,15 @@
 pub mod agent;
 pub mod env;
 pub mod shield;
+pub mod shield_k;
 pub mod train;
+pub mod warehouse;
 
 pub use agent::QLearner;
 pub use env::{Action, GridWorld, Rng, StepOutcome};
 pub use shield::Shield;
+pub use shield_k::KShield;
 pub use train::{train, TrainConfig, TrainStats};
+pub use warehouse::{
+    Package, PkgState, WAction, WStateKey, WStep, WarehouseConfig, WarehouseRL,
+};
