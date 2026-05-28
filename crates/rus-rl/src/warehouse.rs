@@ -379,6 +379,24 @@ impl WarehouseRL {
         &self.pkg_state
     }
 
+    /// Internal helper used by the multi-agent shield
+    /// ([`crate::multi_shield::MultiShield`]): overwrite the env's internal
+    /// state to a known `(pos, battery, carrying, pkg_states)` so we can
+    /// compute its `state_key` without replaying actions. Kept *narrow* — the
+    /// public RL loop should not use this; it bypasses dynamics.
+    pub fn set_state_for_shield(
+        &mut self,
+        pos: (u32, u32),
+        battery: u32,
+        carrying: Option<usize>,
+        pkg_states: &[PkgState],
+    ) {
+        self.pos = pos;
+        self.battery = battery;
+        self.carrying = carrying;
+        self.pkg_state = pkg_states.to_vec();
+    }
+
     /// Enumerate the env instance for every reachable state (BFS from initial).
     /// The shield needs the env itself to simulate forward, not just the key.
     /// Bounded at 500k states to avoid runaway on misconfigurations.
