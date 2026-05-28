@@ -8,10 +8,14 @@ description = "ROS 2 compatibility layer for the RUS runtime"
 
 [features]
 default = ["stub"]
-# Stub mode for development without ROS 2
+# Stub mode for development without ROS 2 installed
 stub = []
-# Full ROS 2 integration via rclrs (requires ROS 2 installation)
-# rclrs = ["dep:rclrs"]
+# Real ROS 2 integration via r2r (requires ROS 2 to be sourced before `cargo build`).
+ros2 = ["dep:r2r"]
+
+[[example]]
+name = "nav2_goal"
+required-features = ["ros2"]
 
 [dependencies]
 rus-core.workspace = true
@@ -31,8 +35,10 @@ parking_lot.workspace = true
 dashmap.workspace = true
 uuid.workspace = true
 
-# Optional: ROS 2 Rust bindings (uncomment when ready)
-# rclrs = { version = "0.4", optional = true }
+# Rust ROS 2 bindings (real ROS 2 integration). r2r generates FFI bindings
+# against the installed ROS 2 at build time, so `source /opt/ros/<distro>/setup.bash`
+# is required before `cargo build --features ros2`.
+r2r = { version = "0.9", optional = true }
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["test-util", "macros"] }
