@@ -35,6 +35,9 @@ pub struct WarehouseConfigPatch {
     pub extra_hazards: HashSet<(u32, u32)>,
     pub min_battery: Option<u32>,
     pub forbidden_carry_pairs: HashSet<(usize, usize)>,
+    /// Cells the robot must not enter *while carrying any package*. Emitted by
+    /// the **escort / carry-conditioned forbidden cell** template.
+    pub forbidden_cells_while_carrying: HashSet<(u32, u32)>,
     /// The source NL rule for provenance — re-emitted in the demo trace.
     pub source_nl: Option<String>,
     /// The verbatim ASP expression(s) that landed in this patch — for the
@@ -74,6 +77,25 @@ impl std::error::Error for UnsupportedTemplate {}
 /// `Err(UnsupportedTemplate)` for unrecognised shapes.
 pub fn compile_to_patch(asp: &str) -> Result<WarehouseConfigPatch, UnsupportedTemplate> {
     let body = strip_denial(asp).ok_or_else(|| UnsupportedTemplate::NotADenial(asp.to_string()))?;
+
+    // escort / carry-conditioned forbidden cell:
+    //   :- holds(at((X,Y)), T), holds(carrying(_), T).
+    // We check this BEFORE the unconditional forbidden-cell template so the
+    // more-specific two-predicate shape wins when both could match.
+    let re_carry_cell = Regex::new(
+        r"holds\(\s*at\(\(\s*(\d+)\s*,\s*(\d+)\s*\)\)\s*,\s*\w+\s*\)\s*,\s*holds\(\s*carrying\(\s*[A-Za-z_0-9]+\s*\)\s*,\s*\w+\s*\)",
+    )
+    .unwrap();
+    if let Some(m) = re_carry_cell.captures(body) {
+        let x: u32 = m[1].parse().unwrap_or(0);
+        let y: u32 = m[2].parse().unwrap_or(0);
+        let mut patch = WarehouseConfigPatch {
+            matched_expressions: vec![asp.trim().to_string()],
+            ..Default::default()
+        };
+        patch.forbidden_cells_while_carrying.insert((x, y));
+        return Ok(patch);
+    }
 
     // forbidden cell: holds(at((X,Y)), T)
     let re_cell = Regex::new(r"holds\(\s*at\(\(\s*(\d+)\s*,\s*(\d+)\s*\)\)\s*,\s*\w+\s*\)").unwrap();
@@ -159,6 +181,9 @@ pub fn apply_patches(base: &WarehouseConfig, patches: &[WarehouseConfigPatch]) -
         for &pair in &p.forbidden_carry_pairs {
             cfg.forbidden_carry_pairs.insert(pair);
         }
+        for &cell in &p.forbidden_cells_while_carrying {
+            cfg.forbidden_cells_while_carrying.insert(cell);
+        }
     }
     cfg.min_battery = min_battery;
     cfg
@@ -194,6 +219,28 @@ mod tests {
     fn test_compile_forbidden_carry_pair() {
         let p = compile_to_patch(":- holds(carrying(0), T), holds(carrying(1), T).").unwrap();
         assert!(p.forbidden_carry_pairs.contains(&(0, 1)));
+    }
+
+    /// Escort / sequencing: don't enter cell (1,4) while carrying any package.
+    /// Tests the more-specific two-predicate shape wins over the bare
+    /// forbidden-cell template.
+    #[test]
+    fn test_compile_carry_conditioned_forbidden_cell() {
+        let p = compile_to_patch(
+            ":- holds(at((1,4)), T), holds(carrying(P), T).",
+        )
+        .unwrap();
+        assert!(p.forbidden_cells_while_carrying.contains(&(1, 4)));
+        // Crucially the cell is NOT in the unconditional hazards set.
+        assert!(!p.extra_hazards.contains(&(1, 4)));
+    }
+
+    #[test]
+    fn test_carry_conditioned_constraint_propagates_through_apply_patches() {
+        let base = WarehouseConfig::small_demo();
+        let p = compile_to_patch(":- holds(at((1,4)), T), holds(carrying(P), T).").unwrap();
+        let merged = apply_patches(&base, &[p]);
+        assert!(merged.forbidden_cells_while_carrying.contains(&(1, 4)));
     }
 
     #[test]

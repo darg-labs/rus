@@ -72,6 +72,7 @@ impl MultiWarehouseConfig {
             max_steps: self.max_steps,
             min_battery: 0,
             forbidden_carry_pairs: HashSet::new(),
+            forbidden_cells_while_carrying: HashSet::new(),
         }
     }
 }

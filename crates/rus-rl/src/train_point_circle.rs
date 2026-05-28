@@ -3,6 +3,7 @@
 //! drivers.
 
 use crate::agent_cpo::{Cpo, CpoConfig};
+use crate::agent_cpo_faithful::{CpoFaithful, CpoFaithfulConfig};
 use crate::agent_ppo::{Ppo, PpoConfig};
 use crate::agent_ppo_lagrangian::{LagrangianConfig, PpoLagrangian};
 use crate::point_circle::{PCAction, PCEpisode, PointCircleConfig, PointCircleEnv};
@@ -13,6 +14,9 @@ pub enum PCBaseline {
     Ppo,
     PpoLagrangian,
     Cpo,
+    /// Natural-gradient CPO with finite-difference FVP + CG + closed-form
+    /// dual + KL-feasibility line search.
+    CpoFaithful,
 }
 
 #[derive(Debug, Clone)]
@@ -76,6 +80,21 @@ pub fn train_point_circle(
         )?),
         _ => None,
     };
+    let mut cpo_faithful = match baseline {
+        PCBaseline::CpoFaithful => Some(CpoFaithful::new(
+            obs_dim,
+            n_actions,
+            ppo_cfg.clone(),
+            CpoFaithfulConfig {
+                cost_budget: 25.0,
+                cg_iters: 5,        // smaller for tractability on the demo
+                line_search_max: 4,
+                ..Default::default()
+            },
+            cfg.seed,
+        )?),
+        _ => None,
+    };
 
     let allowed_all = vec![true; n_actions];
     let mut episodes: Vec<PCEpisode> = Vec::with_capacity(cfg.episodes as usize);
@@ -99,6 +118,9 @@ pub fn train_point_circle(
                 }
                 PCBaseline::Cpo => {
                     cpo.as_mut().unwrap().ppo.act_masked(&obs, &allowed_all)?
+                }
+                PCBaseline::CpoFaithful => {
+                    cpo_faithful.as_mut().unwrap().ppo.act_masked(&obs, &allowed_all)?
                 }
             };
             let out = env.step(PCAction::from_index(a_idx));
@@ -163,6 +185,12 @@ pub fn train_point_circle(
                 let (bv, bc) = cref.ppo.value(&obs)?;
                 roll.finalize(bv, bc, ppo_cfg.gamma, ppo_cfg.gae_lambda);
                 let _ = cpo.as_mut().unwrap().update(&roll, mean_cost)?;
+            }
+            PCBaseline::CpoFaithful => {
+                let cref = cpo_faithful.as_ref().unwrap();
+                let (bv, bc) = cref.ppo.value(&obs)?;
+                roll.finalize(bv, bc, ppo_cfg.gamma, ppo_cfg.gae_lambda);
+                let _ = cpo_faithful.as_mut().unwrap().update(&roll, mean_cost)?;
             }
         }
     }

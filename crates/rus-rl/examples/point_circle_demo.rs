@@ -43,6 +43,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             (PCBaseline::Ppo, "ppo"),
             (PCBaseline::PpoLagrangian, "ppo_lagrangian"),
             (PCBaseline::Cpo, "cpo"),
+            (PCBaseline::CpoFaithful, "cpo_faithful"),
         ] {
             eprintln!("[point-circle] seed={seed} {label} ...");
             let r = train_point_circle(env_cfg.clone(), train_cfg.clone(),
