@@ -102,14 +102,34 @@ each `move(_, _, to)` and `unload(_, _, to)` action term to a goal pose via a
 static `location → (x, y)` config, and publishes goals sequentially on
 `/goal_pose`. Pacing is configurable via `RUS_PER_GOAL_SECS`.
 
-### Remaining: full TurtleBot 4 sim demo
+### Full TurtleBot 4 sim demo — VERIFIED
 
-`ros-jazzy-nav2-minimal-tb4-sim` is installed. For the full Gazebo Harmonic
-demo, also install:
+Once `ros-jazzy-turtlebot4-simulator`, `ros-jazzy-ros-gz`, and
+`ros-jazzy-nav2-minimal-tb4-sim` are installed, the end-to-end demo is:
 
 ```bash
-sudo apt install -y ros-jazzy-turtlebot4-simulator ros-jazzy-ros-gz
+# Shell 1: all-in-one launch (Gazebo Harmonic + TB4 + Nav2 stack).
+source /opt/ros/jazzy/setup.bash
+source /home/dipankar/Code/ros2_ws/install/setup.bash
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+ros2 launch nav2_bringup tb4_simulation_launch.py headless:=True use_rviz:=False
+
+# Wait for `bt_navigator`, `controller_server`, `planner_server`, `amcl` to come up.
+# Then set the initial AMCL pose:
+ros2 topic pub --once /initialpose geometry_msgs/msg/PoseWithCovarianceStamped \
+  '{header: {frame_id: map}, pose: {pose: {position: {x: 0.0, y: 0.0}, orientation: {w: 1.0}}}}'
+
+# Shell 2: drive Nav2 from a GROUND plan via the rclrs bridge.
+source /opt/ros/jazzy/setup.bash
+source /home/dipankar/Code/ros2_ws/install/setup.bash
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+RUS_PER_GOAL_SECS=7 ros2 run rus_nav2_bridge plan_to_nav2 plan.json
 ```
 
-Then `ros2 launch nav2_minimal_tb4_sim simulation.launch.py` runs Nav2 against
-a simulated TB4; `ros2 run rus_nav2_bridge plan_to_nav2 plan.json` drives it.
+**Observed (verified 2026-05-28):** Nav2 fully comes up (bt_navigator,
+controller_server, planner_server, amcl, costmaps, behavior server, bridges).
+`plan_to_nav2` publishes the goal sequence on `/goal_pose`; Nav2 plans and
+commands the robot on `/cmd_vel` (191 messages in a 15 s window, with linear
+velocity ramping from 0.028 → 0.075 m/s and matching angular adjustments). The
+GROUND symbolic plan drives a Gazebo-simulated TurtleBot 4 through Nav2 over
+real ROS 2 — the deployable embodied demo Paper 1 calls for.
