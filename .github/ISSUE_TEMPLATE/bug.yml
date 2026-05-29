@@ -1,0 +1,83 @@
+name: Bug report
+description: Report a defect in a `rus` crate or the workspace.
+title: "[bug] <one-line summary>"
+labels: ["bug", "triage"]
+body:
+  - type: dropdown
+    id: crate
+    attributes:
+      label: Which crate?
+      description: The crate where the bug appears.
+      options:
+        - rus-rl
+        - rus-neuroplan
+        - rus-asp
+        - rus-safety-gym
+        - rus-reasoning
+        - rus-bench
+        - rus-runtime
+        - rus-core
+        - rus-bus
+        - rus-executor
+        - rus-config
+        - rus-health
+        - rus-logging
+        - rus-derive
+        - rus-skills
+        - rus-security
+        - rus-ros2
+        - rus-learning
+        - rus-compat-tests
+        - root / workspace
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Crate version, or `main@<short SHA>` if running from git.
+      placeholder: "0.1.0"
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproducer
+      description: |
+        The smallest sequence of commands or code that triggers the bug. A
+        minimal `cargo` snippet or example invocation is ideal.
+      render: shell
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+      description: Include the full error output if any.
+      render: shell
+    validations:
+      required: true
+
+  - type: textarea
+    id: env
+    attributes:
+      label: Environment
+      description: |
+        `rustc --version`, OS / arch, and any relevant feature flags. For
+        ROS-related bugs, include the ROS 2 distribution and `rmw` impl.
+      placeholder: |
+        rustc 1.84.0 (stable)
+        Ubuntu 24.04 LTS x86_64
+        ROS 2 Jazzy + rmw_cyclonedds_cpp
+    validations:
+      required: false

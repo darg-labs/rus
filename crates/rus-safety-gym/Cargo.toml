@@ -4,7 +4,11 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "PyO3 bridge from rus-rl agents to Gymnasium / Safety-Gymnasium environments (Paper 2 §3.7)."
+repository.workspace = true
+description = "PyO3 bridge from Rust RL agents to Gymnasium / Safety-Gymnasium envs"
+keywords = ["gymnasium", "safety-gymnasium", "cmdp", "pyo3", "rl-benchmark"]
+categories = ["api-bindings", "science", "simulation"]
+readme = "README.md"
 
 [dependencies]
 # auto-initialize: the bridge starts a Python interpreter on first use so

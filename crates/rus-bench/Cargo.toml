@@ -4,7 +4,11 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "Benchmark harness for GROUND: domains, tasks, and baselines B0–B5"
+repository.workspace = true
+description = "Benchmark harness for GROUND: B0-B5 baselines x tasks x models x seeds"
+keywords = ["benchmark", "planning", "llm", "neurosymbolic", "evaluation"]
+categories = ["command-line-utilities", "science"]
+readme = "README.md"
 
 [[bin]]
 name = "rus-bench"

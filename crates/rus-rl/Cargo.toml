@@ -4,7 +4,11 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "Deterministic RL substrate with an ASP-synthesized real-time safety shield (Paper 2)"
+repository.workspace = true
+description = "Safe RL substrate: DQN/PPO/PPO-Lagrangian/CPO with ASP-synthesized k-step shield"
+keywords = ["safe-rl", "deep-rl", "shielded-rl", "cmdp", "ppo"]
+categories = ["algorithms", "science", "simulation"]
+readme = "README.md"
 
 [dependencies]
 rus-asp.workspace = true

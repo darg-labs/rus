@@ -1,11 +1,14 @@
 [package]
 name = "rus-asp"
-description = "Answer Set Programming integration for constraint-satisfying planning"
+description = "Answer Set Programming via Clingo: domain model, anytime solver, grounding checks"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
+keywords = ["asp", "clingo", "planning", "constraint", "neurosymbolic"]
+categories = ["algorithms", "science", "parsing"]
+readme = "README.md"
 
 [dependencies]
 # Async runtime

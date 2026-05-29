@@ -4,7 +4,11 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "Health monitoring and watchdogs for RUS runtime"
+repository.workspace = true
+description = "Health monitor, watchdog, and deadline tracker for the rus runtime"
+keywords = ["health-check", "watchdog", "monitoring", "deadlines", "robotics"]
+categories = ["development-tools"]
+readme = "README.md"
 
 [dependencies]
 rus-core.workspace = true

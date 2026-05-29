@@ -4,7 +4,11 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "ROS 2 compatibility layer for the RUS runtime"
+repository.workspace = true
+description = "ROS 2 compatibility layer for the rus runtime via rclrs"
+keywords = ["ros2", "rclrs", "bridge", "robotics", "compatibility"]
+categories = ["api-bindings", "embedded"]
+readme = "README.md"
 
 [features]
 default = ["stub"]
