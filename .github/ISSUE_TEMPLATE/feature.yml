@@ -1,0 +1,56 @@
+name: Feature request
+description: Propose a new capability or API change.
+title: "[feature] <one-line summary>"
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: crate
+    attributes:
+      label: Which crate?
+      options:
+        - rus-rl
+        - rus-neuroplan
+        - rus-asp
+        - rus-safety-gym
+        - rus-reasoning
+        - rus-bench
+        - rus-runtime
+        - rus-core
+        - rus-bus
+        - rus-executor
+        - rus-config
+        - rus-health
+        - rus-logging
+        - rus-derive
+        - rus-skills
+        - rus-security
+        - rus-ros2
+        - rus-learning
+        - rus-compat-tests
+        - root / workspace
+    validations:
+      required: true
+
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Motivation
+      description: What problem does this solve? Concrete use cases matter more than abstract reasoning.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: Sketch of the API or behaviour. Pseudocode is fine.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other approaches you weighed and why this one is the right fit.
+    validations:
+      required: false
