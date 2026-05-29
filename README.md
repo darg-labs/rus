@@ -1,118 +1,194 @@
-# Rust ROS-Compatible Runtime
+# rus — neurosymbolic robotics runtime in Rust
 
-A single Rust binary that speaks ROS 2 natively while running a safer, faster, and more opinionated robotics runtime internally. The goal is to keep every ROS 2 tool, driver, and third-party node working unchanged while unlocking modern DX, deterministic performance, and first-class cognitive/learning capabilities.
+[![CI](https://github.com/Skelf-Research/rus/actions/workflows/ci.yml/badge.svg)](https://github.com/Skelf-Research/rus/actions/workflows/ci.yml)
+[![docs](https://github.com/Skelf-Research/rus/actions/workflows/docs.yml/badge.svg)](https://skelf-research.github.io/rus/)
+[![MSRV](https://img.shields.io/badge/MSRV-1.75-orange.svg)](#minimum-supported-rust-version)
+[![License](https://img.shields.io/badge/license-MIT%2FApache--2.0-blue.svg)](#license)
+[![Rust](https://img.shields.io/badge/rust-stable-orange.svg)](https://www.rust-lang.org/)
+[![ROS 2](https://img.shields.io/badge/ROS%202-Jazzy-22314e.svg)](https://docs.ros.org/en/jazzy/)
 
-## Why this exists
+> **rus** is a ROS 2-compatible robotics runtime in Rust that unifies a real-time
+> internal component bus, an Answer-Set-Programming (ASP) planner driven by an
+> LLM, and a constructively safe reinforcement-learning substrate — all behind
+> one workspace, two research papers, and a single `cargo build`.
 
-Robotics teams routinely hit the same limits: DDS overhead on high-rate sensors, sprawling multi-package deployments, fragile launch graphs, and difficulty mixing modern AI capabilities with safety-critical control. This runtime reframes the problem:
+`rus` exists to let robotics teams use **modern AI capabilities (LLMs, neurosymbolic
+planning, safe RL) without giving up the safety, determinism, and ROS 2 interoperability**
+that production robots need. Every cognitive subsystem is grounded in a shared
+formal world model: the same Answer-Set Program that drives the planner
+(`rus-neuroplan`) also synthesises the runtime safety shield over RL policies
+(`rus-rl`). The runtime side is a zero-copy internal bus, priority-aware executors,
+SROS2-compatible security, and a transparent compatibility layer that exposes
+internal topics / services / actions to stock ROS 2 nodes.
 
-- **ROS 2 on the outside** – lifecycle-compliant nodes, services, actions, tf, rosbag, and tooling all work exactly as expected.
-- **Rust on the inside** – zero-copy internal bus, typed components, structured logging, and strict concurrency.
-- **Cognitive & learning layers** – skills, planners, LLM/SLM/ASP routing, and continuous improvement are baked in rather than bolted on.
+## Why rus?
 
-## Current Status
+- **Real-time and deterministic.** Multi-priority executor pools, SplitMix64-seeded
+  exploration, deadline-tracked watchdogs, and a zero-copy internal bus. Safe-by-construction
+  shielding means policies hit zero hard-constraint violations during training, every run.
+- **Neurosymbolic, not just LLM-wrapped.** `rus-neuroplan` runs an LLM-as-formalizer
+  loop with domain-checked grounding and unsat-core-guided repair against the Clingo
+  ASP solver — natural language in, certified plans out. Same world model carries
+  natural-language safety rules into the RL shield.
+- **ROS 2 native, not bolted-on.** ROS 2-compatible nodes via `rclrs`; lifecycle,
+  actions, services, parameters, TF2, rosbag, and QoS all behave as expected.
+  Verified end-to-end Nav2 + Gazebo TurtleBot 4 demo.
+- **Research-grade evaluation.** Two papers (GROUND and Shielded RL) shipped with
+  reproducible benchmark harnesses, baseline matrices, and headline numbers in the
+  crate READMEs.
 
-**Foundation phases** ✅ — Core Infrastructure, ROS 2 compat surface, Skills/Plans,
-Reasoning Router, ASP Integration, Continuous Learning.
+## Quickstart
 
-**Research program built on top** (see [`ROADMAP.md`](ROADMAP.md) and
-[`../rus-paper`](../rus-paper)):
-- **GROUND** ✅ — closed-loop LLM ↔ ASP planning with domain-checked grounding and
-  unsat-core-guided repair (`rus-neuroplan`); benchmark harness with 5 baselines
-  (`rus-bench`); uniform 5-model × 11-task matrix collected. Paper 1 drafted.
-- **Shielded RL** ✅ — deterministic RL with an ASP-synthesized real-time safety
-  shield (`rus-rl`); zero hard-constraint violations during training. Paper 2 in
-  progress.
-- **Determinism & certificates** ✅ — caching LLM provider (record/replay) and
-  self-verifying plan certificates.
-- **ROS 2 integration** 🚧 — Jazzy + Nav2 installed, `r2r` Rust bindings build;
-  end-to-end Nav2 demo gated on `ros2_rust`/rclrs migration (see
-  [`docs/ros2-integration.md`](docs/ros2-integration.md)).
+```bash
+git clone https://github.com/Skelf-Research/rus.git
+cd rus
+cargo build --workspace
+cargo test --workspace --lib
+```
 
-**500+ tests passing** across all crates; the GROUND pipeline runs live against
-open-weight models via Ollama Cloud.
+Run the **shielded RL** demo (Paper 2 — DQN on a 6×6 hazard grid, **zero**
+training-time violations under shielding):
 
-## Roadmap
+```bash
+cargo run --release -p rus-rl --example shield_demo
+```
 
-See **[ROADMAP.md](ROADMAP.md)** for the complete implementation plan organized into 9 phases:
+Run the **GROUND** neurosymbolic planner against an LLM (Paper 1 — drop your
+Ollama Cloud key in `.env`, then):
 
-| Phase | Focus | Status | Key Milestone |
-|-------|-------|--------|---------------|
-| 1 | Core Infrastructure | ✅ | Runtime with component execution |
-| 2 | ROS 2 Compatibility | ✅ | All compatibility tests pass |
-| 3 | Skills & Plans | ✅ | Task execution via ROS actions |
-| 4 | Security | ⬜ | Production-ready hardening |
-| 5 | Reasoning Router | ✅ | Multi-backend LLM/SLM routing |
-| 6 | ASP Integration | ✅ | Constraint-satisfying planning |
-| 7 | Continuous Learning | ✅ | Experience capture and model deployment |
-| 8 | Tooling | ⬜ | Developer tools and examples |
-| 9 | Validation | ⬜ | Benchmarks and proof of claims |
+```bash
+cargo run -p rus-neuroplan --example ground_demo
+```
+
+Run **NL→Shield** end-to-end (Paper 2 §3.5 — natural-language safety rule →
+ASP constraint → live shield synthesis):
+
+```bash
+cargo run --release -p rus-rl --example nl_to_shield_demo
+```
 
 ## Crates
 
-| Crate | Description |
-|-------|-------------|
-| `rus-runtime` | Main binary and runtime orchestration |
-| `rus-core` | Component trait, messages, context |
-| `rus-bus` | Zero-copy internal message bus |
-| `rus-executor` | Priority-based executor pools |
-| `rus-config` | Manifest parsing (`robot.toml`) |
-| `rus-health` | Health monitoring, watchdogs, deadlines |
-| `rus-logging` | Structured logging with secret redaction |
-| `rus-derive` | Procedural macros for Message trait |
-| `rus-ros2` | ROS 2 compatibility bridge |
-| `rus-skills` | Skill system and plan execution |
-| `rus-security` | Security primitives, audit logging, authorization |
-| `rus-reasoning` | LLM provider abstraction; Anthropic, **Ollama Cloud**, Mock, and a record/replay **CachingProvider** for reproducible runs |
-| `rus-asp` | Answer Set Programming integration (Clingo): domain model, anytime solver, **domain-checked grounding**, **unsat-core/conflict extraction**, independent plan validator |
-| `rus-neuroplan` | **GROUND**: closed-loop neurosymbolic planner (LLM synthesis → grounding-check → anytime ASP → unsat-core repair → validate → self-verifying certificate) |
-| `rus-bench` | Benchmark harness: domains (blocksworld, multi-robot warehouse) + tasks (gold problems) + baselines B0/B2/B3/B4/B5 + JSONL output; analysis scripts emit LaTeX into `../rus-paper` |
-| `rus-rl` | **Shielded RL**: deterministic gridworld + tabular Q-learner + ASP-synthesized real-time safety shield (zero training violations) |
-| `rus-learning` | Experience capture, episode storage, model registry |
-| `rus-compat-tests` | ROS 2 compatibility test suite |
+| Crate | Purpose | Tier |
+|---|---|---|
+| [`rus-rl`](crates/rus-rl/README.md) | Shielded RL substrate: DQN/PPO/PPO-Lagrangian/CPO + k-step ASP shield. **Paper 2.** | research |
+| [`rus-neuroplan`](crates/rus-neuroplan/README.md) | GROUND: LLM-as-formalizer + grounded ASP planning + unsat-core repair. **Paper 1.** | research |
+| [`rus-asp`](crates/rus-asp/README.md) | Clingo bridge: domain model, anytime solver, grounding validator, conflict extractor. | research |
+| [`rus-reasoning`](crates/rus-reasoning/README.md) | `LlmProvider` trait + Ollama provider + `MockProvider` + record/replay caching. | research |
+| [`rus-safety-gym`](crates/rus-safety-gym/README.md) | PyO3 bridge from Rust agents to Gymnasium / Safety-Gymnasium with first-class CMDP cost. | research |
+| [`rus-bench`](crates/rus-bench/README.md) | Benchmark harness for the GROUND baseline matrix (B0–B5 × tasks × models × seeds). | research |
+| [`rus-runtime`](crates/rus-runtime/README.md) | Binary entry point; orchestrates all subsystems via `robot.toml`. | runtime |
+| [`rus-core`](crates/rus-core/README.md) | Foundation traits: `Component`, `Message`, `ExecutorAffinity`, `ComponentContext`. | runtime |
+| [`rus-bus`](crates/rus-bus/README.md) | Zero-copy internal message bus with typed pub/sub and backpressure. | runtime |
+| [`rus-executor`](crates/rus-executor/README.md) | Priority-aware executor pools with deadline tracking. | runtime |
+| [`rus-config`](crates/rus-config/README.md) | TOML manifest parsing + validation (`robot.toml`). | runtime |
+| [`rus-health`](crates/rus-health/README.md) | Health monitor + watchdog + deadline tracker. | runtime |
+| [`rus-logging`](crates/rus-logging/README.md) | Structured logging with automatic secret redaction. | runtime |
+| [`rus-derive`](crates/rus-derive/README.md) | `#[derive(Message)]` proc macro. | runtime |
+| [`rus-skills`](crates/rus-skills/README.md) | Skill system + plan executor; JSON-Schema tool definitions for LLMs. | runtime |
+| [`rus-security`](crates/rus-security/README.md) | SROS2 hooks, secret vault, dual-authorization, signed audit logs. | runtime |
+| [`rus-ros2`](crates/rus-ros2/README.md) | ROS 2 compatibility layer via `rclrs` + selective topic / action bridge. | runtime |
+| [`rus-learning`](crates/rus-learning/README.md) | Experience capture, episode store, model registry. | runtime |
+| [`rus-compat-tests`](crates/rus-compat-tests/README.md) | ROS 2 compatibility test fixtures (internal). | internal |
 
-## High-level architecture
+## Papers
 
-1. **Internal Component Graph** – Rust components exchange strongly typed messages over an in-process bus with real-time executors, health monitoring, and watchdogs.
-2. **ROS 2 Compatibility Surface** – a dedicated module mirrors topics, services, parameters, actions, and lifecycle state so external nodes simply see another ROS participant.
-3. **Cognitive Layer** – typed skills, tool-aware model orchestrator, plan executor, and a router that selects between LLMs, SLMs, and ASP based on the task.
-4. **Learning Layer** – deterministic event logging, offline/online dataset builders, versioned model/artifact loading, and sandboxed evaluation paths.
-5. **Safety & Security Envelope** – SROS2 identities, secret rotation, audit logging, and configurable guardrails on every skill invocation.
+### Paper 1 — GROUND: Grounded Neurosymbolic Task Planning
 
-The internal and external buses are bridged selectively: performance-critical loops stay internal, while required interoperability points are exported with ROS semantics.
+> Sarkar, D. *GROUND: Grounded Neurosymbolic Task Planning with Domain-Checked
+> LLM Synthesis and Unsat-Core-Guided Repair.* 2026.
 
-## Document map
+The same answer-set world model is reused as the shield in Paper 2, making the
+"shared world model" claim empirical, not asserted.
 
-### Getting started
+```bibtex
+@unpublished{sarkar2026ground,
+  author = {Dipankar Sarkar},
+  title  = {Grounded Neurosymbolic Task Planning: Domain-Checked {LLM}
+            Synthesis with Unsat-Core-Guided Repair},
+  year   = {2026},
+  note   = {Companion to the Shielded RL paper; same answer-set world model
+            is reused as the shield.}
+}
+```
 
-- `docs/getting-started.md` – installation, quick start, and first skill invocation.
-- `docs/configuration.md` – complete `robot.toml` schema and configuration reference.
-- `CONTRIBUTING.md` – how to contribute code, documentation, and bug reports.
+### Paper 2 — Shielded RL via a Shared Answer-Set World Model
 
-### Core concepts
+> Sarkar, D. *Shielded Reinforcement Learning via a Shared Answer-Set World Model.* 2026.
 
-- `docs/architecture.md` – component model, ROS lifecycle/action support, topic bridging, and deployment topology.
-- `docs/executors.md` – executor hierarchy, priority scheduling, deadline monitoring, and resource quotas.
-- `docs/skills-and-plans.md` – canonical schemas for skills, plans, feedback, and cancellation semantics shared by LLM, ASP, and executors.
-- `docs/api.md` – formal trait definitions for Component, Skill, and reasoning types.
+Eight single-agent baselines (DQN, PPO, PPO-Lagrangian, CPO + identity-Fisher
++ faithful FVP/CG, all crossed with the shield), three multi-agent ones
+(IPPO, parameter-sharing MAPPO, strict CTDE MAPPO), and a Safety-Gymnasium-style
+PointCircle CMDP — all driven through one ASP-synthesised k-step shield with
+**O(1) runtime lookup** (~40 ns median) and **synthesis ≤77 ms** on `n=12, k=7`.
 
-### Cognitive & learning
+```bibtex
+@unpublished{sarkar2026shieldedrl,
+  author = {Dipankar Sarkar},
+  title  = {Shielded Reinforcement Learning via a Shared Answer-Set World Model},
+  year   = {2026}
+}
+```
 
-- `docs/reasoning-router.md` – mixture-of-experts routing rules, ASP domain governance, and hybrid planning flows.
-- `docs/learning.md` – logging formats, resource isolation, dataset building, and rollout controls for continuously learned models.
+## Architecture
 
-### Testing & validation
+`rus` layers a **ROS 2 compatibility surface** (lifecycle, actions, services,
+parameters, TF2, QoS) on top of an **internal Rust component graph** (typed
+messages, multi-priority executors, health monitoring), with **cognitive**
+(skills, plan executor, LLM router, ASP planner) and **learning** (deterministic
+event logging, model registry, shielded RL) layers above that, all under a
+**security envelope** (SROS2 identities, signed audit, dual-auth). The internal
+and external buses are bridged selectively so performance-critical loops stay
+zero-copy in Rust while interoperability points expose ROS semantics.
 
-- `docs/testing.md` – **compatibility test suite** ensuring ROS 2 interoperability (graph, lifecycle, actions, services, rosbag, tooling).
-- `docs/benchmarking.md` – reproducible methodology for performance, stability, and DX comparisons against stock ROS 2 stacks.
+See [`docs/architecture.md`](docs/architecture.md) for the full diagram and the
+component-lifecycle walkthrough.
 
-### Operations & security
+## Documentation
 
-- `docs/security.md` – identity, key management, policy distribution, and runtime hardening requirements.
-- `docs/errors.md` – error codes, propagation, recovery strategies, and debugging.
+- **Getting started**: [`docs/getting-started.md`](docs/getting-started.md) ·
+  [`docs/configuration.md`](docs/configuration.md) ·
+  [`CONTRIBUTING.md`](CONTRIBUTING.md)
+- **Core concepts**: [`docs/architecture.md`](docs/architecture.md) ·
+  [`docs/executors.md`](docs/executors.md) ·
+  [`docs/skills-and-plans.md`](docs/skills-and-plans.md) ·
+  [`docs/api.md`](docs/api.md)
+- **Cognitive + learning**: [`docs/reasoning-router.md`](docs/reasoning-router.md) ·
+  [`docs/learning.md`](docs/learning.md)
+- **Testing + validation**: [`docs/testing.md`](docs/testing.md) ·
+  [`docs/benchmarking.md`](docs/benchmarking.md)
+- **Operations**: [`docs/security.md`](docs/security.md) ·
+  [`docs/errors.md`](docs/errors.md) ·
+  [`docs/ros2-integration.md`](docs/ros2-integration.md)
+- **Reference**: [`docs/glossary.md`](docs/glossary.md) ·
+  [`docs/ROADMAP.md`](docs/ROADMAP.md)
 
-### Reference
+## Contributing
 
-- `docs/glossary.md` – definitions of key terms used throughout the documentation.
+Pull requests and issues are welcome. See [`CONTRIBUTING.md`](CONTRIBUTING.md)
+for the workflow (branch model, commit format, review criteria) and
+[`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md) for
+the per-PR checklist. The `.github/ISSUE_TEMPLATE/` directory carries the
+bug-report and feature-request forms.
 
-Start with `docs/getting-started.md` for a quick introduction, then `docs/architecture.md` for the mental model, and branch into other documents for deeper concerns.
+## Minimum supported Rust version
+
+`rus` is tested against **Rust 1.75** on Linux (`ubuntu-latest`). Newer stable
+toolchains are supported; older ones may work but are not in CI. The MSRV is
+not considered a breaking-change axis for `0.x` releases — bumps will be
+called out in commit messages, not just in `rust-version`.
+
+## License
+
+Licensed under either of
+
+- **Apache License, Version 2.0** ([LICENSE-APACHE](LICENSE-APACHE) or
+  <https://www.apache.org/licenses/LICENSE-2.0>)
+- **MIT License** ([LICENSE-MIT](LICENSE-MIT) or
+  <https://opensource.org/licenses/MIT>)
+
+at your option.
+
+Unless you explicitly state otherwise, any contribution intentionally submitted
+for inclusion in `rus` by you, as defined in the Apache-2.0 license, shall be
+dual-licensed as above, without any additional terms or conditions.
