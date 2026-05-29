@@ -4,7 +4,11 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "Configuration parsing and validation for RUS runtime"
+repository.workspace = true
+description = "TOML configuration parsing and validation for the rus runtime"
+keywords = ["configuration", "toml", "validation", "robotics", "manifest"]
+categories = ["config"]
+readme = "README.md"
 
 [dependencies]
 serde.workspace = true

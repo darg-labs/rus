@@ -4,7 +4,11 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "Core types, traits, and errors for RUS runtime"
+repository.workspace = true
+description = "Core types, traits, and errors for the rus robotics runtime"
+keywords = ["robotics", "components", "traits", "framework", "runtime"]
+categories = ["embedded"]
+readme = "README.md"
 
 [dependencies]
 async-trait.workspace = true

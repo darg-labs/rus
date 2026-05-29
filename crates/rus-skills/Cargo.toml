@@ -4,7 +4,11 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "Skill system and plan execution for RUS runtime"
+repository.workspace = true
+description = "Skill system and plan executor with JSON-Schema tool definitions"
+keywords = ["skill", "plan", "executor", "llm-tool", "robotics"]
+categories = ["api-bindings"]
+readme = "README.md"
 
 [dependencies]
 rus-core.workspace = true

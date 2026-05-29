@@ -4,7 +4,11 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "Structured logging with secret redaction for RUS runtime"
+repository.workspace = true
+description = "Structured logging with automatic secret redaction for the rus runtime"
+keywords = ["logging", "structured", "redaction", "secrets", "tracing"]
+categories = ["development-tools::debugging"]
+readme = "README.md"
 
 [dependencies]
 tracing.workspace = true

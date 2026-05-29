@@ -4,7 +4,11 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "Security foundation for RUS runtime - SROS2, secrets, audit logging"
+repository.workspace = true
+description = "SROS2 hooks, secrets vault, audit logging, dual-authorization for rus"
+keywords = ["sros2", "audit", "secrets", "authorization", "robotics"]
+categories = ["cryptography"]
+readme = "README.md"
 
 [dependencies]
 rus-core.workspace = true

@@ -4,7 +4,11 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "GROUND: grounded neurosymbolic planning — LLM synthesis + domain-checked grounding + unsat-core-guided repair over ASP"
+repository.workspace = true
+description = "GROUND: grounded neurosymbolic planner — LLM synthesis + grounded ASP + repair"
+keywords = ["neurosymbolic", "llm", "planning", "asp", "grounded"]
+categories = ["algorithms", "science", "parsing"]
+readme = "README.md"
 
 [dependencies]
 rus-asp.workspace = true

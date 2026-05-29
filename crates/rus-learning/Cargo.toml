@@ -1,11 +1,14 @@
 [package]
 name = "rus-learning"
-description = "Continuous learning and experience capture for RUS runtime"
+description = "Experience capture, episode storage, and model registry for rus"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
+keywords = ["experience", "replay", "model-registry", "episodes", "ml-ops"]
+categories = ["science"]
+readme = "README.md"
 
 [dependencies]
 # Async runtime

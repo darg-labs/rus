@@ -4,7 +4,11 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "Multi-priority executor pools for RUS runtime"
+repository.workspace = true
+description = "Priority-aware multi-pool executor with deadline tracking for the rus runtime"
+keywords = ["scheduler", "real-time", "priority", "executor", "deadline"]
+categories = ["concurrency", "asynchronous"]
+readme = "README.md"
 
 [dependencies]
 rus-core.workspace = true

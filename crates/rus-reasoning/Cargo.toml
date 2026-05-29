@@ -4,7 +4,11 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "LLM-based reasoning router for RUS runtime - natural language to skill execution"
+repository.workspace = true
+description = "LLM reasoning router: providers (Ollama), conversations, tool-call interception"
+keywords = ["llm", "agent", "tool-use", "ollama", "routing"]
+categories = ["api-bindings", "asynchronous"]
+readme = "README.md"
 
 [dependencies]
 rus-core.workspace = true

@@ -4,7 +4,11 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "ROS 2 compatibility test suite for RUS runtime"
+repository.workspace = true
+description = "ROS 2 compatibility test suite for the rus runtime (internal)"
+keywords = ["testing", "ros2", "compatibility", "fixtures", "integration"]
+categories = ["development-tools::testing"]
+readme = "README.md"
 
 [dependencies]
 rus-core.workspace = true

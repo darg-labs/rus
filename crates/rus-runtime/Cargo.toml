@@ -4,7 +4,11 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "RUS Robotics Runtime - ROS 2 compatible Rust runtime"
+repository.workspace = true
+description = "rus binary: ROS 2-compatible Rust robotics runtime"
+keywords = ["robotics", "ros2", "runtime", "real-time", "embedded"]
+categories = ["embedded", "asynchronous"]
+readme = "README.md"
 
 [[bin]]
 name = "rus-runtime"
