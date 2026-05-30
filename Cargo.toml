@@ -60,7 +60,7 @@ regex = "1.10"
 once_cell = "1.19"
 
 # CLI
-clap = { version = "4.4", features = ["derive"] }
+clap = { version = "4.5", features = ["derive"] }
 
 # Platform-specific
 libc = "0.2"
