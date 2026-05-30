@@ -31,7 +31,7 @@ repository = "https://github.com/Skelf-Research/rus"
 
 [workspace.dependencies]
 # Async runtime
-tokio = { version = "1.35", features = ["full", "rt-multi-thread", "sync", "time", "signal"] }
+tokio = { version = "1.52", features = ["full", "rt-multi-thread", "sync", "time", "signal"] }
 tokio-util = { version = "0.7", features = ["rt"] }
 async-trait = "0.1"
 futures = "0.3"
