@@ -30,7 +30,7 @@ zeroize = { version = "1.7", features = ["derive"] }
 secrecy = { version = "0.8", features = ["serde"] }
 base64 = "0.21"
 sha2 = "0.10"
-hmac = "0.12"
+hmac = "0.13"
 
 # File handling
 toml.workspace = true
