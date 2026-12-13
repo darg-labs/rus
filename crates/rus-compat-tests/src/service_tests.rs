@@ -148,7 +148,12 @@ async fn test_service_stats() {
     manager
         .register_fn(
             ServiceConfig::new("stats", "/stats_service", "std_srvs/srv/Trigger"),
-            |_: serde_json::Value| async move { Ok(serde_json::json!({ "success": true })) },
+            // Take measurable time: an instant handler can average 0 us on a
+            // fast machine, since stats are kept in whole microseconds.
+            |_: serde_json::Value| async move {
+                tokio::time::sleep(std::time::Duration::from_millis(1)).await;
+                Ok(serde_json::json!({ "success": true }))
+            },
         )
         .unwrap();
 
