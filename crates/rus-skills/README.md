@@ -2,8 +2,8 @@
 
 [![Crates.io](https://img.shields.io/crates/v/rus-skills.svg)](https://crates.io/crates/rus-skills)
 [![Docs.rs](https://docs.rs/rus-skills/badge.svg)](https://docs.rs/rus-skills)
-[![CI](https://github.com/Skelf-Research/rus/actions/workflows/ci.yml/badge.svg)](https://github.com/Skelf-Research/rus/actions/workflows/ci.yml)
-[![MSRV](https://img.shields.io/badge/MSRV-1.75-orange.svg)](https://github.com/Skelf-Research/rus#minimum-supported-rust-version)
+[![CI](https://github.com/skelf-labs/rus/actions/workflows/ci.yml/badge.svg)](https://github.com/skelf-labs/rus/actions/workflows/ci.yml)
+[![MSRV](https://img.shields.io/badge/MSRV-1.75-orange.svg)](https://github.com/skelf-labs/rus#minimum-supported-rust-version)
 [![License](https://img.shields.io/badge/license-MIT%2FApache--2.0-blue.svg)](#license)
 
 > **rus-skills** is the unit of capability in the `rus` runtime. A

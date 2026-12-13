@@ -1,7 +1,7 @@
 # rus — neurosymbolic robotics runtime in Rust
 
-[![CI](https://github.com/Skelf-Research/rus/actions/workflows/ci.yml/badge.svg)](https://github.com/Skelf-Research/rus/actions/workflows/ci.yml)
-[![docs](https://github.com/Skelf-Research/rus/actions/workflows/docs.yml/badge.svg)](https://skelf-research.github.io/rus/)
+[![CI](https://github.com/skelf-labs/rus/actions/workflows/ci.yml/badge.svg)](https://github.com/skelf-labs/rus/actions/workflows/ci.yml)
+[![docs](https://github.com/skelf-labs/rus/actions/workflows/docs.yml/badge.svg)](https://skelf-labs.github.io/rus/)
 [![MSRV](https://img.shields.io/badge/MSRV-1.75-orange.svg)](#minimum-supported-rust-version)
 [![License](https://img.shields.io/badge/license-MIT%2FApache--2.0-blue.svg)](#license)
 [![Rust](https://img.shields.io/badge/rust-stable-orange.svg)](https://www.rust-lang.org/)
@@ -40,7 +40,7 @@ internal topics / services / actions to stock ROS 2 nodes.
 ## Quickstart
 
 ```bash
-git clone https://github.com/Skelf-Research/rus.git
+git clone https://github.com/skelf-labs/rus.git
 cd rus
 cargo build --workspace
 cargo test --workspace --lib
