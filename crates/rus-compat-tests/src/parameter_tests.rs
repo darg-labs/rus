@@ -46,7 +46,7 @@ fn test_param_list() {
         .declare("param2", ParameterValue::Integer(42), None)
         .unwrap();
     server
-        .declare("param3", ParameterValue::Double(3.14), None)
+        .declare("param3", ParameterValue::Double(std::f64::consts::PI), None)
         .unwrap();
 
     let params = server.list();
@@ -225,9 +225,9 @@ fn test_param_value_types() {
 
     // Double
     server
-        .declare("double_param", ParameterValue::Double(3.14), None)
+        .declare("double_param", ParameterValue::Double(std::f64::consts::PI), None)
         .unwrap();
-    assert!((server.get("double_param").unwrap().as_double().unwrap() - 3.14).abs() < 0.001);
+    assert!((server.get("double_param").unwrap().as_double().unwrap() - std::f64::consts::PI).abs() < 0.001);
 
     // String
     server
@@ -341,8 +341,8 @@ fn test_param_from_traits() {
     let v: ParameterValue = 42i32.into();
     assert_eq!(v.as_integer(), Some(42));
 
-    let v: ParameterValue = 3.14f64.into();
-    assert!((v.as_double().unwrap() - 3.14).abs() < 0.001);
+    let v: ParameterValue = std::f64::consts::PI.into();
+    assert!((v.as_double().unwrap() - std::f64::consts::PI).abs() < 0.001);
 
     let v: ParameterValue = "hello".into();
     assert_eq!(v.as_string(), Some("hello"));

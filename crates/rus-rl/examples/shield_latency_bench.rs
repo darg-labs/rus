@@ -43,6 +43,9 @@ fn synthetic_cfg(n: u32) -> WarehouseConfig {
         // sub-second for n ≤ 12.
         battery_max: (n * 3).max(8),
         max_steps: 80,
+        min_battery: 0,
+        forbidden_carry_pairs: Default::default(),
+        forbidden_cells_while_carrying: Default::default(),
     }
 }
 
