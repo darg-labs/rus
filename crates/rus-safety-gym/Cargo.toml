@@ -14,7 +14,7 @@ readme = "README.md"
 # auto-initialize: the bridge starts a Python interpreter on first use so
 # Rust-side callers don't have to manage Python state. Single-threaded only
 # (Python's GIL).
-pyo3 = { version = "0.22", features = ["auto-initialize"] }
+pyo3 = { version = "0.30", features = ["auto-initialize"] }
 
 [dev-dependencies]
 # Tests query a stock Gymnasium env (CartPole) to verify the bridge
