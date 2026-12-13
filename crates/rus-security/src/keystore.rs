@@ -4,12 +4,12 @@
 
 use crate::error::{SecurityError, SecurityResult};
 use base64::{engine::general_purpose::STANDARD as BASE64, Engine};
+use parking_lot::RwLock;
 use ring::signature::{Ed25519KeyPair, KeyPair};
 use ring::{rand, signature};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use parking_lot::RwLock;
 use tracing::{debug, info, warn};
 use zeroize::Zeroizing;
 
@@ -124,7 +124,14 @@ impl std::fmt::Debug for KeyEntry {
         f.debug_struct("KeyEntry")
             .field("key_type", &self.key_type)
             .field("node_name", &self.node_name)
-            .field("public_key", &format!("{}... ({} bytes)", &self.public_key_base64()[..8.min(self.public_key_base64().len())], self.public_key.len()))
+            .field(
+                "public_key",
+                &format!(
+                    "{}... ({} bytes)",
+                    &self.public_key_base64()[..8.min(self.public_key_base64().len())],
+                    self.public_key.len()
+                ),
+            )
             .field("has_private_key", &self.private_key.is_some())
             .field("has_certificate", &self.certificate_chain.is_some())
             .finish()
@@ -164,9 +171,10 @@ impl KeyStore {
 
     /// Load keys from the keystore directory.
     pub fn load(&self) -> SecurityResult<usize> {
-        let path = self.keystore_path.as_ref().ok_or_else(|| {
-            SecurityError::KeyNotFound("No keystore path configured".to_string())
-        })?;
+        let path = self
+            .keystore_path
+            .as_ref()
+            .ok_or_else(|| SecurityError::KeyNotFound("No keystore path configured".to_string()))?;
 
         if !path.exists() {
             return Err(SecurityError::KeyNotFound(format!(
@@ -218,17 +226,16 @@ impl KeyStore {
                 let key_path = entry_path.join("key.pem");
 
                 if cert_path.exists() {
-                    let cert = std::fs::read_to_string(&cert_path)
-                        .map_err(SecurityError::IoError)?;
+                    let cert =
+                        std::fs::read_to_string(&cert_path).map_err(SecurityError::IoError)?;
 
-                    let mut key_entry = KeyEntry::new(KeyType::Identity, Vec::new())
-                        .with_node_name(&node_name);
+                    let mut key_entry =
+                        KeyEntry::new(KeyType::Identity, Vec::new()).with_node_name(&node_name);
                     key_entry.certificate_chain = Some(cert);
 
                     // Load private key if available
                     if key_path.exists() {
-                        let key_data = std::fs::read(&key_path)
-                            .map_err(SecurityError::IoError)?;
+                        let key_data = std::fs::read(&key_path).map_err(SecurityError::IoError)?;
                         key_entry = key_entry.with_private_key(key_data);
                     }
 
@@ -245,7 +252,11 @@ impl KeyStore {
     }
 
     /// Generate a new Ed25519 key pair.
-    pub fn generate_key_pair(&self, key_type: KeyType, node_name: Option<&str>) -> SecurityResult<KeyEntry> {
+    pub fn generate_key_pair(
+        &self,
+        key_type: KeyType,
+        node_name: Option<&str>,
+    ) -> SecurityResult<KeyEntry> {
         let pkcs8_bytes = Ed25519KeyPair::generate_pkcs8(&self.rng)
             .map_err(|e| SecurityError::Internal(format!("Key generation failed: {}", e)))?;
 
@@ -254,8 +265,8 @@ impl KeyStore {
 
         let public_key = key_pair.public_key().as_ref().to_vec();
 
-        let mut entry = KeyEntry::new(key_type, public_key)
-            .with_private_key(pkcs8_bytes.as_ref().to_vec());
+        let mut entry =
+            KeyEntry::new(key_type, public_key).with_private_key(pkcs8_bytes.as_ref().to_vec());
 
         if let Some(name) = node_name {
             entry = entry.with_node_name(name);
@@ -361,10 +372,7 @@ impl KeyStore {
     pub fn verify(&self, key_id: &str, data: &[u8], sig: &[u8]) -> SecurityResult<bool> {
         let entry = self.get(key_id)?;
 
-        let public_key = signature::UnparsedPublicKey::new(
-            &signature::ED25519,
-            &entry.public_key,
-        );
+        let public_key = signature::UnparsedPublicKey::new(&signature::ED25519, &entry.public_key);
 
         match public_key.verify(data, sig) {
             Ok(()) => Ok(true),
@@ -404,8 +412,7 @@ mod tests {
 
     #[test]
     fn test_key_entry_with_private_key() {
-        let entry = KeyEntry::new(KeyType::Identity, vec![1, 2, 3])
-            .with_private_key(vec![4, 5, 6]);
+        let entry = KeyEntry::new(KeyType::Identity, vec![1, 2, 3]).with_private_key(vec![4, 5, 6]);
 
         assert!(entry.has_private_key());
         assert_eq!(entry.private_key(), Some(&[4u8, 5, 6][..]));
@@ -424,8 +431,7 @@ mod tests {
     fn test_keystore_operations() {
         let store = KeyStore::new();
 
-        let entry = KeyEntry::new(KeyType::Identity, vec![1, 2, 3])
-            .with_node_name("test_node");
+        let entry = KeyEntry::new(KeyType::Identity, vec![1, 2, 3]).with_node_name("test_node");
 
         store.store("test", entry).unwrap();
 
@@ -449,7 +455,9 @@ mod tests {
     fn test_generate_and_sign() {
         let store = KeyStore::new();
 
-        let entry = store.generate_key_pair(KeyType::Identity, Some("signer")).unwrap();
+        let entry = store
+            .generate_key_pair(KeyType::Identity, Some("signer"))
+            .unwrap();
         store.store("signer", entry).unwrap();
 
         let data = b"test message";
@@ -463,9 +471,15 @@ mod tests {
     fn test_get_by_type() {
         let store = KeyStore::new();
 
-        store.store("id1", KeyEntry::new(KeyType::Identity, vec![1])).unwrap();
-        store.store("id2", KeyEntry::new(KeyType::Identity, vec![2])).unwrap();
-        store.store("session", KeyEntry::new(KeyType::Session, vec![3])).unwrap();
+        store
+            .store("id1", KeyEntry::new(KeyType::Identity, vec![1]))
+            .unwrap();
+        store
+            .store("id2", KeyEntry::new(KeyType::Identity, vec![2]))
+            .unwrap();
+        store
+            .store("session", KeyEntry::new(KeyType::Session, vec![3]))
+            .unwrap();
 
         let identity_keys = store.get_by_type(KeyType::Identity);
         assert_eq!(identity_keys.len(), 2);
@@ -478,9 +492,24 @@ mod tests {
     fn test_get_for_node() {
         let store = KeyStore::new();
 
-        store.store("k1", KeyEntry::new(KeyType::Identity, vec![1]).with_node_name("robot1")).unwrap();
-        store.store("k2", KeyEntry::new(KeyType::Permissions, vec![2]).with_node_name("robot1")).unwrap();
-        store.store("k3", KeyEntry::new(KeyType::Identity, vec![3]).with_node_name("robot2")).unwrap();
+        store
+            .store(
+                "k1",
+                KeyEntry::new(KeyType::Identity, vec![1]).with_node_name("robot1"),
+            )
+            .unwrap();
+        store
+            .store(
+                "k2",
+                KeyEntry::new(KeyType::Permissions, vec![2]).with_node_name("robot1"),
+            )
+            .unwrap();
+        store
+            .store(
+                "k3",
+                KeyEntry::new(KeyType::Identity, vec![3]).with_node_name("robot2"),
+            )
+            .unwrap();
 
         let robot1_keys = store.get_for_node("robot1");
         assert_eq!(robot1_keys.len(), 2);
@@ -493,9 +522,16 @@ mod tests {
     fn test_cleanup_expired() {
         let store = KeyStore::new();
 
-        store.store("valid", KeyEntry::new(KeyType::Identity, vec![1])).unwrap();
-        store.store("expired", KeyEntry::new(KeyType::Session, vec![2])
-            .with_expiration(std::time::Duration::from_millis(1))).unwrap();
+        store
+            .store("valid", KeyEntry::new(KeyType::Identity, vec![1]))
+            .unwrap();
+        store
+            .store(
+                "expired",
+                KeyEntry::new(KeyType::Session, vec![2])
+                    .with_expiration(std::time::Duration::from_millis(1)),
+            )
+            .unwrap();
 
         std::thread::sleep(std::time::Duration::from_millis(10));
 

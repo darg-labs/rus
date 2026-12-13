@@ -128,7 +128,11 @@ pub async fn run(
                 r.produced_plan = !steps.is_empty();
                 score_against_gold(ctx, domain, task, &steps, &mut r).await;
                 r.solver_calls += 1; // the validation solve
-                r.outcome = if r.valid { "valid".into() } else { "invalid_plan".into() };
+                r.outcome = if r.valid {
+                    "valid".into()
+                } else {
+                    "invalid_plan".into()
+                };
             }
             Err(e) => {
                 r.outcome = "llm_error".into();
@@ -270,7 +274,11 @@ async fn run_llm_direct(
     let tout = resp.usage.output_tokens;
 
     // Path 1: tool call with {"plan": [...]}.
-    let arr = if let Some(call) = resp.tool_calls().into_iter().find(|c| c.name == "emit_plan") {
+    let arr = if let Some(call) = resp
+        .tool_calls()
+        .into_iter()
+        .find(|c| c.name == "emit_plan")
+    {
         call.arguments
             .get("plan")
             .cloned()
@@ -297,13 +305,22 @@ async fn run_llm_direct(
 fn extract_json_value(text: String) -> Option<String> {
     let bytes = text.as_bytes();
     let start = text.find(['[', '{'])?;
-    let (open, close) = (bytes[start] as char, if bytes[start] == b'[' { ']' } else { '}' });
+    let (open, close) = (
+        bytes[start] as char,
+        if bytes[start] == b'[' { ']' } else { '}' },
+    );
     let mut depth = 0usize;
     let (mut in_str, mut esc) = (false, false);
     for i in start..bytes.len() {
         let c = bytes[i] as char;
         if in_str {
-            if esc { esc = false; } else if c == '\\' { esc = true; } else if c == '"' { in_str = false; }
+            if esc {
+                esc = false;
+            } else if c == '\\' {
+                esc = true;
+            } else if c == '"' {
+                in_str = false;
+            }
             continue;
         }
         match c {

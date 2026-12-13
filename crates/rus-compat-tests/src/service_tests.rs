@@ -37,9 +37,7 @@ async fn test_service_call() {
     manager
         .register_fn(
             ServiceConfig::new("add", "/add_two_ints", "example_interfaces/srv/AddTwoInts"),
-            |req: AddTwoIntsRequest| async move {
-                Ok(AddTwoIntsResponse { sum: req.a + req.b })
-            },
+            |req: AddTwoIntsRequest| async move { Ok(AddTwoIntsResponse { sum: req.a + req.b }) },
         )
         .unwrap();
 
@@ -80,7 +78,11 @@ async fn test_service_concurrent() {
 
     manager
         .register_fn(
-            ServiceConfig::new("add", "/concurrent_add", "example_interfaces/srv/AddTwoInts"),
+            ServiceConfig::new(
+                "add",
+                "/concurrent_add",
+                "example_interfaces/srv/AddTwoInts",
+            ),
             |req: AddTwoIntsRequest| async move {
                 // Simulate some work
                 tokio::time::sleep(Duration::from_millis(10)).await;
@@ -113,9 +115,7 @@ async fn test_service_concurrent() {
 async fn test_service_not_found() {
     let manager = ServiceManager::new();
 
-    let result = manager
-        .call("/nonexistent", serde_json::json!({}))
-        .await;
+    let result = manager.call("/nonexistent", serde_json::json!({})).await;
 
     assert!(result.is_err());
 }
@@ -183,13 +183,19 @@ async fn test_service_unregister() {
         .unwrap();
 
     // Should work before unregister
-    assert!(manager.call("/temp_service", serde_json::json!({})).await.is_ok());
+    assert!(manager
+        .call("/temp_service", serde_json::json!({}))
+        .await
+        .is_ok());
 
     // Unregister
     manager.unregister("/temp_service");
 
     // Should fail after unregister
-    assert!(manager.call("/temp_service", serde_json::json!({})).await.is_err());
+    assert!(manager
+        .call("/temp_service", serde_json::json!({}))
+        .await
+        .is_err());
 }
 
 /// Test service list.
@@ -243,9 +249,7 @@ async fn test_service_error() {
         )
         .unwrap();
 
-    let result = manager
-        .call("/error_service", serde_json::json!({}))
-        .await;
+    let result = manager.call("/error_service", serde_json::json!({})).await;
 
     assert!(result.is_err());
 
@@ -262,10 +266,12 @@ async fn test_service_type_info() {
 
     manager
         .register_fn(
-            ServiceConfig::new("typed", "/typed_service", "example_interfaces/srv/AddTwoInts"),
-            |req: AddTwoIntsRequest| async move {
-                Ok(AddTwoIntsResponse { sum: req.a + req.b })
-            },
+            ServiceConfig::new(
+                "typed",
+                "/typed_service",
+                "example_interfaces/srv/AddTwoInts",
+            ),
+            |req: AddTwoIntsRequest| async move { Ok(AddTwoIntsResponse { sum: req.a + req.b }) },
         )
         .unwrap();
 

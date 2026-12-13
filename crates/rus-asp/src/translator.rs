@@ -70,10 +70,7 @@ impl PlanTranslator {
             return Err(AspError::translation_error("No actions in answer set"));
         }
 
-        debug!(
-            actions = actions.len(),
-            "Translating answer set to plan"
-        );
+        debug!(actions = actions.len(), "Translating answer set to plan");
 
         // Create plan
         let mut plan = Plan::new(&problem.name)
@@ -106,10 +103,7 @@ impl PlanTranslator {
         // Add initial state to plan
         for state in &problem.initial_state {
             if !state.negated {
-                plan = plan.with_initial_state(
-                    &state.predicate,
-                    serde_json::Value::Bool(true),
-                );
+                plan = plan.with_initial_state(&state.predicate, serde_json::Value::Bool(true));
             }
         }
 
@@ -187,10 +181,7 @@ impl PlanTranslator {
             let args_str = &action_term[paren_start + 1..];
             let args_str = args_str.strip_suffix(')').unwrap_or(args_str);
 
-            let args: Vec<String> = args_str
-                .split(',')
-                .map(|s| s.trim().to_string())
-                .collect();
+            let args: Vec<String> = args_str.split(',').map(|s| s.trim().to_string()).collect();
 
             Ok((name, args))
         } else {
@@ -300,7 +291,11 @@ pub struct PlanSummary {
 impl PlanSummary {
     /// Create summary from a plan.
     pub fn from_plan(plan: &Plan) -> Self {
-        let skills: Vec<String> = plan.required_skills().iter().map(|s| s.to_string()).collect();
+        let skills: Vec<String> = plan
+            .required_skills()
+            .iter()
+            .map(|s| s.to_string())
+            .collect();
 
         Self {
             name: plan.name.clone(),
@@ -345,8 +340,14 @@ mod tests {
             .with_mapping("move", "navigate_to")
             .with_mapping("pick", "pick_object");
 
-        assert_eq!(translator.action_to_skill.get("move"), Some(&"navigate_to".to_string()));
-        assert_eq!(translator.action_to_skill.get("pick"), Some(&"pick_object".to_string()));
+        assert_eq!(
+            translator.action_to_skill.get("move"),
+            Some(&"navigate_to".to_string())
+        );
+        assert_eq!(
+            translator.action_to_skill.get("pick"),
+            Some(&"pick_object".to_string())
+        );
     }
 
     #[test]
@@ -377,9 +378,18 @@ mod tests {
     fn test_robot_defaults() {
         let translator = PlanTranslator::new().with_robot_defaults();
 
-        assert_eq!(translator.action_to_skill.get("move"), Some(&"navigate_to".to_string()));
-        assert_eq!(translator.action_to_skill.get("pickup"), Some(&"pick_object".to_string()));
-        assert_eq!(translator.action_to_skill.get("say"), Some(&"speak".to_string()));
+        assert_eq!(
+            translator.action_to_skill.get("move"),
+            Some(&"navigate_to".to_string())
+        );
+        assert_eq!(
+            translator.action_to_skill.get("pickup"),
+            Some(&"pick_object".to_string())
+        );
+        assert_eq!(
+            translator.action_to_skill.get("say"),
+            Some(&"speak".to_string())
+        );
     }
 
     #[test]

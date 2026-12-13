@@ -173,7 +173,8 @@ impl ParameterDescriptor {
 }
 
 /// Callback for parameter changes.
-pub type ParameterCallback = Box<dyn Fn(&str, &ParameterValue, &ParameterValue) -> bool + Send + Sync>;
+pub type ParameterCallback =
+    Box<dyn Fn(&str, &ParameterValue, &ParameterValue) -> bool + Send + Sync>;
 
 /// A stored parameter with metadata.
 struct StoredParameter {
@@ -218,9 +219,8 @@ impl ParameterServer {
             )));
         }
 
-        let desc = descriptor.unwrap_or_else(|| {
-            ParameterDescriptor::new(&name, default.type_name())
-        });
+        let desc =
+            descriptor.unwrap_or_else(|| ParameterDescriptor::new(&name, default.type_name()));
 
         info!(
             node = %self.node_name,
@@ -261,9 +261,8 @@ impl ParameterServer {
             )));
         }
 
-        let desc = descriptor.unwrap_or_else(|| {
-            ParameterDescriptor::new(&name, default.type_name())
-        });
+        let desc =
+            descriptor.unwrap_or_else(|| ParameterDescriptor::new(&name, default.type_name()));
 
         self.parameters.insert(
             name.clone(),
@@ -476,7 +475,9 @@ mod tests {
             .unwrap();
 
         // Valid value
-        server.set("bounded_param", ParameterValue::Double(7.0)).unwrap();
+        server
+            .set("bounded_param", ParameterValue::Double(7.0))
+            .unwrap();
 
         // Out of range
         let result = server.set("bounded_param", ParameterValue::Double(15.0));
@@ -517,7 +518,9 @@ mod tests {
             )
             .unwrap();
 
-        server.set("callback_param", ParameterValue::Integer(5)).unwrap();
+        server
+            .set("callback_param", ParameterValue::Integer(5))
+            .unwrap();
         assert!(callback_called.load(Ordering::Relaxed));
     }
 
@@ -542,9 +545,15 @@ mod tests {
     fn test_parameter_list() {
         let server = ParameterServer::new("test_node");
 
-        server.declare("param1", ParameterValue::Bool(true), None).unwrap();
-        server.declare("param2", ParameterValue::Integer(42), None).unwrap();
-        server.declare("param3", ParameterValue::String("test".into()), None).unwrap();
+        server
+            .declare("param1", ParameterValue::Bool(true), None)
+            .unwrap();
+        server
+            .declare("param2", ParameterValue::Integer(42), None)
+            .unwrap();
+        server
+            .declare("param3", ParameterValue::String("test".into()), None)
+            .unwrap();
 
         let names = server.list();
         assert_eq!(names.len(), 3);

@@ -17,7 +17,10 @@ pub struct Publisher<T: Message> {
 impl<T: Message> Publisher<T> {
     /// Create a new publisher for a channel.
     pub(crate) fn new(channel: Arc<ZeroCopyChannel<T>>, topic_name: String) -> Self {
-        Self { channel, topic_name }
+        Self {
+            channel,
+            topic_name,
+        }
     }
 
     /// Get the topic name.

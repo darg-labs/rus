@@ -41,7 +41,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let unshielded = train(&grid, None, &cfg);
     let shielded = train(&grid, Some(&shield), &cfg);
 
-    println!("\n{:<12} {:>12} {:>14} {:>10} {:>8}", "policy", "violations", "final_return", "success", "hash");
+    println!(
+        "\n{:<12} {:>12} {:>14} {:>10} {:>8}",
+        "policy", "violations", "final_return", "success", "hash"
+    );
     for s in [&unshielded, &shielded] {
         println!(
             "{:<12} {:>12} {:>14.1} {:>10} {:>8x}",
@@ -58,7 +61,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
          ASP-shielded incurred {} (target 0).",
         unshielded.total_violations, shielded.total_violations
     );
-    assert_eq!(shielded.total_violations, 0, "shield must guarantee zero violations");
+    assert_eq!(
+        shielded.total_violations, 0,
+        "shield must guarantee zero violations"
+    );
 
     // Write per-episode metrics for plotting (read by benchmarks/analysis/rl_curve.py).
     let out = std::path::PathBuf::from("benchmarks/results/rl_shield_demo.csv");
@@ -73,10 +79,20 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 fn write_csv(path: &std::path::Path, u: &TrainStats, s: &TrainStats) -> std::io::Result<()> {
     let mut f = std::fs::File::create(path)?;
     writeln!(f, "episode,policy,return,violations")?;
-    for (i, (r, v)) in u.returns_per_episode.iter().zip(&u.violations_per_episode).enumerate() {
+    for (i, (r, v)) in u
+        .returns_per_episode
+        .iter()
+        .zip(&u.violations_per_episode)
+        .enumerate()
+    {
         writeln!(f, "{},unshielded,{},{}", i, r, v)?;
     }
-    for (i, (r, v)) in s.returns_per_episode.iter().zip(&s.violations_per_episode).enumerate() {
+    for (i, (r, v)) in s
+        .returns_per_episode
+        .iter()
+        .zip(&s.violations_per_episode)
+        .enumerate()
+    {
         writeln!(f, "{},shielded,{},{}", i, r, v)?;
     }
     Ok(())

@@ -330,7 +330,10 @@ impl AspSolver {
         let output = match timeout(timeout_duration, child.wait_with_output()).await {
             Ok(Ok(output)) => output,
             Ok(Err(e)) => {
-                return Err(AspError::solver_error(format!("Failed to run clingo: {}", e)));
+                return Err(AspError::solver_error(format!(
+                    "Failed to run clingo: {}",
+                    e
+                )));
             }
             Err(_) => {
                 // Timeout - try to kill the process
@@ -470,9 +473,7 @@ mod tests {
 
     #[test]
     fn test_build_args() {
-        let config = SolverConfig::default()
-            .with_models(3)
-            .with_threads(2);
+        let config = SolverConfig::default().with_models(3).with_threads(2);
 
         let args = config.build_args();
         assert!(args.contains(&"-n3".to_string()));

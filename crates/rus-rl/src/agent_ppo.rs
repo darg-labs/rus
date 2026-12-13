@@ -14,9 +14,7 @@
 use crate::env::Rng;
 use crate::rollout::Rollout;
 use candle_core::{DType, Device, Tensor};
-use candle_nn::{
-    linear, ops, AdamW, Linear, Module, Optimizer, ParamsAdamW, VarBuilder, VarMap,
-};
+use candle_nn::{linear, ops, AdamW, Linear, Module, Optimizer, ParamsAdamW, VarBuilder, VarMap};
 
 /// PPO hyperparameters.
 #[derive(Debug, Clone)]
@@ -263,9 +261,7 @@ impl Ppo {
                 let mut ret_mb: Vec<f32> = Vec::with_capacity(bsz);
                 let mut cret_mb: Vec<f32> = Vec::with_capacity(bsz);
                 for &i in chunk {
-                    obs_mb.extend_from_slice(
-                        &obs_flat[i * self.obs_dim..(i + 1) * self.obs_dim],
-                    );
+                    obs_mb.extend_from_slice(&obs_flat[i * self.obs_dim..(i + 1) * self.obs_dim]);
                     mask_mb.extend_from_slice(
                         &mask_flat[i * self.n_actions..(i + 1) * self.n_actions],
                     );
@@ -298,13 +294,10 @@ impl Ppo {
                 let log_probs = ops::log_softmax(&masked_logits, 1)?;
                 let probs = log_probs.exp()?;
 
-                let new_lp = log_probs
-                    .gather(&a.unsqueeze(1)?, 1)?
-                    .squeeze(1)?;
+                let new_lp = log_probs.gather(&a.unsqueeze(1)?, 1)?.squeeze(1)?;
                 let ratio = (new_lp - &old_lp)?.exp()?;
                 let eps = self.cfg.clip_eps as f64;
-                let ratio_clipped =
-                    ratio.clamp(1.0 - eps, 1.0 + eps)?;
+                let ratio_clipped = ratio.clamp(1.0 - eps, 1.0 + eps)?;
                 // PPO-Lagrangian: subtract λ_C * cost_advantage from reward
                 // advantage *before* the clip. This is the standard reduction
                 // of the CMDP problem to a reward problem with a state-dependent
@@ -316,16 +309,13 @@ impl Ppo {
                 };
                 let surr1 = ratio.broadcast_mul(&combined_adv)?;
                 let surr2 = ratio_clipped.broadcast_mul(&combined_adv)?;
-                let actor_loss = (elemwise_min(&surr1, &surr2)?
-                    .mean_all()?
-                    .affine(-1.0, 0.0))?;
+                let actor_loss = (elemwise_min(&surr1, &surr2)?.mean_all()?.affine(-1.0, 0.0))?;
 
                 let critic_loss = (value - &ret)?.sqr()?.mean_all()?;
                 let cost_critic_loss = if self.cfg.use_cost_critic {
                     (cost_value - &cret)?.sqr()?.mean_all()?
                 } else {
-                    Tensor::from_vec(vec![0.0_f32], (1,), &self.device)?
-                        .mean_all()?
+                    Tensor::from_vec(vec![0.0_f32], (1,), &self.device)?.mean_all()?
                 };
 
                 // Entropy bonus: -E[ sum_a p(a) log p(a) ].
@@ -435,16 +425,15 @@ impl Ppo {
         let masked_logits = (logits + inv_m.broadcast_mul(&neg_inf)?)?;
         let log_probs = ops::log_softmax(&masked_logits, 1)?;
         let probs = log_probs.exp()?;
-        let new_lp = log_probs
-            .gather(&a.unsqueeze(1)?, 1)?
-            .squeeze(1)?;
+        let new_lp = log_probs.gather(&a.unsqueeze(1)?, 1)?.squeeze(1)?;
         // Importance ratio for the surrogate (no clipping — natural gradient
         // handles the trust region geometrically).
         let ratio = (new_lp.clone() - &old_lp)?.exp()?;
-        let reward_loss =
-            ratio.broadcast_mul(&adv_t)?.mean_all()?.affine(-1.0, 0.0)?;
-        let cost_loss =
-            ratio.broadcast_mul(&cadv_t)?.mean_all()?.affine(-1.0, 0.0)?;
+        let reward_loss = ratio.broadcast_mul(&adv_t)?.mean_all()?.affine(-1.0, 0.0)?;
+        let cost_loss = ratio
+            .broadcast_mul(&cadv_t)?
+            .mean_all()?
+            .affine(-1.0, 0.0)?;
         // KL(old || new) ≈ E_old [log π_old - log π_new] (per-step). Using
         // the *behaviour* log-probs as a stable reference: since `old_lp`
         // came from the same policy parameters that produced `new_lp` on
@@ -542,9 +531,7 @@ mod tests {
             roll.push(
                 vec![0.1, 0.2, 0.3, 0.4],
                 0,
-                ppo.act_masked(&[0.1, 0.2, 0.3, 0.4], &[true; 6])
-                    .unwrap()
-                    .1,
+                ppo.act_masked(&[0.1, 0.2, 0.3, 0.4], &[true; 6]).unwrap().1,
                 1.0,
                 0.0,
                 0.0,

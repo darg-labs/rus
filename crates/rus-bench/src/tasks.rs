@@ -130,10 +130,7 @@ fn warehouse_init(mut prob: PlanningProblem, packages: &[&str]) -> PlanningProbl
     prob = prob
         .with_objects("robot", vec!["r1".into(), "r2".into()])
         .with_objects("location", vec!["depot".into(), "a".into(), "b".into()])
-        .with_objects(
-            "package",
-            packages.iter().map(|s| s.to_string()).collect(),
-        );
+        .with_objects("package", packages.iter().map(|s| s.to_string()).collect());
     for r in ["r1", "r2"] {
         prob = prob.with_initial_state(format!("at({r},depot)"));
         prob = prob.with_initial_state(format!("free({r})"));
@@ -358,5 +355,8 @@ pub fn all_tasks() -> Vec<BenchTask> {
 
 /// Tasks for a specific domain.
 pub fn tasks_for_domain(domain: &str) -> Vec<BenchTask> {
-    all_tasks().into_iter().filter(|t| t.domain == domain).collect()
+    all_tasks()
+        .into_iter()
+        .filter(|t| t.domain == domain)
+        .collect()
 }

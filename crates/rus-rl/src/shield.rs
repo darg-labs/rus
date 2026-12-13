@@ -130,7 +130,10 @@ fn action_from_name(name: &str) -> Option<Action> {
 fn parse_unsafe(raw: &str, n: u32) -> HashSet<(usize, usize)> {
     let mut set = HashSet::new();
     for tok in raw.split_whitespace() {
-        let Some(inner) = tok.strip_prefix("unsafe(").and_then(|s| s.strip_suffix(')')) else {
+        let Some(inner) = tok
+            .strip_prefix("unsafe(")
+            .and_then(|s| s.strip_suffix(')'))
+        else {
             continue;
         };
         let parts: Vec<&str> = inner.split(',').collect();

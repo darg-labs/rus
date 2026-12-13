@@ -119,8 +119,7 @@ impl Watchdog {
     ///
     /// Returns `true` if a kick was received, `false` if timeout occurred.
     pub async fn wait(&self) -> bool {
-        let timeout_result =
-            tokio::time::timeout(self.timeout, self.notify.notified()).await;
+        let timeout_result = tokio::time::timeout(self.timeout, self.notify.notified()).await;
         timeout_result.is_ok()
     }
 }

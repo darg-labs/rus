@@ -98,7 +98,8 @@ pub fn compile_to_patch(asp: &str) -> Result<WarehouseConfigPatch, UnsupportedTe
     }
 
     // forbidden cell: holds(at((X,Y)), T)
-    let re_cell = Regex::new(r"holds\(\s*at\(\(\s*(\d+)\s*,\s*(\d+)\s*\)\)\s*,\s*\w+\s*\)").unwrap();
+    let re_cell =
+        Regex::new(r"holds\(\s*at\(\(\s*(\d+)\s*,\s*(\d+)\s*\)\)\s*,\s*\w+\s*\)").unwrap();
     if let Some(m) = re_cell.captures(body) {
         let x: u32 = m[1].parse().unwrap_or(0);
         let y: u32 = m[2].parse().unwrap_or(0);
@@ -111,10 +112,8 @@ pub fn compile_to_patch(asp: &str) -> Result<WarehouseConfigPatch, UnsupportedTe
     }
 
     // min battery: holds(battery(B), T), B < N
-    let re_min = Regex::new(
-        r"holds\(\s*battery\(\s*\w+\s*\)\s*,\s*\w+\s*\)\s*,\s*\w+\s*<\s*(\d+)",
-    )
-    .unwrap();
+    let re_min =
+        Regex::new(r"holds\(\s*battery\(\s*\w+\s*\)\s*,\s*\w+\s*\)\s*,\s*\w+\s*<\s*(\d+)").unwrap();
     if let Some(m) = re_min.captures(body) {
         let n: u32 = m[1].parse().unwrap_or(0);
         let mut patch = WarehouseConfigPatch {
@@ -152,9 +151,7 @@ pub fn compile_to_patch(asp: &str) -> Result<WarehouseConfigPatch, UnsupportedTe
 /// Compile many denial bodies; collects every successful match and reports
 /// each failure separately so the paper's table can show what landed and
 /// what didn't.
-pub fn compile_many(
-    asps: &[String],
-) -> (Vec<WarehouseConfigPatch>, Vec<UnsupportedTemplate>) {
+pub fn compile_many(asps: &[String]) -> (Vec<WarehouseConfigPatch>, Vec<UnsupportedTemplate>) {
     let mut ok = Vec::new();
     let mut err = Vec::new();
     for a in asps {
@@ -226,10 +223,7 @@ mod tests {
     /// forbidden-cell template.
     #[test]
     fn test_compile_carry_conditioned_forbidden_cell() {
-        let p = compile_to_patch(
-            ":- holds(at((1,4)), T), holds(carrying(P), T).",
-        )
-        .unwrap();
+        let p = compile_to_patch(":- holds(at((1,4)), T), holds(carrying(P), T).").unwrap();
         assert!(p.forbidden_cells_while_carrying.contains(&(1, 4)));
         // Crucially the cell is NOT in the unconditional hazards set.
         assert!(!p.extra_hazards.contains(&(1, 4)));

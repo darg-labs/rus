@@ -65,7 +65,10 @@ impl Skill for WaitSkill {
             tokio::time::sleep(interval).await;
 
             let progress = i as f64 / progress_updates as f64;
-            ctx.publish_progress(progress, Some(&format!("Waiting... {:.0}%", progress * 100.0)));
+            ctx.publish_progress(
+                progress,
+                Some(&format!("Waiting... {:.0}%", progress * 100.0)),
+            );
         }
 
         Ok(serde_json::json!({
@@ -87,7 +90,10 @@ mod tests {
         let ctx = SkillContext::new(ExecutionOptions::default());
 
         let result = skill
-            .execute(ctx, serde_json::json!({"duration_secs": 0.1, "progress_updates": 2}))
+            .execute(
+                ctx,
+                serde_json::json!({"duration_secs": 0.1, "progress_updates": 2}),
+            )
             .await
             .unwrap();
 
@@ -118,7 +124,10 @@ mod tests {
         let ctx_clone = ctx.clone();
         let handle = tokio::spawn(async move {
             skill
-                .execute(ctx_clone, serde_json::json!({"duration_secs": 0.1, "progress_updates": 3}))
+                .execute(
+                    ctx_clone,
+                    serde_json::json!({"duration_secs": 0.1, "progress_updates": 3}),
+                )
                 .await
         });
 

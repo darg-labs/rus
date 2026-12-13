@@ -300,7 +300,9 @@ mod tests {
         let skill = TestSkill;
 
         // Valid input
-        assert!(skill.validate_input(&serde_json::json!({"message": "test"})).is_ok());
+        assert!(skill
+            .validate_input(&serde_json::json!({"message": "test"}))
+            .is_ok());
 
         // Missing required field
         assert!(skill.validate_input(&serde_json::json!({})).is_err());

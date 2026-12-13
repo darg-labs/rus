@@ -280,10 +280,7 @@ impl Domain {
                 // Action references are unusual inside denial bodies but
                 // tolerated (could be a step occurrence). No error.
             } else {
-                let mut msg = format!(
-                    "Constraint references unknown predicate '{}'.",
-                    pred.name
-                );
+                let mut msg = format!("Constraint references unknown predicate '{}'.", pred.name);
                 if let Some(sug) = closest(&pred.name, fluents.keys().copied()) {
                     msg.push_str(&format!(" Did you mean '{}'?", sug));
                 }
@@ -320,9 +317,7 @@ fn scan_predicate_calls(expr: &str) -> Vec<PredicateCall> {
         let c = bytes[i];
         if c.is_ascii_lowercase() || c == '_' {
             let mut j = i;
-            while j < bytes.len()
-                && (bytes[j].is_ascii_alphanumeric() || bytes[j] == '_')
-            {
+            while j < bytes.len() && (bytes[j].is_ascii_alphanumeric() || bytes[j] == '_') {
                 j += 1;
             }
             // Skip optional whitespace.
@@ -336,7 +331,11 @@ fn scan_predicate_calls(expr: &str) -> Vec<PredicateCall> {
                 let mut depth = 1usize;
                 let mut p = k + 1;
                 let arg_start = p;
-                let mut arity = if p < bytes.len() && bytes[p] != ')' { 1 } else { 0 };
+                let mut arity = if p < bytes.len() && bytes[p] != ')' {
+                    1
+                } else {
+                    0
+                };
                 let mut first_arg_end: Option<usize> = None;
                 while p < bytes.len() && depth > 0 {
                     match bytes[p] {
@@ -359,7 +358,13 @@ fn scan_predicate_calls(expr: &str) -> Vec<PredicateCall> {
                 }
                 let first_arg = if arg_start < p {
                     let end = first_arg_end.unwrap_or(p);
-                    Some(bytes[arg_start..end].iter().collect::<String>().trim().to_string())
+                    Some(
+                        bytes[arg_start..end]
+                            .iter()
+                            .collect::<String>()
+                            .trim()
+                            .to_string(),
+                    )
                 } else {
                     None
                 };
@@ -412,10 +417,7 @@ fn check_fluent_ref(
 
     match fluents.get(atom.predicate.as_str()) {
         None => {
-            let mut msg = format!(
-                "'{}' uses unknown fluent '{}'.",
-                raw, atom.predicate
-            );
+            let mut msg = format!("'{}' uses unknown fluent '{}'.", raw, atom.predicate);
             if let Some(sug) = closest(&atom.predicate, fluents.keys().copied()) {
                 msg.push_str(&format!(" Did you mean '{}'?", sug));
             }
@@ -586,7 +588,11 @@ mod tests {
     fn blocks_domain() -> Domain {
         Domain::new("blocks")
             .with_type(TypeDef::new("block").with_instances(vec!["a".into(), "b".into()]))
-            .with_fluent(Fluent::new("on").with_parameter("x", "block").with_parameter("y", "block"))
+            .with_fluent(
+                Fluent::new("on")
+                    .with_parameter("x", "block")
+                    .with_parameter("y", "block"),
+            )
             .with_fluent(Fluent::new("clear").with_parameter("x", "block"))
             .with_fluent(Fluent::new("holding").with_parameter("x", "block"))
             .with_action(

@@ -118,9 +118,7 @@ impl LearningError {
     pub fn is_retryable(&self) -> bool {
         matches!(
             self,
-            LearningError::BufferFull
-                | LearningError::Storage { .. }
-                | LearningError::Io(_)
+            LearningError::BufferFull | LearningError::Storage { .. } | LearningError::Io(_)
         )
     }
 }

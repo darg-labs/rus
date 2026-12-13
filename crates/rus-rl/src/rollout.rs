@@ -106,13 +106,7 @@ impl Rollout {
     /// *next* state after the last stored step. If the last step is a true
     /// terminal, pass `0.0` for both (the multiplication by `next_non_terminal`
     /// would zero them out anyway; this is just convention).
-    pub fn finalize(
-        &mut self,
-        bootstrap_value: f32,
-        bootstrap_cost: f32,
-        gamma: f32,
-        lam: f32,
-    ) {
+    pub fn finalize(&mut self, bootstrap_value: f32, bootstrap_cost: f32, gamma: f32, lam: f32) {
         let n = self.len();
         self.advantages = vec![0.0; n];
         self.returns = vec![0.0; n];

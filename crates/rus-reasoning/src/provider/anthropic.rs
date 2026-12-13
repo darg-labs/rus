@@ -78,9 +78,7 @@ impl AnthropicProvider {
         let tool_choice = request.tool_choice.as_ref().map(|tc| match tc {
             ToolChoice::Auto => AnthropicToolChoice::Auto,
             ToolChoice::Any => AnthropicToolChoice::Any,
-            ToolChoice::Tool { name } => AnthropicToolChoice::Tool {
-                name: name.clone(),
-            },
+            ToolChoice::Tool { name } => AnthropicToolChoice::Tool { name: name.clone() },
             ToolChoice::None => AnthropicToolChoice::Auto, // Anthropic doesn't have none
         });
 
@@ -88,7 +86,9 @@ impl AnthropicProvider {
             model: self.config.model.clone(),
             messages,
             max_tokens: request.max_tokens.unwrap_or(self.config.default_max_tokens),
-            temperature: request.temperature.or(Some(self.config.default_temperature)),
+            temperature: request
+                .temperature
+                .or(Some(self.config.default_temperature)),
             system: request.system.clone(),
             tools,
             tool_choice,
@@ -110,20 +110,21 @@ impl AnthropicProvider {
                 }])
             }
 
-            MessageContent::ToolResult { tool_use_id, content } => {
-                AnthropicContent::Blocks(vec![AnthropicContentBlock::ToolResult {
-                    tool_use_id: tool_use_id.clone(),
-                    content: content.clone(),
-                }])
-            }
+            MessageContent::ToolResult {
+                tool_use_id,
+                content,
+            } => AnthropicContent::Blocks(vec![AnthropicContentBlock::ToolResult {
+                tool_use_id: tool_use_id.clone(),
+                content: content.clone(),
+            }]),
 
             MessageContent::Blocks(blocks) => {
                 let api_blocks: Vec<AnthropicContentBlock> = blocks
                     .iter()
                     .map(|b| match b {
-                        ContentBlock::Text { text } => AnthropicContentBlock::Text {
-                            text: text.clone(),
-                        },
+                        ContentBlock::Text { text } => {
+                            AnthropicContentBlock::Text { text: text.clone() }
+                        }
                         ContentBlock::ToolUse { id, name, input } => {
                             AnthropicContentBlock::ToolUse {
                                 id: id.clone(),
@@ -131,12 +132,13 @@ impl AnthropicProvider {
                                 input: input.clone(),
                             }
                         }
-                        ContentBlock::ToolResult { tool_use_id, content } => {
-                            AnthropicContentBlock::ToolResult {
-                                tool_use_id: tool_use_id.clone(),
-                                content: content.clone(),
-                            }
-                        }
+                        ContentBlock::ToolResult {
+                            tool_use_id,
+                            content,
+                        } => AnthropicContentBlock::ToolResult {
+                            tool_use_id: tool_use_id.clone(),
+                            content: content.clone(),
+                        },
                     })
                     .collect();
                 AnthropicContent::Blocks(api_blocks)
@@ -181,31 +183,33 @@ impl AnthropicProvider {
                     name: name.clone(),
                     input: input.clone(),
                 },
-                AnthropicContentBlock::ToolResult { tool_use_id, content } => {
-                    MessageContent::ToolResult {
-                        tool_use_id: tool_use_id.clone(),
-                        content: content.clone(),
-                    }
-                }
+                AnthropicContentBlock::ToolResult {
+                    tool_use_id,
+                    content,
+                } => MessageContent::ToolResult {
+                    tool_use_id: tool_use_id.clone(),
+                    content: content.clone(),
+                },
             }
         } else {
             let blocks: Vec<ContentBlock> = content
                 .iter()
                 .map(|b| match b {
-                    AnthropicContentBlock::Text { text } => ContentBlock::Text {
-                        text: text.clone(),
-                    },
+                    AnthropicContentBlock::Text { text } => {
+                        ContentBlock::Text { text: text.clone() }
+                    }
                     AnthropicContentBlock::ToolUse { id, name, input } => ContentBlock::ToolUse {
                         id: id.clone(),
                         name: name.clone(),
                         input: input.clone(),
                     },
-                    AnthropicContentBlock::ToolResult { tool_use_id, content } => {
-                        ContentBlock::ToolResult {
-                            tool_use_id: tool_use_id.clone(),
-                            content: content.clone(),
-                        }
-                    }
+                    AnthropicContentBlock::ToolResult {
+                        tool_use_id,
+                        content,
+                    } => ContentBlock::ToolResult {
+                        tool_use_id: tool_use_id.clone(),
+                        content: content.clone(),
+                    },
                 })
                 .collect();
             MessageContent::Blocks(blocks)
@@ -289,8 +293,7 @@ impl LlmProvider for AnthropicProvider {
             let error_body = response.text().await.unwrap_or_default();
             return Err(ReasoningError::ProviderError(format!(
                 "HTTP {}: {}",
-                status,
-                error_body
+                status, error_body
             )));
         }
 
@@ -349,7 +352,9 @@ enum AnthropicContent {
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 enum AnthropicContentBlock {
-    Text { text: String },
+    Text {
+        text: String,
+    },
     ToolUse {
         id: String,
         name: String,

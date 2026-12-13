@@ -102,9 +102,9 @@ impl From<LifecycleState> for ComponentState {
             LifecycleState::Inactive | LifecycleState::Configuring | LifecycleState::CleaningUp => {
                 Self::Inactive
             }
-            LifecycleState::Active
-            | LifecycleState::Activating
-            | LifecycleState::Deactivating => Self::Active,
+            LifecycleState::Active | LifecycleState::Activating | LifecycleState::Deactivating => {
+                Self::Active
+            }
             LifecycleState::Finalized | LifecycleState::ShuttingDown => Self::Finalized,
             LifecycleState::ErrorProcessing => Self::Inactive,
         }
@@ -235,7 +235,10 @@ impl LifecycleNode {
     pub fn get_available_transitions(&self) -> Vec<LifecycleTransition> {
         match self.state() {
             LifecycleState::Unconfigured => {
-                vec![LifecycleTransition::Configure, LifecycleTransition::UnconfiguredShutdown]
+                vec![
+                    LifecycleTransition::Configure,
+                    LifecycleTransition::UnconfiguredShutdown,
+                ]
             }
             LifecycleState::Inactive => {
                 vec![
@@ -245,7 +248,10 @@ impl LifecycleNode {
                 ]
             }
             LifecycleState::Active => {
-                vec![LifecycleTransition::Deactivate, LifecycleTransition::ActiveShutdown]
+                vec![
+                    LifecycleTransition::Deactivate,
+                    LifecycleTransition::ActiveShutdown,
+                ]
             }
             _ => vec![],
         }
@@ -310,10 +316,12 @@ impl LifecycleNode {
             LifecycleTransition::UnconfiguredShutdown
             | LifecycleTransition::InactiveShutdown
             | LifecycleTransition::ActiveShutdown => LifecycleState::ShuttingDown,
-            _ => return Err(Ros2Error::LifecycleTransitionFailed {
-                transition: transition.to_string(),
-                reason: "Unsupported transition".to_string(),
-            }),
+            _ => {
+                return Err(Ros2Error::LifecycleTransitionFailed {
+                    transition: transition.to_string(),
+                    reason: "Unsupported transition".to_string(),
+                })
+            }
         };
 
         *self.state.write() = transient_state;
@@ -364,25 +372,29 @@ impl LifecycleNode {
 
     /// Convenience method: configure the node.
     pub async fn configure(&self) -> Ros2Result<()> {
-        self.trigger_transition(LifecycleTransition::Configure).await?;
+        self.trigger_transition(LifecycleTransition::Configure)
+            .await?;
         Ok(())
     }
 
     /// Convenience method: activate the node.
     pub async fn activate(&self) -> Ros2Result<()> {
-        self.trigger_transition(LifecycleTransition::Activate).await?;
+        self.trigger_transition(LifecycleTransition::Activate)
+            .await?;
         Ok(())
     }
 
     /// Convenience method: deactivate the node.
     pub async fn deactivate(&self) -> Ros2Result<()> {
-        self.trigger_transition(LifecycleTransition::Deactivate).await?;
+        self.trigger_transition(LifecycleTransition::Deactivate)
+            .await?;
         Ok(())
     }
 
     /// Convenience method: cleanup the node.
     pub async fn cleanup(&self) -> Ros2Result<()> {
-        self.trigger_transition(LifecycleTransition::Cleanup).await?;
+        self.trigger_transition(LifecycleTransition::Cleanup)
+            .await?;
         Ok(())
     }
 

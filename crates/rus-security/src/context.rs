@@ -208,11 +208,7 @@ impl SecurityContext {
     }
 
     /// Add metadata.
-    pub fn with_metadata(
-        mut self,
-        key: impl Into<String>,
-        value: serde_json::Value,
-    ) -> Self {
+    pub fn with_metadata(mut self, key: impl Into<String>, value: serde_json::Value) -> Self {
         self.metadata.insert(key.into(), value);
         self
     }
@@ -358,9 +354,8 @@ impl SecurityContextBuilder {
 
     /// Build the context.
     pub fn build(self) -> SecurityContext {
-        let mut ctx = SecurityContext::new(
-            self.identity.unwrap_or_else(|| Identity::new("anonymous")),
-        );
+        let mut ctx =
+            SecurityContext::new(self.identity.unwrap_or_else(|| Identity::new("anonymous")));
 
         if let Some(session_id) = self.session_id {
             ctx.session_id = Some(session_id);
@@ -482,10 +477,7 @@ mod tests {
         assert_eq!(ctx.identity_name(), "operator1");
         assert_eq!(ctx.session_id, Some("sess-123".to_string()));
         assert!(ctx.authenticated);
-        assert_eq!(
-            ctx.get_metadata("source"),
-            Some(&serde_json::json!("ros2"))
-        );
+        assert_eq!(ctx.get_metadata("source"), Some(&serde_json::json!("ros2")));
     }
 
     #[test]

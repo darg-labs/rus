@@ -135,7 +135,9 @@ impl AspSolver {
         if no_hard_sat && !hard_idx.is_empty() {
             // Conflict lies in the hard constraints → minimize to a MUS.
             info!("UNSAT localized to hard constraints; computing minimal core");
-            let mus = self.minimal_constraint_core(domain, problem, &hard_idx).await?;
+            let mus = self
+                .minimal_constraint_core(domain, problem, &hard_idx)
+                .await?;
             let expressions = mus
                 .iter()
                 .map(|&i| problem.constraints[i].expression.clone())
@@ -173,9 +175,7 @@ impl AspSolver {
         }
 
         if !unreachable.is_empty() {
-            return Ok(ConflictExplanation::UnreachableGoals {
-                goals: unreachable,
-            });
+            return Ok(ConflictExplanation::UnreachableGoals { goals: unreachable });
         }
 
         // All individually reachable but jointly UNSAT → conflicting goals.
@@ -256,24 +256,33 @@ mod tests {
         use crate::problem::PlanConstraint;
         let mut problem = PlanningProblem::new("t").with_goal("done");
         problem.constraints = vec![
-            PlanConstraint::hard(":- a."),  // idx 0
+            PlanConstraint::hard(":- a."),    // idx 0
             PlanConstraint::soft(":- b.", 5), // idx 1
-            PlanConstraint::hard(":- c."),  // idx 2
+            PlanConstraint::hard(":- c."),    // idx 2
         ];
         let keep: HashSet<usize> = [2usize].into_iter().collect();
         let p = with_hard_subset(&problem, &keep);
         // soft (b) kept + hard idx 2 (c) kept; hard idx 0 (a) dropped
-        let exprs: Vec<&str> = p.constraints.iter().map(|c| c.expression.as_str()).collect();
+        let exprs: Vec<&str> = p
+            .constraints
+            .iter()
+            .map(|c| c.expression.as_str())
+            .collect();
         assert_eq!(exprs, vec![":- b.", ":- c."]);
     }
 
     #[test]
     fn test_horizon_and_goal_prompts() {
-        assert!(ConflictExplanation::HorizonTooSmall { tried: 5, suggested: 10 }
-            .to_repair_prompt()
-            .contains("horizon 10"));
-        assert!(ConflictExplanation::UnreachableGoals { goals: vec!["on(a,b)".into()] }
-            .to_repair_prompt()
-            .contains("unreachable"));
+        assert!(ConflictExplanation::HorizonTooSmall {
+            tried: 5,
+            suggested: 10
+        }
+        .to_repair_prompt()
+        .contains("horizon 10"));
+        assert!(ConflictExplanation::UnreachableGoals {
+            goals: vec!["on(a,b)".into()]
+        }
+        .to_repair_prompt()
+        .contains("unreachable"));
     }
 }

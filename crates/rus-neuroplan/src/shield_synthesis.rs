@@ -89,9 +89,9 @@ impl SafetyConstraintSynthesizer {
 
         // Path 2: JSON object embedded in the text.
         let text = response.text().unwrap_or_default().to_string();
-        let json = crate::extract_json_object(text)
-            .ok_or_else(|| NeuroError::Synthesis(
-                "model produced neither a tool call nor JSON".into()))?;
+        let json = crate::extract_json_object(text).ok_or_else(|| {
+            NeuroError::Synthesis("model produced neither a tool call nor JSON".into())
+        })?;
         debug!(json = %json, "emit_constraints text JSON");
         let emitted: EmittedConstraints = serde_json::from_str(&json)
             .map_err(|e| NeuroError::Synthesis(format!("malformed constraints JSON: {e}")))?;
@@ -103,12 +103,11 @@ impl SafetyConstraintSynthesizer {
 fn emit_constraints_tool() -> ToolDefinition {
     ToolDefinition {
         name: "emit_constraints".to_string(),
-        description:
-            "Emit a list of ASP denial bodies that encode the supplied safety rule. \
+        description: "Emit a list of ASP denial bodies that encode the supplied safety rule. \
              Each item is a string of the form `:- BODY.` or just `BODY` (no leading \
              `:-` is also fine). The denial body must reference only fluents declared \
              in the domain; use the `holds(F, T)` envelope around state-fluents."
-                .to_string(),
+            .to_string(),
         parameters: serde_json::json!({
             "type": "object",
             "properties": {
@@ -235,7 +234,11 @@ mod tests {
         let got = synth.synthesize("avoid (4,4)", &domain).await.unwrap();
         for c in &got {
             let r = domain.validate_constraint_expression(c);
-            assert!(r.is_grounded(), "constraint '{c}' had issues: {:?}", r.issues);
+            assert!(
+                r.is_grounded(),
+                "constraint '{c}' had issues: {:?}",
+                r.issues
+            );
         }
     }
 }

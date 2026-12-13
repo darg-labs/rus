@@ -68,12 +68,22 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .or_else(|| std::env::var("CLINGO_PATH").ok())
         .unwrap_or_else(|| "clingo".to_string());
 
-    let models: Vec<String> = args.models.split(',').map(|s| s.trim().to_string()).collect();
+    let models: Vec<String> = args
+        .models
+        .split(',')
+        .map(|s| s.trim().to_string())
+        .collect();
     let selected_baselines = parse_baselines(&args.baselines);
     let selected_domains: Vec<String> = if args.domains == "all" {
-        domains::domain_names().into_iter().map(String::from).collect()
+        domains::domain_names()
+            .into_iter()
+            .map(String::from)
+            .collect()
     } else {
-        args.domains.split(',').map(|s| s.trim().to_string()).collect()
+        args.domains
+            .split(',')
+            .map(|s| s.trim().to_string())
+            .collect()
     };
 
     let run_id = chrono::Utc::now().format("%Y%m%dT%H%M%SZ").to_string();

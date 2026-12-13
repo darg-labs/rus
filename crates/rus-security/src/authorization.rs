@@ -45,8 +45,7 @@ impl AuthorizationResult {
     pub fn requires_dual_auth(&self) -> bool {
         matches!(
             self,
-            AuthorizationResult::DualAuthRequired { .. }
-                | AuthorizationResult::Pending { .. }
+            AuthorizationResult::DualAuthRequired { .. } | AuthorizationResult::Pending { .. }
         )
     }
 }
@@ -327,7 +326,8 @@ impl AuthorizationManager {
 
     /// Get the role definition for a user.
     fn get_role_definition(&self, user: &str) -> Option<RoleDefinition> {
-        let role_name = self.get_role(user)
+        let role_name = self
+            .get_role(user)
             .or_else(|| self.policy.read().default_role.clone())?;
 
         self.policy.read().roles.get(&role_name).cloned()
@@ -467,51 +467,36 @@ impl AuthorizationManager {
     }
 
     /// Approve a dual authorization request.
-    pub fn approve(
-        &self,
-        request_id: Uuid,
-        approver: &str,
-    ) -> SecurityResult<()> {
+    pub fn approve(&self, request_id: Uuid, approver: &str) -> SecurityResult<()> {
         self.decide(request_id, approver, true)
     }
 
     /// Deny a dual authorization request.
-    pub fn deny(
-        &self,
-        request_id: Uuid,
-        approver: &str,
-    ) -> SecurityResult<()> {
+    pub fn deny(&self, request_id: Uuid, approver: &str) -> SecurityResult<()> {
         self.decide(request_id, approver, false)
     }
 
     /// Make a decision on a dual auth request.
-    fn decide(
-        &self,
-        request_id: Uuid,
-        approver: &str,
-        approved: bool,
-    ) -> SecurityResult<()> {
+    fn decide(&self, request_id: Uuid, approver: &str, approved: bool) -> SecurityResult<()> {
         // Check approver has permission
         if let Some(role) = self.get_role_definition(approver) {
             if !role.can_approve {
-                return Err(SecurityError::AuthorizationDenied(
-                    format!("User '{}' does not have approval permission", approver),
-                ));
+                return Err(SecurityError::AuthorizationDenied(format!(
+                    "User '{}' does not have approval permission",
+                    approver
+                )));
             }
         } else {
-            return Err(SecurityError::AuthorizationDenied(
-                format!("Unknown approver: {}", approver),
-            ));
+            return Err(SecurityError::AuthorizationDenied(format!(
+                "Unknown approver: {}",
+                approver
+            )));
         }
 
         // Get and update request
-        let mut request = self
-            .pending_requests
-            .get_mut(&request_id)
-            .ok_or_else(|| SecurityError::Internal(format!(
-                "Dual auth request not found: {}",
-                request_id
-            )))?;
+        let mut request = self.pending_requests.get_mut(&request_id).ok_or_else(|| {
+            SecurityError::Internal(format!("Dual auth request not found: {}", request_id))
+        })?;
 
         // Check not expired
         if Instant::now() > request.expires_at {
@@ -571,9 +556,7 @@ impl AuthorizationManager {
                 match request.status {
                     DualAuthStatus::Approved => return Ok(true),
                     DualAuthStatus::Denied => return Ok(false),
-                    DualAuthStatus::Expired => {
-                        return Err(SecurityError::DualAuthorizationExpired)
-                    }
+                    DualAuthStatus::Expired => return Err(SecurityError::DualAuthorizationExpired),
                     DualAuthStatus::Pending => {}
                 }
             } else {
@@ -743,7 +726,9 @@ mod tests {
         let manager = AuthorizationManager::with_policy(policy);
         let ctx = test_context("user1");
 
-        let result = manager.check(&ctx, "navigate_to", SafetyLevel::ReadOnly).await;
+        let result = manager
+            .check(&ctx, "navigate_to", SafetyLevel::ReadOnly)
+            .await;
         assert!(result.is_allowed());
     }
 
@@ -761,7 +746,9 @@ mod tests {
         let manager = AuthorizationManager::with_policy(policy);
         let ctx = test_context("user1");
 
-        let result = manager.check(&ctx, "emergency_stop", SafetyLevel::Critical).await;
+        let result = manager
+            .check(&ctx, "emergency_stop", SafetyLevel::Critical)
+            .await;
         assert!(result.is_denied());
     }
 
@@ -779,7 +766,9 @@ mod tests {
         let manager = AuthorizationManager::with_policy(policy);
         let ctx = test_context("user1");
 
-        let result = manager.check(&ctx, "execute_command", SafetyLevel::ReadOnly).await;
+        let result = manager
+            .check(&ctx, "execute_command", SafetyLevel::ReadOnly)
+            .await;
         assert!(result.is_denied());
     }
 
@@ -798,7 +787,9 @@ mod tests {
         let manager = AuthorizationManager::with_policy(policy);
         let ctx = test_context("user1");
 
-        let result = manager.check(&ctx, "emergency_stop", SafetyLevel::Critical).await;
+        let result = manager
+            .check(&ctx, "emergency_stop", SafetyLevel::Critical)
+            .await;
         assert!(result.requires_dual_auth());
     }
 
@@ -826,7 +817,9 @@ mod tests {
 
         let ctx = test_context("user1");
 
-        let result = manager.check(&ctx, "critical_action", SafetyLevel::LowRisk).await;
+        let result = manager
+            .check(&ctx, "critical_action", SafetyLevel::LowRisk)
+            .await;
 
         if let AuthorizationResult::DualAuthRequired { request_id } = result {
             // Approve the request
@@ -856,7 +849,9 @@ mod tests {
         let manager = AuthorizationManager::with_policy(policy);
         let ctx = test_context("admin1");
 
-        let result = manager.check(&ctx, "critical_action", SafetyLevel::LowRisk).await;
+        let result = manager
+            .check(&ctx, "critical_action", SafetyLevel::LowRisk)
+            .await;
 
         if let AuthorizationResult::DualAuthRequired { request_id } = result {
             let err = manager.approve(request_id, "admin1");

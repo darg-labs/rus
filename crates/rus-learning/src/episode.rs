@@ -219,20 +219,18 @@ impl Episode {
         self.summary.event_count += 1;
 
         match event {
-            LearningEvent::Skill(e) => {
-                match e.event_type {
-                    crate::event::SkillEventType::Started => {
-                        self.summary.skill_count += 1;
-                    }
-                    crate::event::SkillEventType::Completed => {
-                        self.summary.successful_skills += 1;
-                    }
-                    crate::event::SkillEventType::Failed => {
-                        self.summary.failed_skills += 1;
-                    }
-                    _ => {}
+            LearningEvent::Skill(e) => match e.event_type {
+                crate::event::SkillEventType::Started => {
+                    self.summary.skill_count += 1;
                 }
-            }
+                crate::event::SkillEventType::Completed => {
+                    self.summary.successful_skills += 1;
+                }
+                crate::event::SkillEventType::Failed => {
+                    self.summary.failed_skills += 1;
+                }
+                _ => {}
+            },
             LearningEvent::Reasoning(e) => {
                 if let Some(ref tokens) = e.tokens_used {
                     self.summary.total_tokens += tokens.input + tokens.output;
@@ -305,7 +303,7 @@ impl Episode {
     pub fn pseudonymize(&mut self) {
         // Hash user ID if present
         if let Some(ref user_id) = self.metadata.user_id {
-            use sha2::{Sha256, Digest};
+            use sha2::{Digest, Sha256};
             let mut hasher = Sha256::new();
             hasher.update(user_id.as_bytes());
             self.metadata.user_id = Some(hex::encode(&hasher.finalize()[..8]));
@@ -430,15 +428,9 @@ mod tests {
 
     #[test]
     fn test_episode_add_event() {
-        let mut episode = EpisodeBuilder::skill_execution()
-            .robot_id("test")
-            .build();
+        let mut episode = EpisodeBuilder::skill_execution().robot_id("test").build();
 
-        let event = LearningEvent::Skill(SkillEvent::started(
-            Uuid::new_v4(),
-            "navigate_to",
-            None,
-        ));
+        let event = LearningEvent::Skill(SkillEvent::started(Uuid::new_v4(), "navigate_to", None));
         episode.add_event(event);
 
         assert_eq!(episode.events.len(), 1);
@@ -448,16 +440,12 @@ mod tests {
 
     #[test]
     fn test_episode_completion() {
-        let mut episode = EpisodeBuilder::skill_execution()
-            .robot_id("test")
-            .build();
+        let mut episode = EpisodeBuilder::skill_execution().robot_id("test").build();
 
         // Add some events
         let inv_id = Uuid::new_v4();
         episode.add_event(LearningEvent::Skill(SkillEvent::started(
-            inv_id,
-            "test",
-            None,
+            inv_id, "test", None,
         )));
         episode.add_event(LearningEvent::Skill(SkillEvent::completed(
             inv_id,
@@ -475,9 +463,7 @@ mod tests {
 
     #[test]
     fn test_episode_duration() {
-        let mut episode = EpisodeBuilder::skill_execution()
-            .robot_id("test")
-            .build();
+        let mut episode = EpisodeBuilder::skill_execution().robot_id("test").build();
 
         // Simulate some time passing
         episode.ended_at = Some(episode.started_at + Duration::milliseconds(500));
@@ -511,9 +497,7 @@ mod tests {
 
     #[test]
     fn test_episode_pseudonymization() {
-        let mut episode = EpisodeBuilder::skill_execution()
-            .robot_id("test")
-            .build();
+        let mut episode = EpisodeBuilder::skill_execution().robot_id("test").build();
 
         episode.metadata.user_id = Some("john_doe".to_string());
         episode.pseudonymize();
@@ -525,9 +509,7 @@ mod tests {
 
     #[test]
     fn test_episode_validation() {
-        let mut episode = EpisodeBuilder::skill_execution()
-            .robot_id("test")
-            .build();
+        let mut episode = EpisodeBuilder::skill_execution().robot_id("test").build();
 
         // In progress episode with no events is ok
         assert!(episode.validate().is_ok());

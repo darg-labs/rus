@@ -150,7 +150,11 @@ mod tests {
 
     fn tmp_path(name: &str) -> PathBuf {
         let mut p = std::env::temp_dir();
-        p.push(format!("rus_cache_test_{}_{}.json", name, std::process::id()));
+        p.push(format!(
+            "rus_cache_test_{}_{}.json",
+            name,
+            std::process::id()
+        ));
         p
     }
 
@@ -169,7 +173,11 @@ mod tests {
         // Replay from the saved cache with a fresh wrapper — no inner call needed.
         let replay = CachingProvider::new(Arc::new(MockProvider::new()), &path, CacheMode::Replay);
         let b = replay.chat(req).await.unwrap();
-        assert_eq!(a.text(), b.text(), "replay must reproduce the recorded response");
+        assert_eq!(
+            a.text(),
+            b.text(),
+            "replay must reproduce the recorded response"
+        );
 
         let _ = std::fs::remove_file(&path);
     }

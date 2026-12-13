@@ -49,8 +49,18 @@ pub fn classify_error(produced_plan: bool, outcome: &str, notes: &str) -> String
     }
     let n = notes.to_ascii_lowercase();
     const INFRA: &[&str] = &[
-        "http 5", "500", "502", "503", "504", "rate limit", "timeout",
-        "internal server", "error sending request", "connection", "dns", "tls",
+        "http 5",
+        "500",
+        "502",
+        "503",
+        "504",
+        "rate limit",
+        "timeout",
+        "internal server",
+        "error sending request",
+        "connection",
+        "dns",
+        "tls",
     ];
     if INFRA.iter().any(|m| n.contains(m)) {
         "infra".to_string()

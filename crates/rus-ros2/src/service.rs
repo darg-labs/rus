@@ -172,9 +172,9 @@ impl Service {
                 Err(_) => stats.failures += 1,
             }
             // Rolling average
-            stats.avg_response_us =
-                (stats.avg_response_us * (stats.requests_handled - 1) + elapsed)
-                    / stats.requests_handled;
+            stats.avg_response_us = (stats.avg_response_us * (stats.requests_handled - 1)
+                + elapsed)
+                / stats.requests_handled;
         }
 
         result
@@ -233,11 +233,7 @@ impl ServiceManager {
     }
 
     /// Register a typed service with a closure.
-    pub fn register_fn<Req, Res, F, Fut>(
-        &self,
-        config: ServiceConfig,
-        handler: F,
-    ) -> Ros2Result<()>
+    pub fn register_fn<Req, Res, F, Fut>(&self, config: ServiceConfig, handler: F) -> Ros2Result<()>
     where
         Req: DeserializeOwned + Send + Sync + 'static,
         Res: Serialize + Send + Sync + 'static,
@@ -266,9 +262,9 @@ impl ServiceManager {
         ros_name: &str,
         request: serde_json::Value,
     ) -> Ros2Result<serde_json::Value> {
-        let service = self
-            .get(ros_name)
-            .ok_or_else(|| Ros2Error::ServiceCreationFailed(format!("Service not found: {}", ros_name)))?;
+        let service = self.get(ros_name).ok_or_else(|| {
+            Ros2Error::ServiceCreationFailed(format!("Service not found: {}", ros_name))
+        })?;
 
         service.handle(request).await
     }

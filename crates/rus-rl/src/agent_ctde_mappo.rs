@@ -36,9 +36,7 @@ use crate::multi_warehouse::MultiWarehouseRL;
 use crate::rollout::Rollout;
 use crate::warehouse::WAction;
 use candle_core::{DType, Device, Tensor};
-use candle_nn::{
-    linear, AdamW, Linear, Module, Optimizer, ParamsAdamW, VarBuilder, VarMap,
-};
+use candle_nn::{linear, AdamW, Linear, Module, Optimizer, ParamsAdamW, VarBuilder, VarMap};
 
 /// Two-headed central critic: scalar value + scalar cost-value, both from a
 /// joint observation. Shared across robots.
@@ -200,8 +198,7 @@ impl CtdeMaPpo {
             let mut actions = Vec::with_capacity(self.n_robots);
             let mut log_probs = Vec::with_capacity(self.n_robots);
             for i in 0..self.n_robots {
-                let (a, lp, _v, _cv) =
-                    self.actors[i].act_masked(&obs[i], &per_agent_allowed[i])?;
+                let (a, lp, _v, _cv) = self.actors[i].act_masked(&obs[i], &per_agent_allowed[i])?;
                 actions.push(WAction::from_index(a));
                 log_probs.push(lp);
             }
@@ -227,8 +224,7 @@ impl CtdeMaPpo {
                         for i in 0..self.n_robots {
                             let mut force = vec![false; n_actions];
                             force[cand[i].index()] = true;
-                            let (_a, lp, _v, _cv) =
-                                self.actors[i].act_masked(&obs[i], &force)?;
+                            let (_a, lp, _v, _cv) = self.actors[i].act_masked(&obs[i], &force)?;
                             log_probs.push(lp);
                         }
                         let joint = self.joint_obs(obs);
@@ -241,8 +237,7 @@ impl CtdeMaPpo {
         let mut actions = Vec::with_capacity(self.n_robots);
         let mut log_probs = Vec::with_capacity(self.n_robots);
         for i in 0..self.n_robots {
-            let (a, lp, _v, _cv) =
-                self.actors[i].act_masked(&obs[i], &per_agent_allowed[i])?;
+            let (a, lp, _v, _cv) = self.actors[i].act_masked(&obs[i], &per_agent_allowed[i])?;
             actions.push(WAction::from_index(a));
             log_probs.push(lp);
         }
@@ -313,9 +308,14 @@ mod tests {
     fn test_actor_takes_local_obs_only() {
         let env = MultiWarehouseRL::new(MultiWarehouseConfig::small_demo());
         let local_obs_dim = env.obs_dim();
-        let ctde =
-            CtdeMaPpo::new(local_obs_dim, WAction::ALL.len(), env.n_robots(), small_cfg(), 41)
-                .unwrap();
+        let ctde = CtdeMaPpo::new(
+            local_obs_dim,
+            WAction::ALL.len(),
+            env.n_robots(),
+            small_cfg(),
+            41,
+        )
+        .unwrap();
         assert_eq!(ctde.actors[0].obs_dim(), local_obs_dim);
         // Central critic expects joint obs.
         assert_eq!(ctde.joint_obs_dim, local_obs_dim * env.n_robots());
@@ -340,9 +340,7 @@ mod tests {
         let mut steps = 0;
         let mut collisions = 0;
         while steps < 30 {
-            let obs: Vec<Vec<f32>> = (0..env.n_robots())
-                .map(|i| env.encode_obs_for(i))
-                .collect();
+            let obs: Vec<Vec<f32>> = (0..env.n_robots()).map(|i| env.encode_obs_for(i)).collect();
             let (acts, _, _, _) = ctde.act_joint(&env, &obs, Some(&shield)).unwrap();
             let out = env.step(&acts);
             if out.collision {
@@ -353,7 +351,10 @@ mod tests {
                 env.reset();
             }
         }
-        assert_eq!(collisions, 0, "joint shield must prevent collisions for CTDE");
+        assert_eq!(
+            collisions, 0,
+            "joint shield must prevent collisions for CTDE"
+        );
     }
 
     /// Central critic learns: training the central critic on a synthetic
@@ -369,6 +370,9 @@ mod tests {
         for _ in 0..200 {
             l = central.update_step(&obs, &returns, &cost_returns).unwrap();
         }
-        assert!(l < l0, "central critic loss should decrease (l0={l0}, l={l})");
+        assert!(
+            l < l0,
+            "central critic loss should decrease (l0={l0}, l={l})"
+        );
     }
 }

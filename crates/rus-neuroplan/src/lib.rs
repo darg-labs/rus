@@ -209,7 +209,10 @@ impl Certificate {
             prob = prob.with_objects(t, objs.clone());
         }
         prob.max_steps = self.horizon;
-        match solver.validate_plan(domain, &prob, &self.plan_steps()).await {
+        match solver
+            .validate_plan(domain, &prob, &self.plan_steps())
+            .await
+        {
             Ok(r) => r.valid,
             Err(_) => false,
         }
@@ -337,7 +340,14 @@ impl GroundPlanner {
                 }
                 let feedback = report.explain(domain).unwrap_or_default();
                 schema = self
-                    .synthesize(nl_goal, context, domain, Some(&feedback), Some(&schema), &mut metrics)
+                    .synthesize(
+                        nl_goal,
+                        context,
+                        domain,
+                        Some(&feedback),
+                        Some(&schema),
+                        &mut metrics,
+                    )
                     .await?;
                 metrics.grounding_repairs += 1;
                 iteration += 1;
@@ -354,21 +364,23 @@ impl GroundPlanner {
             let result = self.solver.solve(domain, &problem).await?;
 
             if result.is_success() {
-                let answer = result
-                    .best_answer()
-                    .ok_or_else(|| NeuroError::Internal("solver reported success but no answer set".into()))?;
+                let answer = result.best_answer().ok_or_else(|| {
+                    NeuroError::Internal("solver reported success but no answer set".into())
+                })?;
                 trace.push(format!("solved at horizon {horizon}"));
-                return Ok(self.finish_success(
-                    GroundOutcome::Solved,
-                    domain,
-                    &problem,
-                    answer,
-                    horizon,
-                    schema,
-                    metrics,
-                    trace,
-                    start,
-                ).await);
+                return Ok(self
+                    .finish_success(
+                        GroundOutcome::Solved,
+                        domain,
+                        &problem,
+                        answer,
+                        horizon,
+                        schema,
+                        metrics,
+                        trace,
+                        start,
+                    )
+                    .await);
             }
 
             // 3. UNSAT → react according to the repair strategy.
@@ -392,7 +404,14 @@ impl GroundPlanner {
                     if iteration < self.config.max_repair_iterations {
                         let feedback = conflict.to_repair_prompt();
                         schema = self
-                            .synthesize(nl_goal, context, domain, Some(&feedback), Some(&schema), &mut metrics)
+                            .synthesize(
+                                nl_goal,
+                                context,
+                                domain,
+                                Some(&feedback),
+                                Some(&schema),
+                                &mut metrics,
+                            )
                             .await?;
                         metrics.conflict_repairs += 1;
                         iteration += 1;
@@ -408,7 +427,14 @@ impl GroundPlanner {
                             encoding: no plan satisfies it. Re-check the goals, initial state, \
                             objects, and any constraints, and emit a corrected problem.";
                         schema = self
-                            .synthesize(nl_goal, context, domain, Some(feedback), Some(&schema), &mut metrics)
+                            .synthesize(
+                                nl_goal,
+                                context,
+                                domain,
+                                Some(feedback),
+                                Some(&schema),
+                                &mut metrics,
+                            )
                             .await?;
                         metrics.conflict_repairs += 1;
                         iteration += 1;
@@ -435,17 +461,19 @@ impl GroundPlanner {
                     trace.push("solved after blind relaxation".to_string());
                     // Validate against the ORIGINAL problem to report honestly
                     // whether hard constraints still hold.
-                    return Ok(self.finish_success(
-                        GroundOutcome::SolvedRelaxed,
-                        domain,
-                        &problem,
-                        answer,
-                        horizon,
-                        schema,
-                        metrics,
-                        trace,
-                        start,
-                    ).await);
+                    return Ok(self
+                        .finish_success(
+                            GroundOutcome::SolvedRelaxed,
+                            domain,
+                            &problem,
+                            answer,
+                            horizon,
+                            schema,
+                            metrics,
+                            trace,
+                            start,
+                        )
+                        .await);
                 }
             }
 
@@ -516,8 +544,9 @@ impl GroundPlanner {
 
         // Path 2: JSON object embedded in the text (small / non-tool models).
         let text = response.text().unwrap_or_default().to_string();
-        let json = extract_json_object(text)
-            .ok_or_else(|| NeuroError::Synthesis("model produced neither a tool call nor JSON".into()))?;
+        let json = extract_json_object(text).ok_or_else(|| {
+            NeuroError::Synthesis("model produced neither a tool call nor JSON".into())
+        })?;
         debug!(json = %json, "emit_problem text JSON");
         let emitted: EmittedProblem = serde_json::from_str(&json)
             .map_err(|e| NeuroError::Synthesis(format!("malformed problem JSON: {e}")))?;
@@ -538,7 +567,10 @@ impl GroundPlanner {
         start: Instant,
     ) -> GroundResult {
         let plan_steps = extract_steps(answer);
-        let plan = self.translator.translate(answer, problem, Some(domain)).ok();
+        let plan = self
+            .translator
+            .translate(answer, problem, Some(domain))
+            .ok();
         let validation = self
             .solver
             .validate_plan(domain, problem, &plan_steps)
@@ -896,12 +928,14 @@ mod tests {
     use rus_asp::{Fluent, SolverConfig};
 
     fn switch_domain() -> Domain {
-        Domain::new("switch").with_fluent(Fluent::new("on")).with_raw_asp(
-            "action(flip).\n\
+        Domain::new("switch")
+            .with_fluent(Fluent::new("on"))
+            .with_raw_asp(
+                "action(flip).\n\
              holds(on, T+1) :- occurs(flip, T), not holds(on, T), time(T), T < horizon.\n\
              -holds(on, T+1) :- occurs(flip, T), holds(on, T), time(T), T < horizon.\n\
              :- occurs(A, T), occurs(B, T), A != B.\n",
-        )
+            )
     }
 
     fn solver() -> AspSolver {

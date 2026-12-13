@@ -3,7 +3,9 @@
 //! Verifies that action server behavior matches ROS 2 action semantics.
 //! Reference: https://design.ros2.org/articles/actions.html
 
-use rus_ros2::action::{ActionConfig, ActionHandler, ActionManager, ActionServer, GoalHandle, GoalPolicy};
+use rus_ros2::action::{
+    ActionConfig, ActionHandler, ActionManager, ActionServer, GoalHandle, GoalPolicy,
+};
 use rus_ros2::types::GoalStatus;
 use rus_ros2::Ros2Result;
 use serde::{Deserialize, Serialize};
@@ -187,9 +189,7 @@ async fn test_action_cancel() {
     // Execute in background
     let server_clone = server.clone();
     let handle_clone = handle.clone();
-    let exec_task = tokio::spawn(async move {
-        server_clone.execute_goal(&handle_clone).await
-    });
+    let exec_task = tokio::spawn(async move { server_clone.execute_goal(&handle_clone).await });
 
     // Wait a bit then cancel
     tokio::time::sleep(Duration::from_millis(100)).await;
@@ -325,8 +325,8 @@ fn test_action_config() {
 /// Test goal ID uniqueness.
 #[tokio::test]
 async fn test_action_goal_id_unique() {
-    let config = ActionConfig::new("id_test", "/id_test", "test/action/IdTest")
-        .with_max_concurrent(0); // Unlimited concurrent goals
+    let config =
+        ActionConfig::new("id_test", "/id_test", "test/action/IdTest").with_max_concurrent(0); // Unlimited concurrent goals
     let handler = Arc::new(ImmediateSuccessHandler);
     let server = ActionServer::new(config, handler);
 

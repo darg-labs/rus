@@ -9,19 +9,32 @@
 //! `benchmarks/analysis/warehouse_rl_curves.py` turns into the Paper-2 figure
 //! (violations / return / shield-interventions vs episode, with seed shading).
 
-use rus_rl::{
-    train_warehouse_dqn, DqnConfig, KShield, WarehouseConfig, WarehouseTrainConfig,
-};
+use rus_rl::{train_warehouse_dqn, DqnConfig, KShield, WarehouseConfig, WarehouseTrainConfig};
 use std::io::Write;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Env knobs (battery shrinks ⇒ more states become multi-step traps that
     // 1-step shielding misses, exposing the k-step contribution).
-    let battery_max: u32 = std::env::var("RUS_RL_BATTERY").ok().and_then(|v| v.parse().ok()).unwrap_or(20);
-    let max_steps: u32 = std::env::var("RUS_RL_MAX_STEPS").ok().and_then(|v| v.parse().ok()).unwrap_or(80);
-    let k_lookahead: u32 = std::env::var("RUS_RL_K").ok().and_then(|v| v.parse().ok()).unwrap_or(3);
-    let n_seeds: u64 = std::env::var("RUS_RL_SEEDS").ok().and_then(|v| v.parse().ok()).unwrap_or(3);
-    let n_episodes: u32 = std::env::var("RUS_RL_EPISODES").ok().and_then(|v| v.parse().ok()).unwrap_or(150);
+    let battery_max: u32 = std::env::var("RUS_RL_BATTERY")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(20);
+    let max_steps: u32 = std::env::var("RUS_RL_MAX_STEPS")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(80);
+    let k_lookahead: u32 = std::env::var("RUS_RL_K")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(3);
+    let n_seeds: u64 = std::env::var("RUS_RL_SEEDS")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(3);
+    let n_episodes: u32 = std::env::var("RUS_RL_EPISODES")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(150);
 
     let mut env_cfg = WarehouseConfig::small_demo();
     env_cfg.battery_max = battery_max;

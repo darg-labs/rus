@@ -124,10 +124,7 @@ impl ToolResult {
     }
 
     /// Create a failed result.
-    pub fn failure(
-        tool_use_id: impl Into<String>,
-        error: impl Into<String>,
-    ) -> Self {
+    pub fn failure(tool_use_id: impl Into<String>, error: impl Into<String>) -> Self {
         let error_msg = error.into();
         Self {
             tool_use_id: tool_use_id.into(),
@@ -144,8 +141,8 @@ impl ToolResult {
     ) -> Self {
         match result {
             Ok(value) => {
-                let content = serde_json::to_string_pretty(&value)
-                    .unwrap_or_else(|_| value.to_string());
+                let content =
+                    serde_json::to_string_pretty(&value).unwrap_or_else(|_| value.to_string());
                 Self::success(tool_use_id, content)
             }
             Err(e) => Self::failure(tool_use_id, e.to_string()),
@@ -352,11 +349,7 @@ mod tests {
         );
 
         // Valid call
-        let valid_call = ToolCall::new(
-            "1",
-            "test",
-            serde_json::json!({"required_field": "value"}),
-        );
+        let valid_call = ToolCall::new("1", "test", serde_json::json!({"required_field": "value"}));
         assert!(valid_call.validate(&tool).is_ok());
 
         // Invalid call - missing required field

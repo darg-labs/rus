@@ -97,7 +97,10 @@ mod tests {
         let ctx = SkillContext::new(ExecutionOptions::default());
 
         let result = skill
-            .execute(ctx, serde_json::json!({"message": "hello", "uppercase": true}))
+            .execute(
+                ctx,
+                serde_json::json!({"message": "hello", "uppercase": true}),
+            )
             .await
             .unwrap();
         assert_eq!(result["echoed"], "HELLO");

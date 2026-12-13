@@ -18,7 +18,7 @@
 //! (k, mean_ns, median_ns, p99_ns). Both feed
 //! `benchmarks/analysis/shield_latency.py`.
 
-use rus_rl::{KShield, WarehouseConfig, Package, WarehouseRL, WStateKey, WAction};
+use rus_rl::{KShield, Package, WAction, WStateKey, WarehouseConfig, WarehouseRL};
 use std::collections::HashSet;
 use std::io::Write;
 use std::time::Instant;
@@ -104,10 +104,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Use the n=8 mid-size shield for the lookup distribution. 10⁶ calls per k.
     let cfg = synthetic_cfg(8);
     let env_for_keys = WarehouseRL::new(cfg.clone());
-    let reachable: Vec<WStateKey> = env_for_keys
-        .reachable_envs()
-        .into_keys()
-        .collect();
+    let reachable: Vec<WStateKey> = env_for_keys.reachable_envs().into_keys().collect();
     let n_actions = WAction::ALL.len();
     let n_lookups: usize = std::env::var("LAT_LOOKUPS")
         .ok()
@@ -116,7 +113,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let n_samples_for_dist: usize = 10_000;
 
     let mut lookup_csv = std::fs::File::create(out_dir.join("shield_latency_lookup.csv"))?;
-    writeln!(lookup_csv, "k,reachable,unsafe_pairs,n_lookups,mean_ns,median_ns,p99_ns")?;
+    writeln!(
+        lookup_csv,
+        "k,reachable,unsafe_pairs,n_lookups,mean_ns,median_ns,p99_ns"
+    )?;
 
     // Tiny xorshift for deterministic pseudo-random index generation
     // (we want a varied access pattern but the absolute keys don't matter).

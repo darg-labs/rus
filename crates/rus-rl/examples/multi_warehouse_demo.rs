@@ -74,8 +74,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             (MultiBaseline::JointShield, "joint_shield_ippo"),
         ] {
             eprintln!("[multi-demo] seed={seed} {label} ...");
-            let r = train_multi(env_cfg.clone(), train_cfg.clone(), ppo_cfg.clone(),
-                                baseline, label)?;
+            let r = train_multi(
+                env_cfg.clone(),
+                train_cfg.clone(),
+                ppo_cfg.clone(),
+                baseline,
+                label,
+            )?;
             for ep in &r {
                 writeln!(
                     f,

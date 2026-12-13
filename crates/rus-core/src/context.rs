@@ -162,7 +162,10 @@ impl ComponentContext {
     /// - No topic registry is available
     /// - The topic doesn't exist
     /// - Type mismatch with existing topic
-    pub fn publisher<T: Message>(&self, topic: &str) -> Result<Arc<dyn Any + Send + Sync>, TopicError> {
+    pub fn publisher<T: Message>(
+        &self,
+        topic: &str,
+    ) -> Result<Arc<dyn Any + Send + Sync>, TopicError> {
         let registry = self
             .topic_registry
             .as_ref()
@@ -179,7 +182,10 @@ impl ComponentContext {
     /// - No topic registry is available
     /// - The topic doesn't exist
     /// - Type mismatch with existing topic
-    pub fn subscriber<T: Message>(&self, topic: &str) -> Result<Arc<dyn Any + Send + Sync>, TopicError> {
+    pub fn subscriber<T: Message>(
+        &self,
+        topic: &str,
+    ) -> Result<Arc<dyn Any + Send + Sync>, TopicError> {
         let registry = self
             .topic_registry
             .as_ref()

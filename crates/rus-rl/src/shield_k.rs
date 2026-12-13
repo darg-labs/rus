@@ -93,9 +93,7 @@ impl KShield {
         let mut trap: HashSet<WStateKey> = HashSet::new();
         if k >= 2 {
             for key in &ordered_keys {
-                let all_stuck = WAction::ALL
-                    .iter()
-                    .all(|a| stuck_in(key, *a, &trap));
+                let all_stuck = WAction::ALL.iter().all(|a| stuck_in(key, *a, &trap));
                 if all_stuck {
                     trap.insert(*key);
                 }

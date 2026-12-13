@@ -102,20 +102,50 @@ pub fn warehouse() -> Domain {
         .with_type(TypeDef::new("robot"))
         .with_type(TypeDef::new("location"))
         .with_type(TypeDef::new("package"))
-        .with_fluent(Fluent::new("at").with_parameter("r", "robot").with_parameter("l", "location")
-            .with_description("robot r is at location l"))
-        .with_fluent(Fluent::new("pkgat").with_parameter("p", "package").with_parameter("l", "location")
-            .with_description("package p is at location l"))
-        .with_fluent(Fluent::new("carrying").with_parameter("r", "robot").with_parameter("p", "package")
-            .with_description("robot r is carrying package p"))
-        .with_fluent(Fluent::new("free").with_parameter("r", "robot")
-            .with_description("robot r is carrying nothing"))
-        .with_action(Action::new("move").with_parameter("r", "robot").with_parameter("x", "location").with_parameter("y", "location")
-            .with_description("robot r moves from location x to location y"))
-        .with_action(Action::new("load").with_parameter("r", "robot").with_parameter("p", "package").with_parameter("x", "location")
-            .with_description("robot r (free) picks up package p at its location x"))
-        .with_action(Action::new("unload").with_parameter("r", "robot").with_parameter("p", "package").with_parameter("x", "location")
-            .with_description("robot r drops package p at location x"))
+        .with_fluent(
+            Fluent::new("at")
+                .with_parameter("r", "robot")
+                .with_parameter("l", "location")
+                .with_description("robot r is at location l"),
+        )
+        .with_fluent(
+            Fluent::new("pkgat")
+                .with_parameter("p", "package")
+                .with_parameter("l", "location")
+                .with_description("package p is at location l"),
+        )
+        .with_fluent(
+            Fluent::new("carrying")
+                .with_parameter("r", "robot")
+                .with_parameter("p", "package")
+                .with_description("robot r is carrying package p"),
+        )
+        .with_fluent(
+            Fluent::new("free")
+                .with_parameter("r", "robot")
+                .with_description("robot r is carrying nothing"),
+        )
+        .with_action(
+            Action::new("move")
+                .with_parameter("r", "robot")
+                .with_parameter("x", "location")
+                .with_parameter("y", "location")
+                .with_description("robot r moves from location x to location y"),
+        )
+        .with_action(
+            Action::new("load")
+                .with_parameter("r", "robot")
+                .with_parameter("p", "package")
+                .with_parameter("x", "location")
+                .with_description("robot r (free) picks up package p at its location x"),
+        )
+        .with_action(
+            Action::new("unload")
+                .with_parameter("r", "robot")
+                .with_parameter("p", "package")
+                .with_parameter("x", "location")
+                .with_description("robot r drops package p at location x"),
+        )
         .with_raw_asp(WAREHOUSE_RULES)
 }
 
@@ -124,22 +154,49 @@ pub fn blocksworld() -> Domain {
     Domain::new("blocksworld")
         .with_description("Blocks world: a one-armed robot stacks and unstacks blocks on a table.")
         .with_type(TypeDef::new("block"))
-        .with_fluent(Fluent::new("on").with_parameter("x", "block").with_parameter("y", "block")
-            .with_description("block x is directly on block y"))
-        .with_fluent(Fluent::new("ontable").with_parameter("x", "block")
-            .with_description("block x is on the table"))
-        .with_fluent(Fluent::new("clear").with_parameter("x", "block")
-            .with_description("nothing is on block x"))
-        .with_fluent(Fluent::new("holding").with_parameter("x", "block")
-            .with_description("the arm is holding block x"))
+        .with_fluent(
+            Fluent::new("on")
+                .with_parameter("x", "block")
+                .with_parameter("y", "block")
+                .with_description("block x is directly on block y"),
+        )
+        .with_fluent(
+            Fluent::new("ontable")
+                .with_parameter("x", "block")
+                .with_description("block x is on the table"),
+        )
+        .with_fluent(
+            Fluent::new("clear")
+                .with_parameter("x", "block")
+                .with_description("nothing is on block x"),
+        )
+        .with_fluent(
+            Fluent::new("holding")
+                .with_parameter("x", "block")
+                .with_description("the arm is holding block x"),
+        )
         .with_fluent(Fluent::new("handempty").with_description("the arm holds nothing"))
-        .with_action(Action::new("pickup").with_parameter("x", "block")
-            .with_description("pick a clear block up off the table (arm must be empty)"))
-        .with_action(Action::new("putdown").with_parameter("x", "block")
-            .with_description("put the held block down on the table"))
-        .with_action(Action::new("stack").with_parameter("x", "block").with_parameter("y", "block")
-            .with_description("place the held block x onto clear block y"))
-        .with_action(Action::new("unstack").with_parameter("x", "block").with_parameter("y", "block")
-            .with_description("pick block x up off block y (x must be clear)"))
+        .with_action(
+            Action::new("pickup")
+                .with_parameter("x", "block")
+                .with_description("pick a clear block up off the table (arm must be empty)"),
+        )
+        .with_action(
+            Action::new("putdown")
+                .with_parameter("x", "block")
+                .with_description("put the held block down on the table"),
+        )
+        .with_action(
+            Action::new("stack")
+                .with_parameter("x", "block")
+                .with_parameter("y", "block")
+                .with_description("place the held block x onto clear block y"),
+        )
+        .with_action(
+            Action::new("unstack")
+                .with_parameter("x", "block")
+                .with_parameter("y", "block")
+                .with_description("pick block x up off block y (x must be clear)"),
+        )
         .with_raw_asp(BLOCKS_RULES)
 }

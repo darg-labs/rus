@@ -145,7 +145,9 @@ impl ProblemGenerationSchema {
             if goal.required {
                 problem.goals.push(Goal::required(&goal.predicate));
             } else {
-                problem.goals.push(Goal::optional(&goal.predicate, goal.priority));
+                problem
+                    .goals
+                    .push(Goal::optional(&goal.predicate, goal.priority));
             }
         }
 
@@ -313,7 +315,9 @@ impl HybridPlanner {
             .best_answer()
             .ok_or_else(|| AspError::NoAnswerSets)?;
 
-        let plan = self.translator.translate(answer_set, &current_problem, Some(domain))?;
+        let plan = self
+            .translator
+            .translate(answer_set, &current_problem, Some(domain))?;
 
         let total_time_ms = start.elapsed().as_millis() as u64;
 
@@ -410,7 +414,11 @@ mod tests {
 
     fn create_test_domain() -> Domain {
         Domain::new("robot_domain")
-            .with_fluent(Fluent::new("at").with_parameter("obj", "object").with_parameter("loc", "location"))
+            .with_fluent(
+                Fluent::new("at")
+                    .with_parameter("obj", "object")
+                    .with_parameter("loc", "location"),
+            )
             .with_fluent(Fluent::new("holding").with_parameter("obj", "object"))
             .with_action(
                 Action::new("move")
@@ -448,7 +456,10 @@ mod tests {
                 hard: true,
             }],
             objects: HashMap::from([
-                ("location".to_string(), vec!["kitchen".to_string(), "living_room".to_string()]),
+                (
+                    "location".to_string(),
+                    vec!["kitchen".to_string(), "living_room".to_string()],
+                ),
                 ("object".to_string(), vec!["cup".to_string()]),
             ]),
             preferred_actions: vec!["move".to_string(), "pick".to_string()],

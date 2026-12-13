@@ -72,8 +72,8 @@ impl Runtime {
         info!("Topic registry initialized");
 
         // Initialize executor pools
-        let executor_set = ExecutorSet::new(&manifest.executors)
-            .context("Failed to initialize executor pools")?;
+        let executor_set =
+            ExecutorSet::new(&manifest.executors).context("Failed to initialize executor pools")?;
         info!("Executor pools initialized");
 
         // Initialize health monitor
@@ -95,7 +95,8 @@ impl Runtime {
                 bridge_config,
                 topic_registry.clone(),
                 health_monitor.clone(),
-            ).context("Failed to initialize ROS 2 bridge")?;
+            )
+            .context("Failed to initialize ROS 2 bridge")?;
 
             info!(
                 namespace = %manifest.ros2.namespace,
@@ -189,24 +190,28 @@ impl Runtime {
         // Set up health monitor failure callback
         let shutdown_tx = self.shutdown_tx.clone();
         let cancel_token = self.cancel_token.clone();
-        self.health_monitor.set_failure_callback(move |component, action| {
-            use rus_config::FailureAction;
-            match action {
-                FailureAction::Shutdown => {
-                    error!(component = component, "Critical failure - initiating shutdown");
-                    cancel_token.cancel();
-                    let _ = shutdown_tx.send(());
+        self.health_monitor
+            .set_failure_callback(move |component, action| {
+                use rus_config::FailureAction;
+                match action {
+                    FailureAction::Shutdown => {
+                        error!(
+                            component = component,
+                            "Critical failure - initiating shutdown"
+                        );
+                        cancel_token.cancel();
+                        let _ = shutdown_tx.send(());
+                    }
+                    FailureAction::SafeState => {
+                        warn!(component = component, "Entering safe state");
+                        // TODO: Implement safe state logic
+                    }
+                    FailureAction::Restart => {
+                        warn!(component = component, "Component restart requested");
+                        // TODO: Implement component restart
+                    }
                 }
-                FailureAction::SafeState => {
-                    warn!(component = component, "Entering safe state");
-                    // TODO: Implement safe state logic
-                }
-                FailureAction::Restart => {
-                    warn!(component = component, "Component restart requested");
-                    // TODO: Implement component restart
-                }
-            }
-        });
+            });
 
         // Start ROS 2 bridge if enabled
         let ros2_handle = if let Some(bridge) = &self.ros2_bridge {
@@ -252,16 +257,14 @@ impl Runtime {
         let timed_out = self.health_monitor.check_watchdogs();
         for component in timed_out {
             warn!(component = %component, "Watchdog timeout detected");
-            self.health_monitor.report_failure(&component, "Watchdog timeout");
+            self.health_monitor
+                .report_failure(&component, "Watchdog timeout");
         }
 
         // Log executor stats periodically
         let stats = self.executor_set.stats();
         if stats.total_active_tasks() > 0 {
-            tracing::debug!(
-                active_tasks = stats.total_active_tasks(),
-                "Executor stats"
-            );
+            tracing::debug!(active_tasks = stats.total_active_tasks(), "Executor stats");
         }
     }
 

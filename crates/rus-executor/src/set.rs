@@ -32,7 +32,10 @@ impl ExecutorSet {
         // Control executor - real-time priority
         let control_config = PoolConfig::new(ExecutorAffinity::Control, config.control_threads)
             .with_deadline(Duration::from_micros(config.control_deadline_us));
-        pools.insert(ExecutorAffinity::Control, ExecutorPool::new(control_config)?);
+        pools.insert(
+            ExecutorAffinity::Control,
+            ExecutorPool::new(control_config)?,
+        );
 
         // Perception executor - elevated priority
         let perception_config =
@@ -52,8 +55,7 @@ impl ExecutorSet {
         );
 
         // Learning executor - low priority
-        let learning_config =
-            PoolConfig::new(ExecutorAffinity::Learning, config.learning_threads);
+        let learning_config = PoolConfig::new(ExecutorAffinity::Learning, config.learning_threads);
         pools.insert(
             ExecutorAffinity::Learning,
             ExecutorPool::new(learning_config)?,

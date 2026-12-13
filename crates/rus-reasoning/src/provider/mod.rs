@@ -113,7 +113,11 @@ impl LlmRequestBuilder {
     }
 
     /// Add a tool result message.
-    pub fn tool_result(mut self, tool_use_id: impl Into<String>, result: impl Into<String>) -> Self {
+    pub fn tool_result(
+        mut self,
+        tool_use_id: impl Into<String>,
+        result: impl Into<String>,
+    ) -> Self {
         self.messages.push(ChatMessage {
             role: MessageRole::User,
             content: MessageContent::ToolResult {

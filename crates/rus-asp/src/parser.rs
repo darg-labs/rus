@@ -139,7 +139,12 @@ impl Atom {
             }
         } else {
             let prefix = if self.negated { "-" } else { "" };
-            format!("{}{}({})", prefix, self.predicate, self.arguments.join(", "))
+            format!(
+                "{}{}({})",
+                prefix,
+                self.predicate,
+                self.arguments.join(", ")
+            )
         }
     }
 }
@@ -198,7 +203,10 @@ impl AnswerSet {
 
     /// Get atoms by predicate.
     pub fn by_predicate(&self, predicate: &str) -> Vec<&Atom> {
-        self.atoms.iter().filter(|a| a.predicate == predicate).collect()
+        self.atoms
+            .iter()
+            .filter(|a| a.predicate == predicate)
+            .collect()
     }
 
     /// Check if an atom is in the answer set.
@@ -376,8 +384,9 @@ impl AnswerSetParser {
             parts[1]
                 .split_whitespace()
                 .map(|s| {
-                    s.parse()
-                        .map_err(|_| AspError::parse_error(format!("Invalid optimization value: {}", s)))
+                    s.parse().map_err(|_| {
+                        AspError::parse_error(format!("Invalid optimization value: {}", s))
+                    })
                 })
                 .collect()
         } else {

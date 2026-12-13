@@ -131,21 +131,13 @@ impl PlanConstraint {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum TemporalConstraint {
     /// Action A must happen before action B.
-    Before {
-        action_a: String,
-        action_b: String,
-    },
+    Before { action_a: String, action_b: String },
 
     /// Action A must happen immediately before action B.
-    ImmediatelyBefore {
-        action_a: String,
-        action_b: String,
-    },
+    ImmediatelyBefore { action_a: String, action_b: String },
 
     /// Actions must happen at the same time step.
-    Concurrent {
-        actions: Vec<String>,
-    },
+    Concurrent { actions: Vec<String> },
 
     /// Action must happen within time window.
     Within {
@@ -276,7 +268,8 @@ impl PlanningProblem {
 
     /// Add a soft constraint.
     pub fn with_soft_constraint(mut self, expression: impl Into<String>, penalty: u32) -> Self {
-        self.constraints.push(PlanConstraint::soft(expression, penalty));
+        self.constraints
+            .push(PlanConstraint::soft(expression, penalty));
         self
     }
 
@@ -483,8 +476,7 @@ mod tests {
 
     #[test]
     fn test_problem_validation() {
-        let valid = PlanningProblem::new("test")
-            .with_goal("done");
+        let valid = PlanningProblem::new("test").with_goal("done");
 
         assert!(valid.validate().is_ok());
 

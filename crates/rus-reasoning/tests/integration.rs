@@ -327,7 +327,9 @@ fn test_security_config_builder() {
     assert!(!config.require_authorization);
     assert!(!config.audit_all_operations);
     assert_eq!(config.blocked_tools.len(), 2);
-    assert!(config.confirmation_required_tools.contains(&"sensitive_op".to_string()));
+    assert!(config
+        .confirmation_required_tools
+        .contains(&"sensitive_op".to_string()));
 }
 
 /// Test conversation summary.

@@ -44,16 +44,15 @@ fn test_tf_static() {
     static_broadcaster.send_transform(TransformStamped::new(
         "base_link",
         "laser",
-        Transform::new(
-            Vector3::new(0.1, 0.0, 0.2),
-            Quaternion::identity(),
-        ),
+        Transform::new(Vector3::new(0.1, 0.0, 0.2), Quaternion::identity()),
     ));
 
     // Should be able to look up
     assert!(listener.can_transform("base_link", "laser"));
 
-    let tf = listener.lookup_transform("base_link", "laser", None).unwrap();
+    let tf = listener
+        .lookup_transform("base_link", "laser", None)
+        .unwrap();
     assert!((tf.transform.translation.x - 0.1).abs() < 0.001);
     assert!((tf.transform.translation.z - 0.2).abs() < 0.001);
 }
@@ -66,11 +65,7 @@ fn test_tf_tree() {
     let listener = TransformListener::new(buffer);
 
     // Create a simple tree: map -> odom -> base_link -> laser
-    static_broadcaster.send_transform(TransformStamped::new(
-        "map",
-        "odom",
-        Transform::identity(),
-    ));
+    static_broadcaster.send_transform(TransformStamped::new("map", "odom", Transform::identity()));
     static_broadcaster.send_transform(TransformStamped::new(
         "odom",
         "base_link",
@@ -101,11 +96,7 @@ fn test_tf_can_transform() {
     assert!(!listener.can_transform("a", "b"));
 
     // Add transform
-    broadcaster.send_transform(TransformStamped::new(
-        "a",
-        "b",
-        Transform::identity(),
-    ));
+    broadcaster.send_transform(TransformStamped::new("a", "b", Transform::identity()));
 
     // Now should be available
     assert!(listener.can_transform("a", "b"));
@@ -122,9 +113,18 @@ fn test_tf_timing() {
     let listener = TransformListener::new(buffer.clone());
 
     // Broadcast transforms at different times
-    let stamp1 = Timestamp { sec: 100, nanosec: 0 };
-    let stamp2 = Timestamp { sec: 101, nanosec: 0 };
-    let stamp3 = Timestamp { sec: 102, nanosec: 0 };
+    let stamp1 = Timestamp {
+        sec: 100,
+        nanosec: 0,
+    };
+    let stamp2 = Timestamp {
+        sec: 101,
+        nanosec: 0,
+    };
+    let stamp3 = Timestamp {
+        sec: 102,
+        nanosec: 0,
+    };
 
     broadcaster.send_transform(TransformStamped::with_time(
         "odom",
@@ -175,7 +175,10 @@ fn test_tf_buffer_capacity() {
             "odom",
             "base",
             Transform::from_xy_yaw(i as f64, 0.0, 0.0),
-            Timestamp { sec: i as i32, nanosec: 0 },
+            Timestamp {
+                sec: i as i32,
+                nanosec: 0,
+            },
         ));
     }
 
@@ -192,11 +195,7 @@ fn test_tf_buffer_clear() {
     let broadcaster = TransformBroadcaster::new(buffer.clone());
     let listener = TransformListener::new(buffer.clone());
 
-    broadcaster.send_transform(TransformStamped::new(
-        "a",
-        "b",
-        Transform::identity(),
-    ));
+    broadcaster.send_transform(TransformStamped::new("a", "b", Transform::identity()));
 
     assert!(listener.can_transform("a", "b"));
 
@@ -253,10 +252,7 @@ fn test_quaternion_normalize() {
 /// Test Transform construction.
 #[test]
 fn test_transform() {
-    let tf = Transform::new(
-        Vector3::new(1.0, 2.0, 3.0),
-        Quaternion::identity(),
-    );
+    let tf = Transform::new(Vector3::new(1.0, 2.0, 3.0), Quaternion::identity());
 
     assert_eq!(tf.translation.x, 1.0);
     assert_eq!(tf.translation.y, 2.0);

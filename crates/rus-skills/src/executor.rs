@@ -2,7 +2,9 @@
 
 use crate::error::{SkillError, SkillResult};
 use crate::manager::SkillManager;
-use crate::plan::{Plan, PlanResult, PlanStatus, PlanStep, Postcondition, Precondition, StepResult};
+use crate::plan::{
+    Plan, PlanResult, PlanStatus, PlanStep, Postcondition, Precondition, StepResult,
+};
 use crate::types::ExecutionOptions;
 use chrono::Utc;
 use parking_lot::RwLock;
@@ -23,16 +25,30 @@ pub enum PlanEvent {
     StepStarted { step_id: String, attempt: u32 },
 
     /// Step progress update.
-    StepProgress { step_id: String, progress: f64, message: Option<String> },
+    StepProgress {
+        step_id: String,
+        progress: f64,
+        message: Option<String>,
+    },
 
     /// Step completed.
-    StepCompleted { step_id: String, success: bool, duration_secs: f64 },
+    StepCompleted {
+        step_id: String,
+        success: bool,
+        duration_secs: f64,
+    },
 
     /// Plan completed.
-    Completed { plan_id: uuid::Uuid, status: PlanStatus },
+    Completed {
+        plan_id: uuid::Uuid,
+        status: PlanStatus,
+    },
 
     /// Plan paused.
-    Paused { plan_id: uuid::Uuid, step_id: String },
+    Paused {
+        plan_id: uuid::Uuid,
+        step_id: String,
+    },
 
     /// Plan resumed.
     Resumed { plan_id: uuid::Uuid },
@@ -197,7 +213,10 @@ impl PlanExecutor {
         // Wait for completion
         loop {
             match event_rx.recv().await {
-                Ok(PlanEvent::Completed { plan_id: id, status }) if id == plan_id => {
+                Ok(PlanEvent::Completed {
+                    plan_id: id,
+                    status,
+                }) if id == plan_id => {
                     return Ok(PlanResult {
                         plan_id,
                         status,
@@ -323,12 +342,16 @@ async fn execute_plan(
             let input = interpolate_state(&step.input, &state);
             let options = ExecutionOptions::default().with_timeout(timeout);
 
-            match skill_manager.invoke_and_wait(&step.skill, input, options).await {
+            match skill_manager
+                .invoke_and_wait(&step.skill, input, options)
+                .await
+            {
                 Ok(output) => {
                     let duration = step_start.elapsed().as_secs_f64();
 
                     // Apply postconditions
-                    if let Err(e) = apply_postconditions(&step.postconditions, &output, &mut state) {
+                    if let Err(e) = apply_postconditions(&step.postconditions, &output, &mut state)
+                    {
                         warn!(step = %step.id, error = %e, "Postcondition failed");
 
                         if step.continue_on_failure {
@@ -432,7 +455,10 @@ async fn check_preconditions(
         match precondition {
             Precondition::StateEquals { variable, value } => {
                 let current = state.get(variable).ok_or_else(|| {
-                    SkillError::PreconditionFailed(format!("State variable '{}' not found", variable))
+                    SkillError::PreconditionFailed(format!(
+                        "State variable '{}' not found",
+                        variable
+                    ))
                 })?;
 
                 if current != value {
@@ -495,7 +521,10 @@ fn apply_postconditions(
                 state.insert(variable.clone(), value.clone());
             }
 
-            Postcondition::SetStateFromResult { variable, result_path } => {
+            Postcondition::SetStateFromResult {
+                variable,
+                result_path,
+            } => {
                 let value = get_json_path(result, result_path).ok_or_else(|| {
                     SkillError::PostconditionFailed(format!(
                         "Result path '{}' not found in output",
@@ -527,7 +556,10 @@ fn interpolate_state(
             // Simple variable substitution: ${var}
             if s.starts_with("${") && s.ends_with('}') {
                 let var_name = &s[2..s.len() - 1];
-                return state.get(var_name).cloned().unwrap_or_else(|| input.clone());
+                return state
+                    .get(var_name)
+                    .cloned()
+                    .unwrap_or_else(|| input.clone());
             }
             input.clone()
         }
@@ -600,13 +632,11 @@ mod tests {
 
         let executor = PlanExecutor::new(manager);
 
-        let valid_plan = Plan::new("test")
-            .with_step(PlanStep::new("step1", "echo"));
+        let valid_plan = Plan::new("test").with_step(PlanStep::new("step1", "echo"));
 
         assert!(executor.validate(&valid_plan).is_ok());
 
-        let invalid_plan = Plan::new("test")
-            .with_step(PlanStep::new("step1", "nonexistent"));
+        let invalid_plan = Plan::new("test").with_step(PlanStep::new("step1", "nonexistent"));
 
         assert!(executor.validate(&invalid_plan).is_err());
     }
@@ -636,7 +666,10 @@ mod tests {
             }
         });
 
-        assert_eq!(get_json_path(&value, "result.data.value"), Some(serde_json::json!(42)));
+        assert_eq!(
+            get_json_path(&value, "result.data.value"),
+            Some(serde_json::json!(42))
+        );
         assert_eq!(get_json_path(&value, "nonexistent"), None);
     }
 }

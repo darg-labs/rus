@@ -29,9 +29,7 @@ fn test_param_set() {
         .declare("my_param", ParameterValue::Integer(10), None)
         .unwrap();
 
-    server
-        .set("my_param", ParameterValue::Integer(20))
-        .unwrap();
+    server.set("my_param", ParameterValue::Integer(20)).unwrap();
 
     assert_eq!(server.get("my_param"), Some(ParameterValue::Integer(20)));
 }
@@ -175,11 +173,17 @@ fn test_param_callback_reject() {
         .unwrap();
 
     // Positive value should be accepted
-    assert!(server.set("reject_param", ParameterValue::Integer(5)).is_ok());
+    assert!(server
+        .set("reject_param", ParameterValue::Integer(5))
+        .is_ok());
 
     // Non-positive value should be rejected
-    assert!(server.set("reject_param", ParameterValue::Integer(-1)).is_err());
-    assert!(server.set("reject_param", ParameterValue::Integer(0)).is_err());
+    assert!(server
+        .set("reject_param", ParameterValue::Integer(-1))
+        .is_err());
+    assert!(server
+        .set("reject_param", ParameterValue::Integer(0))
+        .is_err());
 
     // Value should be the last accepted value
     assert_eq!(server.get("reject_param"), Some(ParameterValue::Integer(5)));
@@ -195,7 +199,10 @@ fn test_param_type_mismatch() {
         .unwrap();
 
     // Setting wrong type should fail
-    let result = server.set("int_param", ParameterValue::String("not an int".to_string()));
+    let result = server.set(
+        "int_param",
+        ParameterValue::String("not an int".to_string()),
+    );
     assert!(result.is_err());
 }
 
@@ -205,22 +212,35 @@ fn test_param_value_types() {
     let server = ParameterServer::new("test_node");
 
     // Bool
-    server.declare("bool_param", ParameterValue::Bool(true), None).unwrap();
+    server
+        .declare("bool_param", ParameterValue::Bool(true), None)
+        .unwrap();
     assert_eq!(server.get("bool_param").unwrap().as_bool(), Some(true));
 
     // Integer
-    server.declare("int_param", ParameterValue::Integer(42), None).unwrap();
+    server
+        .declare("int_param", ParameterValue::Integer(42), None)
+        .unwrap();
     assert_eq!(server.get("int_param").unwrap().as_integer(), Some(42));
 
     // Double
-    server.declare("double_param", ParameterValue::Double(3.14), None).unwrap();
+    server
+        .declare("double_param", ParameterValue::Double(3.14), None)
+        .unwrap();
     assert!((server.get("double_param").unwrap().as_double().unwrap() - 3.14).abs() < 0.001);
 
     // String
     server
-        .declare("string_param", ParameterValue::String("hello".to_string()), None)
+        .declare(
+            "string_param",
+            ParameterValue::String("hello".to_string()),
+            None,
+        )
         .unwrap();
-    assert_eq!(server.get("string_param").unwrap().as_string(), Some("hello"));
+    assert_eq!(
+        server.get("string_param").unwrap().as_string(),
+        Some("hello")
+    );
 
     // Arrays
     server
@@ -257,9 +277,18 @@ fn test_param_type_names() {
     assert_eq!(ParameterValue::String("".to_string()).type_name(), "string");
     assert_eq!(ParameterValue::ByteArray(vec![]).type_name(), "byte_array");
     assert_eq!(ParameterValue::BoolArray(vec![]).type_name(), "bool_array");
-    assert_eq!(ParameterValue::IntegerArray(vec![]).type_name(), "integer_array");
-    assert_eq!(ParameterValue::DoubleArray(vec![]).type_name(), "double_array");
-    assert_eq!(ParameterValue::StringArray(vec![]).type_name(), "string_array");
+    assert_eq!(
+        ParameterValue::IntegerArray(vec![]).type_name(),
+        "integer_array"
+    );
+    assert_eq!(
+        ParameterValue::DoubleArray(vec![]).type_name(),
+        "double_array"
+    );
+    assert_eq!(
+        ParameterValue::StringArray(vec![]).type_name(),
+        "string_array"
+    );
 }
 
 /// Test undeclare parameter.
@@ -267,7 +296,9 @@ fn test_param_type_names() {
 fn test_param_undeclare() {
     let server = ParameterServer::new("test_node");
 
-    server.declare("temp_param", ParameterValue::Integer(0), None).unwrap();
+    server
+        .declare("temp_param", ParameterValue::Integer(0), None)
+        .unwrap();
     assert!(server.has("temp_param"));
 
     let removed = server.undeclare("temp_param");
@@ -280,7 +311,9 @@ fn test_param_undeclare() {
 fn test_param_declare_duplicate() {
     let server = ParameterServer::new("test_node");
 
-    server.declare("param", ParameterValue::Integer(0), None).unwrap();
+    server
+        .declare("param", ParameterValue::Integer(0), None)
+        .unwrap();
 
     // Second declaration should fail
     let result = server.declare("param", ParameterValue::Integer(1), None);
@@ -341,8 +374,12 @@ fn test_param_count() {
     assert!(server.is_empty());
     assert_eq!(server.len(), 0);
 
-    server.declare("p1", ParameterValue::Integer(1), None).unwrap();
-    server.declare("p2", ParameterValue::Integer(2), None).unwrap();
+    server
+        .declare("p1", ParameterValue::Integer(1), None)
+        .unwrap();
+    server
+        .declare("p2", ParameterValue::Integer(2), None)
+        .unwrap();
 
     assert!(!server.is_empty());
     assert_eq!(server.len(), 2);

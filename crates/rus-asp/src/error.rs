@@ -132,15 +132,16 @@ impl AspError {
     pub fn is_recoverable(&self) -> bool {
         matches!(
             self,
-            AspError::Timeout { .. }
-                | AspError::Unsatisfiable { .. }
-                | AspError::NoAnswerSets
+            AspError::Timeout { .. } | AspError::Unsatisfiable { .. } | AspError::NoAnswerSets
         )
     }
 
     /// Check if constraint relaxation might help.
     pub fn should_try_relaxation(&self) -> bool {
-        matches!(self, AspError::Unsatisfiable { .. } | AspError::NoAnswerSets)
+        matches!(
+            self,
+            AspError::Unsatisfiable { .. } | AspError::NoAnswerSets
+        )
     }
 }
 

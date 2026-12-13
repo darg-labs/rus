@@ -73,7 +73,12 @@ impl Fluent {
                 .iter()
                 .map(|p| p.type_name.clone())
                 .collect();
-            format!("% fluent: {}({}) [{}-ary]", self.name, params.join(", "), self.parameters.len())
+            format!(
+                "% fluent: {}({}) [{}-ary]",
+                self.name,
+                params.join(", "),
+                self.parameters.len()
+            )
         }
     }
 }
@@ -513,8 +518,12 @@ impl Domain {
 
         // Inertia axiom
         parts.push("\n% Inertia".to_string());
-        parts.push("holds(F, T+1) :- holds(F, T), not -holds(F, T+1), time(T), time(T+1).".to_string());
-        parts.push("-holds(F, T+1) :- -holds(F, T), not holds(F, T+1), time(T), time(T+1).".to_string());
+        parts.push(
+            "holds(F, T+1) :- holds(F, T), not -holds(F, T+1), time(T), time(T+1).".to_string(),
+        );
+        parts.push(
+            "-holds(F, T+1) :- -holds(F, T), not holds(F, T+1), time(T), time(T+1).".to_string(),
+        );
 
         // Actions. When raw ASP is supplied, the author owns the action rules
         // (the structural encoder names parameters as constants, which cannot

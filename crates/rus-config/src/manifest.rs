@@ -72,10 +72,7 @@ impl Manifest {
         }
 
         // Search order
-        let search_paths = [
-            Path::new("./robot.toml"),
-            Path::new("/etc/rus/robot.toml"),
-        ];
+        let search_paths = [Path::new("./robot.toml"), Path::new("/etc/rus/robot.toml")];
 
         for path in &search_paths {
             if path.exists() {

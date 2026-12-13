@@ -48,8 +48,8 @@ impl OllamaProvider {
     /// Defaults to Ollama Cloud (`https://ollama.com`) and `gpt-oss:120b`.
     /// The API key may be empty when targeting a signed-in local daemon.
     pub fn from_env() -> ReasoningResult<Self> {
-        let base_url =
-            std::env::var("OLLAMA_BASE_URL").unwrap_or_else(|_| DEFAULT_OLLAMA_BASE_URL.to_string());
+        let base_url = std::env::var("OLLAMA_BASE_URL")
+            .unwrap_or_else(|_| DEFAULT_OLLAMA_BASE_URL.to_string());
         let api_key = std::env::var("OLLAMA_API_KEY").unwrap_or_default();
         let model =
             std::env::var("OLLAMA_MODEL").unwrap_or_else(|_| DEFAULT_OLLAMA_MODEL.to_string());
@@ -118,7 +118,9 @@ impl OllamaProvider {
             model: self.config.model.clone(),
             messages,
             max_tokens: Some(request.max_tokens.unwrap_or(self.config.default_max_tokens)),
-            temperature: request.temperature.or(Some(self.config.default_temperature)),
+            temperature: request
+                .temperature
+                .or(Some(self.config.default_temperature)),
             tools,
             tool_choice,
             stop: request.stop_sequences.clone(),
@@ -209,11 +211,10 @@ impl OllamaProvider {
 
     /// Convert an OpenAI response into our `LlmResponse`.
     fn from_api_response(&self, response: OpenAiResponse) -> ReasoningResult<LlmResponse> {
-        let choice = response
-            .choices
-            .into_iter()
-            .next()
-            .ok_or_else(|| ReasoningError::ProviderError("no choices in response".to_string()))?;
+        let choice =
+            response.choices.into_iter().next().ok_or_else(|| {
+                ReasoningError::ProviderError("no choices in response".to_string())
+            })?;
 
         let finish_reason = match choice.finish_reason.as_deref() {
             Some("stop") => FinishReason::EndTurn,
@@ -326,7 +327,12 @@ impl LlmProvider for OllamaProvider {
             if transient && attempt < self.config.max_retries {
                 let wait = retry_after_secs(&response).unwrap_or_else(|| backoff_secs(attempt));
                 attempt += 1;
-                warn!(attempt, wait_secs = wait, http = code, "Ollama transient error; backing off");
+                warn!(
+                    attempt,
+                    wait_secs = wait,
+                    http = code,
+                    "Ollama transient error; backing off"
+                );
                 tokio::time::sleep(Duration::from_secs(wait)).await;
                 continue;
             }
@@ -334,7 +340,9 @@ impl LlmProvider for OllamaProvider {
             let error_body = response.text().await.unwrap_or_default();
             return match code {
                 401 | 403 => Err(ReasoningError::AuthenticationFailed(error_body)),
-                429 => Err(ReasoningError::RateLimited { retry_after_secs: 60 }),
+                429 => Err(ReasoningError::RateLimited {
+                    retry_after_secs: 60,
+                }),
                 400 => Err(ReasoningError::InvalidRequest(error_body)),
                 _ => Err(ReasoningError::ProviderError(format!(
                     "HTTP {}: {}",

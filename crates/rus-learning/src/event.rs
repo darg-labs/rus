@@ -634,28 +634,16 @@ mod tests {
 
     #[test]
     fn test_learning_event_category() {
-        let skill_event = LearningEvent::Skill(SkillEvent::started(
-            Uuid::new_v4(),
-            "test",
-            None,
-        ));
+        let skill_event = LearningEvent::Skill(SkillEvent::started(Uuid::new_v4(), "test", None));
         assert_eq!(skill_event.category(), "skill");
 
-        let plan_event = LearningEvent::Plan(PlanEvent::started(
-            Uuid::new_v4(),
-            "test",
-            3,
-        ));
+        let plan_event = LearningEvent::Plan(PlanEvent::started(Uuid::new_v4(), "test", 3));
         assert_eq!(plan_event.category(), "plan");
     }
 
     #[test]
     fn test_event_start_completion() {
-        let start_event = LearningEvent::Skill(SkillEvent::started(
-            Uuid::new_v4(),
-            "test",
-            None,
-        ));
+        let start_event = LearningEvent::Skill(SkillEvent::started(Uuid::new_v4(), "test", None));
         assert!(start_event.is_start());
         assert!(!start_event.is_completion());
 

@@ -536,7 +536,10 @@ mod tests {
             .await
             .unwrap();
 
-        logger.log_plan_complete(plan_id, "test_plan").await.unwrap();
+        logger
+            .log_plan_complete(plan_id, "test_plan")
+            .await
+            .unwrap();
 
         // Episode should be ended after plan completes
         assert!(logger.current_episode().is_none());

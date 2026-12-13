@@ -51,7 +51,7 @@ pub use encoder::AspEncoder;
 pub use error::{AspError, AspResult};
 pub use grounding::{GroundingIssue, GroundingKind, GroundingReport, Severity};
 pub use hybrid::{
-    ConstraintSpec, GoalSpec, HybridPlanner, HybridPlannerConfig, HybridPlanResult,
+    ConstraintSpec, GoalSpec, HybridPlanResult, HybridPlanner, HybridPlannerConfig,
     ProblemGenerationSchema,
 };
 pub use parser::{AnswerSet, AnswerSetParser, Atom};

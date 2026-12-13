@@ -30,7 +30,10 @@ pub enum PlanStatus {
 impl PlanStatus {
     /// Check if the plan is still active.
     pub fn is_active(&self) -> bool {
-        matches!(self, PlanStatus::Pending | PlanStatus::Running | PlanStatus::Paused)
+        matches!(
+            self,
+            PlanStatus::Pending | PlanStatus::Running | PlanStatus::Paused
+        )
     }
 
     /// Check if the plan has completed.
@@ -167,7 +170,10 @@ impl Postcondition {
     }
 
     /// Create a set state from result postcondition.
-    pub fn set_state_from_result(variable: impl Into<String>, result_path: impl Into<String>) -> Self {
+    pub fn set_state_from_result(
+        variable: impl Into<String>,
+        result_path: impl Into<String>,
+    ) -> Self {
         Self::SetStateFromResult {
             variable: variable.into(),
             result_path: result_path.into(),
@@ -415,7 +421,10 @@ impl Plan {
 
         for step in &self.steps {
             if self.has_cycle(&step.id, &mut visited, &mut rec_stack) {
-                return Err(format!("Circular dependency detected involving step '{}'", step.id));
+                return Err(format!(
+                    "Circular dependency detected involving step '{}'",
+                    step.id
+                ));
             }
         }
 
@@ -555,8 +564,7 @@ mod tests {
         let plan = Plan::new("test_plan")
             .with_description("A test plan")
             .with_step(
-                PlanStep::new("step1", "echo")
-                    .with_input(serde_json::json!({"message": "hello"})),
+                PlanStep::new("step1", "echo").with_input(serde_json::json!({"message": "hello"})),
             )
             .with_step(
                 PlanStep::new("step2", "echo")
@@ -588,8 +596,8 @@ mod tests {
 
     #[test]
     fn test_plan_validation_invalid_dependency() {
-        let plan = Plan::new("test")
-            .with_step(PlanStep::new("step1", "echo").depends_on("nonexistent"));
+        let plan =
+            Plan::new("test").with_step(PlanStep::new("step1", "echo").depends_on("nonexistent"));
 
         let errors = plan.validate().unwrap_err();
         assert!(errors.iter().any(|e| e.contains("unknown step")));

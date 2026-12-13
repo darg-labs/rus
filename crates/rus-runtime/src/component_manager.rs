@@ -1,6 +1,7 @@
 //! Component lifecycle management.
 
 use anyhow::{Context, Result};
+use parking_lot::RwLock;
 use rus_bus::TopicRegistry;
 use rus_core::{Component, ComponentContext, ComponentError, ComponentState, ExecutorAffinity};
 use rus_executor::{ExecutorSet, TaskHandle};
@@ -8,7 +9,6 @@ use rus_health::{HealthMonitor, WatchdogHandle};
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Instant;
-use parking_lot::RwLock;
 use tokio_util::sync::CancellationToken;
 use tracing::{debug, error, info, instrument, warn};
 
@@ -100,7 +100,10 @@ impl<C: Component> ComponentRunner for ComponentWrapper<C> {
     }
 
     fn deadline_us(&self) -> Option<u64> {
-        self.component.read().deadline().map(|d| d.as_micros() as u64)
+        self.component
+            .read()
+            .deadline()
+            .map(|d| d.as_micros() as u64)
     }
 }
 
@@ -319,9 +322,7 @@ impl ComponentManager {
 
     /// Initialize all registered components.
     pub async fn init_all(&self) -> Result<()> {
-        let names: Vec<String> = {
-            self.entries.read().keys().cloned().collect()
-        };
+        let names: Vec<String> = { self.entries.read().keys().cloned().collect() };
 
         for name in names {
             self.init_component(&name).await?;
@@ -477,9 +478,8 @@ mod tests {
 
     fn create_manager() -> ComponentManager {
         let topic_registry = Arc::new(TopicRegistry::new());
-        let executor_set = Arc::new(
-            ExecutorSet::new(&rus_config::ExecutorsConfig::default()).unwrap()
-        );
+        let executor_set =
+            Arc::new(ExecutorSet::new(&rus_config::ExecutorsConfig::default()).unwrap());
         let health_monitor = Arc::new(HealthMonitor::new(&HealthConfig::default()));
         let cancel_token = CancellationToken::new();
 
@@ -531,7 +531,10 @@ mod tests {
             );
 
             // Deactivate
-            manager.deactivate_component("test_component").await.unwrap();
+            manager
+                .deactivate_component("test_component")
+                .await
+                .unwrap();
             assert_eq!(
                 manager.component_state("test_component"),
                 Some(ComponentState::Inactive)

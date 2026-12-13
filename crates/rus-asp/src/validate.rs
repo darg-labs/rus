@@ -201,14 +201,16 @@ mod tests {
     use crate::domain::Fluent;
 
     fn switch_domain() -> Domain {
-        Domain::new("switch").with_fluent(Fluent::new("on")).with_raw_asp(
-            r#"
+        Domain::new("switch")
+            .with_fluent(Fluent::new("on"))
+            .with_raw_asp(
+                r#"
 action(flip).
 holds(on, T+1) :- occurs(flip, T), not holds(on, T), time(T), T < horizon.
 -holds(on, T+1) :- occurs(flip, T), holds(on, T), time(T), T < horizon.
 :- occurs(A, T), occurs(B, T), A != B.
 "#,
-        )
+            )
     }
 
     #[test]

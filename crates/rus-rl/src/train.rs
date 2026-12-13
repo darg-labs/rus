@@ -56,7 +56,13 @@ pub struct TrainStats {
 /// the config seed.
 pub fn train(grid: &GridWorld, shield: Option<&Shield>, cfg: &TrainConfig) -> TrainStats {
     let mut env = grid.clone();
-    let mut learner = QLearner::new(grid.n_states(), grid.n_actions(), cfg.alpha, cfg.gamma, cfg.epsilon);
+    let mut learner = QLearner::new(
+        grid.n_states(),
+        grid.n_actions(),
+        cfg.alpha,
+        cfg.gamma,
+        cfg.epsilon,
+    );
     let mut rng = Rng::new(cfg.seed);
     let all: Vec<usize> = (0..grid.n_actions()).collect();
 
@@ -92,7 +98,13 @@ pub fn train(grid: &GridWorld, shield: Option<&Shield>, cfg: &TrainConfig) -> Tr
             act_idx.hash(&mut hasher);
             outcome.reward.to_bits().hash(&mut hasher);
 
-            learner.update(state, act_idx, outcome.reward, outcome.next_state, &allowed(outcome.next_state));
+            learner.update(
+                state,
+                act_idx,
+                outcome.reward,
+                outcome.next_state,
+                &allowed(outcome.next_state),
+            );
             state = outcome.next_state;
             if outcome.done {
                 break;
@@ -106,8 +118,7 @@ pub fn train(grid: &GridWorld, shield: Option<&Shield>, cfg: &TrainConfig) -> Tr
     let (greedy_success, greedy_violations) = evaluate_greedy(grid, shield, &learner);
 
     let tail = (cfg.episodes as usize / 10).max(1);
-    let final_mean_return =
-        returns.iter().rev().take(tail).sum::<f64>() / tail as f64;
+    let final_mean_return = returns.iter().rev().take(tail).sum::<f64>() / tail as f64;
 
     TrainStats {
         shielded: shield.is_some(),
@@ -161,7 +172,10 @@ mod tests {
         let g = grid_with_hazard();
         let shield = Shield::from_grid_direct(&g);
         let stats = train(&g, Some(&shield), &TrainConfig::default());
-        assert_eq!(stats.total_violations, 0, "shield must prevent all violations");
+        assert_eq!(
+            stats.total_violations, 0,
+            "shield must prevent all violations"
+        );
         assert_eq!(stats.greedy_violations, 0);
     }
 
@@ -170,7 +184,10 @@ mod tests {
         let g = grid_with_hazard();
         let a = train(&g, None, &TrainConfig::default());
         let b = train(&g, None, &TrainConfig::default());
-        assert_eq!(a.traj_hash, b.traj_hash, "same seed must replay bit-exactly");
+        assert_eq!(
+            a.traj_hash, b.traj_hash,
+            "same seed must replay bit-exactly"
+        );
     }
 
     #[test]

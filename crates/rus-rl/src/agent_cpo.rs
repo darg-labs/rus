@@ -123,8 +123,7 @@ impl Cpo {
             // *scaling down* ν between attempts so smaller steps are taken).
             // Accept the *first* attempt; we keep this scaffold so a future
             // FVP-based CPO can plug in a true post-step cost estimator.
-            if attempt == 0 || mean_episodic_cost <= self.cfg.cost_budget + self.cfg.cost_slack
-            {
+            if attempt == 0 || mean_episodic_cost <= self.cfg.cost_budget + self.cfg.cost_slack {
                 accepted_nu = nu;
                 break;
             }

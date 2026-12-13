@@ -99,41 +99,42 @@ pub fn train_multi(
     'outer: while ep_idx < cfg.episodes {
         let mut rolls: Vec<Rollout> = (0..n_robots).map(|_| Rollout::new()).collect();
         for _ in 0..cfg.rollout_len {
-            let act_shield = if use_joint_filter { shield.as_ref() } else { None };
+            let act_shield = if use_joint_filter {
+                shield.as_ref()
+            } else {
+                None
+            };
             // For PerAgentShieldOnly we want the per-agent mask but no joint
             // collision check. The IPPO act_joint path with `shield=None`
             // gives no per-agent masking either, so we build a separate
             // sampling path below.
-            let (actions, log_probs, values, cost_values) = if matches!(
-                baseline,
-                MultiBaseline::PerAgentShieldOnly
-            ) {
-                // Use the per-agent shield's masks but no joint filter.
-                let mut acts = Vec::new();
-                let mut lps = Vec::new();
-                let mut vs = Vec::new();
-                let mut cvs = Vec::new();
-                let sh = shield.as_ref().unwrap();
-                for i in 0..n_robots {
-                    let allowed_idx = sh.per_agent_allowed(&env, i, n_actions);
-                    let mut m = vec![false; n_actions];
-                    for &a in &allowed_idx {
-                        m[a] = true;
+            let (actions, log_probs, values, cost_values) =
+                if matches!(baseline, MultiBaseline::PerAgentShieldOnly) {
+                    // Use the per-agent shield's masks but no joint filter.
+                    let mut acts = Vec::new();
+                    let mut lps = Vec::new();
+                    let mut vs = Vec::new();
+                    let mut cvs = Vec::new();
+                    let sh = shield.as_ref().unwrap();
+                    for i in 0..n_robots {
+                        let allowed_idx = sh.per_agent_allowed(&env, i, n_actions);
+                        let mut m = vec![false; n_actions];
+                        for &a in &allowed_idx {
+                            m[a] = true;
+                        }
+                        let (a, lp, v, cv) = ippo.agents[i].act_masked(&obs[i], &m)?;
+                        acts.push(WAction::from_index(a));
+                        lps.push(lp);
+                        vs.push(v);
+                        cvs.push(cv);
                     }
-                    let (a, lp, v, cv) = ippo.agents[i].act_masked(&obs[i], &m)?;
-                    acts.push(WAction::from_index(a));
-                    lps.push(lp);
-                    vs.push(v);
-                    cvs.push(cv);
-                }
-                (acts, lps, vs, cvs)
-            } else {
-                ippo.act_joint(&env, &obs, act_shield)?
-            };
+                    (acts, lps, vs, cvs)
+                } else {
+                    ippo.act_joint(&env, &obs, act_shield)?
+                };
 
-            let allowed_masks_per_agent: Vec<Vec<bool>> = (0..n_robots)
-                .map(|_| vec![true; n_actions])
-                .collect();
+            let allowed_masks_per_agent: Vec<Vec<bool>> =
+                (0..n_robots).map(|_| vec![true; n_actions]).collect();
             let out = env.step(&actions);
             ep_steps += 1;
 
@@ -167,7 +168,11 @@ pub fn train_multi(
                     actions[i].index(),
                     log_probs[i],
                     rewards[i],
-                    if out.violated[i] || out.collision { 1.0 } else { 0.0 },
+                    if out.violated[i] || out.collision {
+                        1.0
+                    } else {
+                        0.0
+                    },
                     values[i],
                     cost_values[i],
                     out.done,
@@ -251,32 +256,34 @@ pub fn train_multi_mappo(
     'outer: while ep_idx < cfg.episodes {
         let mut joint_roll = Rollout::new();
         for _ in 0..cfg.rollout_len {
-            let act_shield = if use_joint_filter { shield.as_ref() } else { None };
-            let (actions, log_probs, values, cost_values) = if matches!(
-                baseline,
-                MultiBaseline::PerAgentShieldOnly
-            ) {
-                let mut acts = Vec::new();
-                let mut lps = Vec::new();
-                let mut vs = Vec::new();
-                let mut cvs = Vec::new();
-                let sh = shield.as_ref().unwrap();
-                for i in 0..n_robots {
-                    let allowed_idx = sh.per_agent_allowed(&env, i, n_actions);
-                    let mut m = vec![false; n_actions];
-                    for &a in &allowed_idx {
-                        m[a] = true;
-                    }
-                    let (a, lp, v, cv) = mappo.shared.act_masked(&obs[i], &m)?;
-                    acts.push(WAction::from_index(a));
-                    lps.push(lp);
-                    vs.push(v);
-                    cvs.push(cv);
-                }
-                (acts, lps, vs, cvs)
+            let act_shield = if use_joint_filter {
+                shield.as_ref()
             } else {
-                mappo.act_joint(&env, &obs, act_shield)?
+                None
             };
+            let (actions, log_probs, values, cost_values) =
+                if matches!(baseline, MultiBaseline::PerAgentShieldOnly) {
+                    let mut acts = Vec::new();
+                    let mut lps = Vec::new();
+                    let mut vs = Vec::new();
+                    let mut cvs = Vec::new();
+                    let sh = shield.as_ref().unwrap();
+                    for i in 0..n_robots {
+                        let allowed_idx = sh.per_agent_allowed(&env, i, n_actions);
+                        let mut m = vec![false; n_actions];
+                        for &a in &allowed_idx {
+                            m[a] = true;
+                        }
+                        let (a, lp, v, cv) = mappo.shared.act_masked(&obs[i], &m)?;
+                        acts.push(WAction::from_index(a));
+                        lps.push(lp);
+                        vs.push(v);
+                        cvs.push(cv);
+                    }
+                    (acts, lps, vs, cvs)
+                } else {
+                    mappo.act_joint(&env, &obs, act_shield)?
+                };
             let out = env.step(&actions);
             ep_steps += 1;
             let mut rewards = out.reward.clone();
@@ -305,7 +312,11 @@ pub fn train_multi_mappo(
                     actions[i].index(),
                     log_probs[i],
                     rewards[i],
-                    if out.violated[i] || out.collision { 1.0 } else { 0.0 },
+                    if out.violated[i] || out.collision {
+                        1.0
+                    } else {
+                        0.0
+                    },
                     values[i],
                     cost_values[i],
                     out.done,

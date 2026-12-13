@@ -31,24 +31,44 @@ async fn test_security_context_authorization_flow() {
     auth_manager.assign_role("robot_operator", "operator");
 
     // Create security contexts
-    let operator_ctx = SecurityContext::new(context::Identity::new("robot_operator"))
-        .with_auth_method("token");
+    let operator_ctx =
+        SecurityContext::new(context::Identity::new("robot_operator")).with_auth_method("token");
 
-    let viewer_ctx = SecurityContext::new(context::Identity::new("guest"))
-        .with_auth_method("token");
+    let viewer_ctx =
+        SecurityContext::new(context::Identity::new("guest")).with_auth_method("token");
 
     // Operator can navigate
-    assert!(auth_manager.is_authorized(&operator_ctx, "navigate_to", SafetyLevel::LowRisk).await);
-    assert!(auth_manager.is_authorized(&operator_ctx, "navigate_home", SafetyLevel::HighRisk).await);
+    assert!(
+        auth_manager
+            .is_authorized(&operator_ctx, "navigate_to", SafetyLevel::LowRisk)
+            .await
+    );
+    assert!(
+        auth_manager
+            .is_authorized(&operator_ctx, "navigate_home", SafetyLevel::HighRisk)
+            .await
+    );
 
     // Operator can get info
-    assert!(auth_manager.is_authorized(&operator_ctx, "get_battery", SafetyLevel::ReadOnly).await);
+    assert!(
+        auth_manager
+            .is_authorized(&operator_ctx, "get_battery", SafetyLevel::ReadOnly)
+            .await
+    );
 
     // Viewer can only get info
-    assert!(auth_manager.is_authorized(&viewer_ctx, "get_battery", SafetyLevel::ReadOnly).await);
+    assert!(
+        auth_manager
+            .is_authorized(&viewer_ctx, "get_battery", SafetyLevel::ReadOnly)
+            .await
+    );
 
     // Viewer cannot navigate
-    assert!(!auth_manager.is_authorized(&viewer_ctx, "navigate_to", SafetyLevel::LowRisk).await);
+    assert!(
+        !auth_manager
+            .is_authorized(&viewer_ctx, "navigate_to", SafetyLevel::LowRisk)
+            .await
+    );
 }
 
 /// Test dual authorization workflow.
@@ -77,7 +97,9 @@ async fn test_dual_authorization_workflow() {
     let operator_ctx = SecurityContext::new(context::Identity::new("operator1"));
 
     // Request authorization for critical skill
-    let result = auth_manager.check(&operator_ctx, "emergency_stop", SafetyLevel::Critical).await;
+    let result = auth_manager
+        .check(&operator_ctx, "emergency_stop", SafetyLevel::Critical)
+        .await;
 
     match result {
         AuthorizationResult::DualAuthRequired { request_id } => {
@@ -89,7 +111,9 @@ async fn test_dual_authorization_workflow() {
             });
 
             // Wait for approval
-            let approved = auth_manager.wait_for_decision(request_id, Duration::from_secs(1)).await;
+            let approved = auth_manager
+                .wait_for_decision(request_id, Duration::from_secs(1))
+                .await;
             assert!(approved.is_ok());
             assert!(approved.unwrap());
 
@@ -115,8 +139,7 @@ fn test_secret_lifecycle() {
     // Store an expiring secret
     let expiring = Secret::with_metadata(
         "temp_token",
-        secrets::SecretMetadata::named("temp")
-            .with_expiration(Duration::from_millis(5)),
+        secrets::SecretMetadata::named("temp").with_expiration(Duration::from_millis(5)),
     );
     store.store("temp", expiring).unwrap();
 
@@ -159,7 +182,8 @@ async fn test_audit_log_integrity_chain() {
     for i in 0..10 {
         log.log(AuditEvent::SystemEvent {
             event: format!("event_{}", i),
-        }).unwrap();
+        })
+        .unwrap();
     }
 
     // Verify integrity
@@ -182,28 +206,36 @@ async fn test_security_event_auditing() {
     let audit_log = Arc::new(AuditLog::new());
 
     // Log authentication events
-    audit_log.log(AuditEvent::AuthenticationAttempt {
-        identity: "user1".to_string(),
-        success: true,
-    }).unwrap();
+    audit_log
+        .log(AuditEvent::AuthenticationAttempt {
+            identity: "user1".to_string(),
+            success: true,
+        })
+        .unwrap();
 
-    audit_log.log(AuditEvent::AuthenticationAttempt {
-        identity: "attacker".to_string(),
-        success: false,
-    }).unwrap();
+    audit_log
+        .log(AuditEvent::AuthenticationAttempt {
+            identity: "attacker".to_string(),
+            success: false,
+        })
+        .unwrap();
 
     // Log authorization events
-    audit_log.log(AuditEvent::AuthorizationCheck {
-        identity: "user1".to_string(),
-        resource: "navigate_to".to_string(),
-        allowed: true,
-    }).unwrap();
+    audit_log
+        .log(AuditEvent::AuthorizationCheck {
+            identity: "user1".to_string(),
+            resource: "navigate_to".to_string(),
+            allowed: true,
+        })
+        .unwrap();
 
-    audit_log.log(AuditEvent::AuthorizationCheck {
-        identity: "user1".to_string(),
-        resource: "admin_panel".to_string(),
-        allowed: false,
-    }).unwrap();
+    audit_log
+        .log(AuditEvent::AuthorizationCheck {
+            identity: "user1".to_string(),
+            resource: "admin_panel".to_string(),
+            allowed: false,
+        })
+        .unwrap();
 
     // Filter by severity
     let high_severity = audit_log.by_severity(AuditSeverity::High);
@@ -250,7 +282,9 @@ fn test_keystore_key_generation_and_signing() {
     let store = KeyStore::new();
 
     // Generate a key pair
-    let entry = store.generate_key_pair(KeyType::Identity, Some("test_node")).unwrap();
+    let entry = store
+        .generate_key_pair(KeyType::Identity, Some("test_node"))
+        .unwrap();
     store.store("test_key", entry).unwrap();
 
     // Sign some data
@@ -300,14 +334,17 @@ async fn test_end_to_end_security_flow() {
         )
         .with_default_role("robot");
 
-    let auth_manager = AuthorizationManager::with_policy(policy)
-        .with_audit_log(audit_log.clone());
+    let auth_manager = AuthorizationManager::with_policy(policy).with_audit_log(audit_log.clone());
 
     // Store credentials
-    secret_store.store_value("ros_password", "secure_password").unwrap();
+    secret_store
+        .store_value("ros_password", "secure_password")
+        .unwrap();
 
     // Generate identity key
-    let identity_key = key_store.generate_key_pair(KeyType::Identity, Some("robot")).unwrap();
+    let identity_key = key_store
+        .generate_key_pair(KeyType::Identity, Some("robot"))
+        .unwrap();
     key_store.store("robot_identity", identity_key).unwrap();
 
     // Create authenticated context
@@ -316,10 +353,14 @@ async fn test_end_to_end_security_flow() {
         .with_session("session_001");
 
     // Check authorization (should log to audit)
-    let allowed = auth_manager.is_authorized(&ctx, "navigate_to", SafetyLevel::HighRisk).await;
+    let allowed = auth_manager
+        .is_authorized(&ctx, "navigate_to", SafetyLevel::HighRisk)
+        .await;
     assert!(allowed);
 
-    let denied = auth_manager.is_authorized(&ctx, "admin_command", SafetyLevel::Critical).await;
+    let denied = auth_manager
+        .is_authorized(&ctx, "admin_command", SafetyLevel::Critical)
+        .await;
     assert!(!denied); // Exceeds max safety level
 
     // Verify audit trail

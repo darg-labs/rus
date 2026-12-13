@@ -421,7 +421,8 @@ impl TransformListener {
         source_frame: &str,
         time: Option<Timestamp>,
     ) -> Ros2Result<TransformStamped> {
-        self.buffer.lookup_transform(target_frame, source_frame, time)
+        self.buffer
+            .lookup_transform(target_frame, source_frame, time)
     }
 
     /// Check if a transform is available.
@@ -474,11 +475,7 @@ mod tests {
     fn test_transform_buffer_static() {
         let buffer = TransformBuffer::default();
 
-        let tf = TransformStamped::new(
-            "map",
-            "odom",
-            Transform::from_xy_yaw(1.0, 2.0, 0.5),
-        );
+        let tf = TransformStamped::new("map", "odom", Transform::from_xy_yaw(1.0, 2.0, 0.5));
 
         buffer.set_transform(tf, true);
 

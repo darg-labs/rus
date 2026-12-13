@@ -46,7 +46,7 @@ pub mod storage;
 // Re-exports
 pub use episode::{Episode, EpisodeBuilder, EpisodeMetadata, EpisodeStatus};
 pub use error::{LearningError, LearningResult};
-pub use event::{LearningEvent, SkillEvent, PlanEvent, ReasoningEvent};
+pub use event::{LearningEvent, PlanEvent, ReasoningEvent, SkillEvent};
 pub use logger::{ExperienceLogger, LoggerConfig};
 pub use model::{ModelArtifact, ModelRegistry, ModelVersion, ShadowMode};
-pub use storage::{EpisodeStore, StorageConfig, RollingStorage};
+pub use storage::{EpisodeStore, RollingStorage, StorageConfig};

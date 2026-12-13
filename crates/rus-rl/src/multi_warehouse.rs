@@ -47,8 +47,14 @@ impl MultiWarehouseConfig {
             depot: (0, 0),
             hazards: [(2, 2)].into_iter().collect(),
             packages: vec![
-                Package { start: (4, 0), goal: (0, 4) },
-                Package { start: (4, 4), goal: (0, 0) },
+                Package {
+                    start: (4, 0),
+                    goal: (0, 4),
+                },
+                Package {
+                    start: (4, 4),
+                    goal: (0, 0),
+                },
             ],
             battery_max: 18,
             max_steps: 80,
@@ -165,9 +171,21 @@ impl MultiWarehouseRL {
             obs.push(if i == c { 1.0 } else { 0.0 });
         }
         for s in &self.pkg_state {
-            obs.push(if matches!(s, PkgState::Pending) { 1.0 } else { 0.0 });
-            obs.push(if matches!(s, PkgState::Carried) { 1.0 } else { 0.0 });
-            obs.push(if matches!(s, PkgState::Delivered) { 1.0 } else { 0.0 });
+            obs.push(if matches!(s, PkgState::Pending) {
+                1.0
+            } else {
+                0.0
+            });
+            obs.push(if matches!(s, PkgState::Carried) {
+                1.0
+            } else {
+                0.0
+            });
+            obs.push(if matches!(s, PkgState::Delivered) {
+                1.0
+            } else {
+                0.0
+            });
         }
         obs.push(r.battery as f32 / self.cfg.battery_max.max(1) as f32);
         // Opponents.
@@ -190,7 +208,9 @@ impl MultiWarehouseRL {
         }
         self.pkg_state = vec![PkgState::Pending; self.cfg.packages.len()];
         self.steps = 0;
-        (0..self.n_robots()).map(|i| self.encode_obs_for(i)).collect()
+        (0..self.n_robots())
+            .map(|i| self.encode_obs_for(i))
+            .collect()
     }
 
     fn next_pos(&self, pos: (u32, u32), a: WAction) -> (u32, u32) {
@@ -298,7 +318,9 @@ impl MultiWarehouseRL {
         let done = all_done || timed_out || any_violated || collision;
 
         MultiWStep {
-            obs: (0..self.n_robots()).map(|i| self.encode_obs_for(i)).collect(),
+            obs: (0..self.n_robots())
+                .map(|i| self.encode_obs_for(i))
+                .collect(),
             reward,
             violated,
             collision,

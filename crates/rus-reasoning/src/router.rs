@@ -171,10 +171,7 @@ impl ReasoningRouter {
     }
 
     /// Create with default configuration.
-    pub fn with_defaults(
-        provider: Arc<dyn LlmProvider>,
-        skill_manager: Arc<SkillManager>,
-    ) -> Self {
+    pub fn with_defaults(provider: Arc<dyn LlmProvider>, skill_manager: Arc<SkillManager>) -> Self {
         Self::new(provider, skill_manager, RouterConfig::default())
     }
 
@@ -184,7 +181,11 @@ impl ReasoningRouter {
         input: &str,
         conversation_id: Option<Uuid>,
     ) -> ReasoningResult<RouterResponse> {
-        info!(input_len = input.len(), ?conversation_id, "Processing user input");
+        info!(
+            input_len = input.len(),
+            ?conversation_id,
+            "Processing user input"
+        );
 
         // Get or create conversation
         let conversation = self.conversations.get_or_create(conversation_id);

@@ -60,8 +60,8 @@ impl SkillBridge {
             skill_name: skill_name.to_string(),
         };
 
-        let config = ActionConfig::new(skill_name, &ros_action, &ros_type)
-            .with_policy(GoalPolicy::Preempt);
+        let config =
+            ActionConfig::new(skill_name, &ros_action, &ros_type).with_policy(GoalPolicy::Preempt);
 
         self.action_manager
             .register(config, Arc::new(handler))
@@ -199,8 +199,7 @@ mod tests {
     #[async_trait::async_trait]
     impl Skill for TestSkill {
         fn metadata(&self) -> SkillMetadata {
-            SkillMetadata::new("test_skill", "A test skill")
-                .with_ros_action("/test_skill/execute")
+            SkillMetadata::new("test_skill", "A test skill").with_ros_action("/test_skill/execute")
         }
 
         fn schema(&self) -> SkillSchema {
@@ -234,7 +233,9 @@ mod tests {
         let bridge = SkillBridge::new(manager);
         bridge.register_skill("test_skill").unwrap();
 
-        assert!(bridge.list_actions().contains(&"/test_skill/execute".to_string()));
+        assert!(bridge
+            .list_actions()
+            .contains(&"/test_skill/execute".to_string()));
     }
 
     #[tokio::test]

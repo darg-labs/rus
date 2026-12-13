@@ -105,16 +105,14 @@ impl From<ChatMessage> for Message {
             MessageContent::ToolResult { content, .. } => {
                 format!("[Tool result: {}]", content)
             }
-            MessageContent::Blocks(blocks) => {
-                blocks
-                    .iter()
-                    .filter_map(|b| match b {
-                        crate::provider::ContentBlock::Text { text } => Some(text.clone()),
-                        _ => None,
-                    })
-                    .collect::<Vec<_>>()
-                    .join("\n")
-            }
+            MessageContent::Blocks(blocks) => blocks
+                .iter()
+                .filter_map(|b| match b {
+                    crate::provider::ContentBlock::Text { text } => Some(text.clone()),
+                    _ => None,
+                })
+                .collect::<Vec<_>>()
+                .join("\n"),
         };
 
         Self::new(msg.role, content)
@@ -537,8 +535,7 @@ mod tests {
 
     #[test]
     fn test_conversation_manager() {
-        let manager = ConversationManager::new()
-            .with_system_prompt("Test system prompt");
+        let manager = ConversationManager::new().with_system_prompt("Test system prompt");
 
         let conv = manager.create();
         assert!(conv.system_prompt.is_some());

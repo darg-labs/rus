@@ -77,7 +77,7 @@ pub use bridge::{BridgeConfig, Ros2Bridge};
 pub use lifecycle::{LifecycleNode, LifecycleState, LifecycleTransition};
 pub use node::{NodeHandle, NodeOptions};
 pub use parameter::{ParameterDescriptor, ParameterServer, ParameterValue};
-pub use qos::{QosProfile, QosPreset};
+pub use qos::{QosPreset, QosProfile};
 pub use service::{Service, ServiceConfig, ServiceHandler, ServiceManager};
 pub use tf2::{
     Quaternion, StaticTransformBroadcaster, Transform, TransformBroadcaster, TransformBuffer,
@@ -107,10 +107,7 @@ pub enum Ros2Error {
 
     /// Lifecycle transition failed.
     #[error("lifecycle transition failed: {transition} - {reason}")]
-    LifecycleTransitionFailed {
-        transition: String,
-        reason: String,
-    },
+    LifecycleTransitionFailed { transition: String, reason: String },
 
     /// Parameter error.
     #[error("parameter error: {0}")]

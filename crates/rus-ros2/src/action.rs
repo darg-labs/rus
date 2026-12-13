@@ -2,8 +2,8 @@
 //!
 //! Maps internal skills to ROS 2 actions with full goal/feedback/result semantics.
 
-use crate::types::GoalStatus;
 use crate::qos::QosProfile;
+use crate::types::GoalStatus;
 use crate::{Ros2Error, Ros2Result};
 use async_trait::async_trait;
 use dashmap::DashMap;
@@ -243,9 +243,7 @@ impl ActionServer {
         }
 
         // Check concurrent limit
-        if self.config.max_concurrent > 0
-            && self.active_goals.len() >= self.config.max_concurrent
-        {
+        if self.config.max_concurrent > 0 && self.active_goals.len() >= self.config.max_concurrent {
             match self.config.goal_policy {
                 GoalPolicy::RejectNew => {
                     self.stats.write().goals_rejected += 1;
@@ -457,9 +455,9 @@ impl ActionManager {
         ros_name: &str,
         goal: serde_json::Value,
     ) -> Ros2Result<GoalHandle> {
-        let server = self
-            .get(ros_name)
-            .ok_or_else(|| Ros2Error::ActionCreationFailed(format!("Action not found: {}", ros_name)))?;
+        let server = self.get(ros_name).ok_or_else(|| {
+            Ros2Error::ActionCreationFailed(format!("Action not found: {}", ros_name))
+        })?;
 
         server.send_goal(goal).await
     }
@@ -561,18 +559,14 @@ mod tests {
         let handle_clone = handle.clone();
         let server_arc = Arc::new(server);
         let server_clone = server_arc.clone();
-        let exec_task = tokio::spawn(async move {
-            server_clone.execute_goal(&handle_clone).await
-        });
+        let exec_task = tokio::spawn(async move { server_clone.execute_goal(&handle_clone).await });
 
         // Collect some feedback
         let mut feedbacks = Vec::new();
         for _ in 0..3 {
-            if let Ok(fb) = tokio::time::timeout(
-                tokio::time::Duration::from_millis(100),
-                feedback_rx.recv(),
-            )
-            .await
+            if let Ok(fb) =
+                tokio::time::timeout(tokio::time::Duration::from_millis(100), feedback_rx.recv())
+                    .await
             {
                 if let Ok(fb) = fb {
                     feedbacks.push(fb);

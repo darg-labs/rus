@@ -18,7 +18,11 @@ impl Skill for LogSkill {
         SkillMetadata::new("log", "Log a message at a specified level")
             .with_safety_level(SafetyLevel::ReadOnly)
             .with_category("testing")
-            .with_tags(vec!["test".to_string(), "debug".to_string(), "logging".to_string()])
+            .with_tags(vec![
+                "test".to_string(),
+                "debug".to_string(),
+                "logging".to_string(),
+            ])
     }
 
     fn schema(&self) -> SkillSchema {
@@ -39,8 +43,7 @@ impl Skill for LogSkill {
                 .with_default(serde_json::json!("info")),
             )
             .with_input(
-                ParameterSchema::string("context", "Additional context for the log")
-                    .optional(),
+                ParameterSchema::string("context", "Additional context for the log").optional(),
             )
     }
 
@@ -141,7 +144,10 @@ mod tests {
         let ctx = SkillContext::new(ExecutionOptions::default());
 
         let result = skill
-            .execute(ctx, serde_json::json!({"message": "Debug message", "level": "debug"}))
+            .execute(
+                ctx,
+                serde_json::json!({"message": "Debug message", "level": "debug"}),
+            )
             .await
             .unwrap();
 

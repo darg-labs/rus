@@ -337,7 +337,8 @@ impl AspEncoder {
                         for i in 0..actions.len() - 1 {
                             lines.push(format!(
                                 ":- occurs({}, T1), occurs({}, T2), T1 != T2.",
-                                actions[i], actions[i + 1]
+                                actions[i],
+                                actions[i + 1]
                             ));
                         }
                     }
@@ -378,7 +379,10 @@ impl AspEncoder {
 
             Optimization::MinimizeCost => {
                 // Minimize total cost
-                lines.push("total_cost(C) :- C = #sum { Cost, A, T : occurs(A, T), cost(A, Cost) }.".to_string());
+                lines.push(
+                    "total_cost(C) :- C = #sum { Cost, A, T : occurs(A, T), cost(A, Cost) }."
+                        .to_string(),
+                );
                 lines.push("#minimize { C : total_cost(C) }.".to_string());
             }
 
@@ -387,7 +391,10 @@ impl AspEncoder {
                 lines.push("% Goal maximization via weak constraints".to_string());
             }
 
-            Optimization::Custom { expression, minimize } => {
+            Optimization::Custom {
+                expression,
+                minimize,
+            } => {
                 if *minimize {
                     lines.push(format!("#minimize {{ {} }}.", expression));
                 } else {

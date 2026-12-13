@@ -73,9 +73,7 @@ impl SkillError {
     pub fn is_recoverable(&self) -> bool {
         matches!(
             self,
-            SkillError::Timeout(_)
-                | SkillError::PreconditionFailed(_)
-                | SkillError::Cancelled
+            SkillError::Timeout(_) | SkillError::PreconditionFailed(_) | SkillError::Cancelled
         )
     }
 

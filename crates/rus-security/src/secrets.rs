@@ -175,12 +175,13 @@ impl SecretStore {
     }
 
     /// Store a simple secret value.
-    pub fn store_value(&self, name: impl Into<String>, value: impl Into<String>) -> SecurityResult<()> {
+    pub fn store_value(
+        &self,
+        name: impl Into<String>,
+        value: impl Into<String>,
+    ) -> SecurityResult<()> {
         let name_str: String = name.into();
-        let secret = Secret::with_metadata(
-            value,
-            SecretMetadata::named(&name_str),
-        );
+        let secret = Secret::with_metadata(value, SecretMetadata::named(&name_str));
         self.store(name_str, secret)
     }
 
@@ -195,10 +196,7 @@ impl SecretStore {
         // Check expiration
         if self.auto_expire && secret.is_expired() {
             self.secrets.remove(name);
-            return Err(SecurityError::SecretNotFound(format!(
-                "{} (expired)",
-                name
-            )));
+            return Err(SecurityError::SecretNotFound(format!("{} (expired)", name)));
         }
 
         Ok(secret)
@@ -217,9 +215,10 @@ impl SecretStore {
 
     /// Check if a secret exists.
     pub fn contains(&self, name: &str) -> bool {
-        let is_expired = self.secrets.get(name).map(|s| {
-            self.auto_expire && s.is_expired()
-        });
+        let is_expired = self
+            .secrets
+            .get(name)
+            .map(|s| self.auto_expire && s.is_expired());
 
         match is_expired {
             Some(true) => {
@@ -385,10 +384,8 @@ mod tests {
     fn test_secret_rotation() {
         let store = SecretStore::new();
 
-        let secret = Secret::with_metadata(
-            "old-value",
-            SecretMetadata::named("rotatable").rotatable(),
-        );
+        let secret =
+            Secret::with_metadata("old-value", SecretMetadata::named("rotatable").rotatable());
         store.store("api_key", secret).unwrap();
 
         store.rotate("api_key", "new-value").unwrap();

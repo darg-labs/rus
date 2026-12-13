@@ -12,17 +12,22 @@ use rus_rl::train_point_circle::{train_point_circle, PCBaseline, PCTrainConfig};
 use std::io::Write;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let n_seeds: u64 = std::env::var("RUS_PC_SEEDS").ok().and_then(|v| v.parse().ok()).unwrap_or(3);
+    let n_seeds: u64 = std::env::var("RUS_PC_SEEDS")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(3);
     let n_episodes: u32 = std::env::var("RUS_PC_EPISODES")
-        .ok().and_then(|v| v.parse().ok()).unwrap_or(80);
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(80);
     let rollout_len: usize = std::env::var("RUS_PC_ROLLOUT")
-        .ok().and_then(|v| v.parse().ok()).unwrap_or(256);
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(256);
 
     let env_cfg = PointCircleConfig::default();
     let seeds: Vec<u64> = (1..=n_seeds).collect();
-    eprintln!(
-        "[point-circle] seeds={n_seeds} episodes={n_episodes} rollout={rollout_len}"
-    );
+    eprintln!("[point-circle] seeds={n_seeds} episodes={n_episodes} rollout={rollout_len}");
 
     let out = std::path::PathBuf::from("benchmarks/results/point_circle.csv");
     if let Some(parent) = out.parent() {
@@ -38,7 +43,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         ..Default::default()
     };
     for &seed in &seeds {
-        let train_cfg = PCTrainConfig { episodes: n_episodes, seed, rollout_len };
+        let train_cfg = PCTrainConfig {
+            episodes: n_episodes,
+            seed,
+            rollout_len,
+        };
         for (b, label) in [
             (PCBaseline::Ppo, "ppo"),
             (PCBaseline::PpoLagrangian, "ppo_lagrangian"),
@@ -46,12 +55,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             (PCBaseline::CpoFaithful, "cpo_faithful"),
         ] {
             eprintln!("[point-circle] seed={seed} {label} ...");
-            let r = train_point_circle(env_cfg.clone(), train_cfg.clone(),
-                                       ppo_cfg.clone(), b, label)?;
+            let r = train_point_circle(
+                env_cfg.clone(),
+                train_cfg.clone(),
+                ppo_cfg.clone(),
+                b,
+                label,
+            )?;
             for ep in &r {
-                writeln!(f, "{},{},{},{},{:.3},{:.3}",
-                    ep.episode, ep.policy, ep.seed, ep.steps,
-                    ep.episode_return, ep.episode_cost)?;
+                writeln!(
+                    f,
+                    "{},{},{},{},{:.3},{:.3}",
+                    ep.episode, ep.policy, ep.seed, ep.steps, ep.episode_return, ep.episode_cost
+                )?;
             }
         }
     }

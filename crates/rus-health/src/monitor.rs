@@ -116,14 +116,20 @@ impl HealthMonitor {
         self.components
             .insert(name.to_string(), Arc::new(RwLock::new(health)));
 
-        info!(component = name, "Registered component for health monitoring");
+        info!(
+            component = name,
+            "Registered component for health monitoring"
+        );
         handle
     }
 
     /// Unregister a component.
     pub fn unregister_component(&self, name: &str) {
         self.components.remove(name);
-        info!(component = name, "Unregistered component from health monitoring");
+        info!(
+            component = name,
+            "Unregistered component from health monitoring"
+        );
     }
 
     /// Report a successful execution.

@@ -46,9 +46,7 @@ fn make_provider() -> Arc<dyn LlmProvider> {
         eprintln!("[nl_to_shield] using Ollama Cloud (OLLAMA_API_KEY set)");
         Arc::new(OllamaProvider::from_env().expect("OllamaProvider::from_env"))
     } else {
-        eprintln!(
-            "[nl_to_shield] using MockProvider (set OLLAMA_API_KEY for real LLM)"
-        );
+        eprintln!("[nl_to_shield] using MockProvider (set OLLAMA_API_KEY for real LLM)");
         let mock = MockProvider::new();
         mock.queue_tool_call(ToolCall::new(
             "demo-1",
@@ -70,8 +68,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let provider = make_provider();
     let synth = SafetyConstraintSynthesizer::new(provider, SafetyConfig::default());
 
-    let nl_rule =
-        "The robot must never enter cell (3, 3), and the battery must stay at least 2.";
+    let nl_rule = "The robot must never enter cell (3, 3), and the battery must stay at least 2.";
     println!("===== NL → ASP safety constraints =====");
     println!("English: {nl_rule}\n");
 
@@ -92,7 +89,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         } else {
             println!(
                 "  REJECT {c}\n         {}",
-                r.explain(&domain).unwrap_or_default().lines().next().unwrap_or("")
+                r.explain(&domain)
+                    .unwrap_or_default()
+                    .lines()
+                    .next()
+                    .unwrap_or("")
             );
         }
     }
@@ -110,7 +111,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 println!("    -> min_battery = {m}");
             }
             if !p.forbidden_carry_pairs.is_empty() {
-                println!("    -> forbidden_carry_pairs = {:?}", p.forbidden_carry_pairs);
+                println!(
+                    "    -> forbidden_carry_pairs = {:?}",
+                    p.forbidden_carry_pairs
+                );
             }
         }
     }
@@ -125,14 +129,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let patched_shield = KShield::synthesize(&patched, 3);
     let n_a = WAction::ALL.len();
     println!("\n===== Shield synthesis (k=3) diff =====");
-    println!(
-        "base   : {}",
-        base_shield.diagnostics(n_a)
-    );
-    println!(
-        "patched: {}",
-        patched_shield.diagnostics(n_a)
-    );
+    println!("base   : {}", base_shield.diagnostics(n_a));
+    println!("patched: {}", patched_shield.diagnostics(n_a));
     println!(
         "delta unsafe pairs: {}",
         patched_shield.num_unsafe() as i64 - base_shield.num_unsafe() as i64

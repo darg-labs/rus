@@ -103,7 +103,12 @@ struct QNet {
 }
 
 impl QNet {
-    fn new(in_dim: usize, hidden: usize, out_dim: usize, vb: VarBuilder) -> candle_core::Result<Self> {
+    fn new(
+        in_dim: usize,
+        hidden: usize,
+        out_dim: usize,
+        vb: VarBuilder,
+    ) -> candle_core::Result<Self> {
         Ok(Self {
             l1: linear(in_dim, hidden, vb.pp("l1"))?,
             l2: linear(hidden, hidden, vb.pp("l2"))?,
@@ -135,7 +140,12 @@ pub struct Dqn {
 }
 
 impl Dqn {
-    pub fn new(obs_dim: usize, n_actions: usize, cfg: DqnConfig, seed: u64) -> candle_core::Result<Self> {
+    pub fn new(
+        obs_dim: usize,
+        n_actions: usize,
+        cfg: DqnConfig,
+        seed: u64,
+    ) -> candle_core::Result<Self> {
         let device = Device::Cpu;
         let qmap = VarMap::new();
         let qvb = VarBuilder::from_varmap(&qmap, DType::F32, &device);
@@ -273,8 +283,8 @@ impl Dqn {
             &self.device,
         )?;
         let inv_mask = (mask.affine(-1.0, 1.0))?; // 1 where mask==0, else 0
-        let q_next_masked = ((mask.broadcast_mul(&q_next_all))?
-            + inv_mask.broadcast_mul(&neg_inf)?)?;
+        let q_next_masked =
+            ((mask.broadcast_mul(&q_next_all))? + inv_mask.broadcast_mul(&neg_inf)?)?;
         let q_next_max = q_next_masked.max(1)?; // [bsz]
         let bootstrap = (q_next_max * self.cfg.gamma as f64)?;
         let bootstrap = nd.broadcast_mul(&bootstrap)?;

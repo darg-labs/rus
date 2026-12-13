@@ -16,7 +16,10 @@ pub struct Subscriber<T: Message> {
 impl<T: Message> Subscriber<T> {
     /// Create a new subscriber for a channel.
     pub(crate) fn new(channel: Arc<ZeroCopyChannel<T>>, topic_name: String) -> Self {
-        Self { channel, topic_name }
+        Self {
+            channel,
+            topic_name,
+        }
     }
 
     /// Get the topic name.

@@ -308,8 +308,14 @@ impl SkillSchema {
 
         for input in &self.inputs {
             let mut prop = serde_json::Map::new();
-            prop.insert("type".to_string(), serde_json::json!(input.param_type.json_schema_type()));
-            prop.insert("description".to_string(), serde_json::json!(input.description));
+            prop.insert(
+                "type".to_string(),
+                serde_json::json!(input.param_type.json_schema_type()),
+            );
+            prop.insert(
+                "description".to_string(),
+                serde_json::json!(input.description),
+            );
 
             if let ParameterType::Enum { values } = &input.param_type {
                 prop.insert("enum".to_string(), serde_json::json!(values));
@@ -370,20 +376,14 @@ impl SkillSchema {
                 if let Some(min) = param.minimum {
                     if let Some(n) = value.as_f64() {
                         if n < min {
-                            return Err(format!(
-                                "Parameter '{}' must be >= {}",
-                                param.name, min
-                            ));
+                            return Err(format!("Parameter '{}' must be >= {}", param.name, min));
                         }
                     }
                 }
                 if let Some(max) = param.maximum {
                     if let Some(n) = value.as_f64() {
                         if n > max {
-                            return Err(format!(
-                                "Parameter '{}' must be <= {}",
-                                param.name, max
-                            ));
+                            return Err(format!("Parameter '{}' must be <= {}", param.name, max));
                         }
                     }
                 }
@@ -438,10 +438,7 @@ impl SkillSchema {
                     .as_str()
                     .ok_or_else(|| format!("Parameter '{}' must be a string", name))?;
                 if !values.contains(&s.to_string()) {
-                    return Err(format!(
-                        "Parameter '{}' must be one of: {:?}",
-                        name, values
-                    ));
+                    return Err(format!("Parameter '{}' must be one of: {:?}", name, values));
                 }
             }
             ParameterType::Any => {}
@@ -499,16 +496,22 @@ mod tests {
             .with_input(ParameterSchema::number("x", "X value").with_range(0.0, 10.0));
 
         // Valid input
-        assert!(schema.validate_input(&serde_json::json!({"x": 5.0})).is_ok());
+        assert!(schema
+            .validate_input(&serde_json::json!({"x": 5.0}))
+            .is_ok());
 
         // Missing required
         assert!(schema.validate_input(&serde_json::json!({})).is_err());
 
         // Out of range
-        assert!(schema.validate_input(&serde_json::json!({"x": 15.0})).is_err());
+        assert!(schema
+            .validate_input(&serde_json::json!({"x": 15.0}))
+            .is_err());
 
         // Wrong type
-        assert!(schema.validate_input(&serde_json::json!({"x": "five"})).is_err());
+        assert!(schema
+            .validate_input(&serde_json::json!({"x": "five"}))
+            .is_err());
     }
 
     #[test]

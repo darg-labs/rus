@@ -58,23 +58,50 @@ fn blocks_domain() -> Domain {
     Domain::new("blocksworld")
         .with_description("Blocks world: a one-armed robot stacks and unstacks blocks on a table.")
         .with_type(TypeDef::new("block")) // instances come from the problem
-        .with_fluent(Fluent::new("on").with_parameter("x", "block").with_parameter("y", "block")
-            .with_description("block x is directly on block y"))
-        .with_fluent(Fluent::new("ontable").with_parameter("x", "block")
-            .with_description("block x is on the table"))
-        .with_fluent(Fluent::new("clear").with_parameter("x", "block")
-            .with_description("nothing is on block x"))
-        .with_fluent(Fluent::new("holding").with_parameter("x", "block")
-            .with_description("the arm is holding block x"))
+        .with_fluent(
+            Fluent::new("on")
+                .with_parameter("x", "block")
+                .with_parameter("y", "block")
+                .with_description("block x is directly on block y"),
+        )
+        .with_fluent(
+            Fluent::new("ontable")
+                .with_parameter("x", "block")
+                .with_description("block x is on the table"),
+        )
+        .with_fluent(
+            Fluent::new("clear")
+                .with_parameter("x", "block")
+                .with_description("nothing is on block x"),
+        )
+        .with_fluent(
+            Fluent::new("holding")
+                .with_parameter("x", "block")
+                .with_description("the arm is holding block x"),
+        )
         .with_fluent(Fluent::new("handempty").with_description("the arm holds nothing"))
-        .with_action(Action::new("pickup").with_parameter("x", "block")
-            .with_description("pick a clear block up off the table (arm must be empty)"))
-        .with_action(Action::new("putdown").with_parameter("x", "block")
-            .with_description("put the held block down on the table"))
-        .with_action(Action::new("stack").with_parameter("x", "block").with_parameter("y", "block")
-            .with_description("place the held block x onto clear block y"))
-        .with_action(Action::new("unstack").with_parameter("x", "block").with_parameter("y", "block")
-            .with_description("pick block x up off block y (x must be clear)"))
+        .with_action(
+            Action::new("pickup")
+                .with_parameter("x", "block")
+                .with_description("pick a clear block up off the table (arm must be empty)"),
+        )
+        .with_action(
+            Action::new("putdown")
+                .with_parameter("x", "block")
+                .with_description("put the held block down on the table"),
+        )
+        .with_action(
+            Action::new("stack")
+                .with_parameter("x", "block")
+                .with_parameter("y", "block")
+                .with_description("place the held block x onto clear block y"),
+        )
+        .with_action(
+            Action::new("unstack")
+                .with_parameter("x", "block")
+                .with_parameter("y", "block")
+                .with_description("pick block x up off block y (x must be clear)"),
+        )
         .with_raw_asp(BLOCKS_RULES)
 }
 
@@ -127,8 +154,14 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!(
         "\nMETRICS: llm_calls={} grounding_repairs={} conflict_repairs={} horizon_bumps={} \
          solver_calls={} tokens(in/out)={}/{} total_ms={}",
-        m.llm_calls, m.grounding_repairs, m.conflict_repairs, m.horizon_bumps,
-        m.solver_calls, m.input_tokens, m.output_tokens, m.total_ms
+        m.llm_calls,
+        m.grounding_repairs,
+        m.conflict_repairs,
+        m.horizon_bumps,
+        m.solver_calls,
+        m.input_tokens,
+        m.output_tokens,
+        m.total_ms
     );
     Ok(())
 }

@@ -86,8 +86,8 @@ mod tests {
 
     #[test]
     fn test_log_entry_with_component() {
-        let entry = LogEntry::new("debug", "test", "msg".to_string())
-            .with_component("motion_controller");
+        let entry =
+            LogEntry::new("debug", "test", "msg".to_string()).with_component("motion_controller");
         assert_eq!(entry.component, Some("motion_controller".to_string()));
     }
 

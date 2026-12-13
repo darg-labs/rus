@@ -29,8 +29,7 @@ use std::time::Duration;
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let ctx = r2r::Context::create()?;
     let mut node = r2r::Node::create(ctx, "rus_nav2_goal", "")?;
-    let publisher =
-        node.create_publisher::<PoseStamped>("/goal_pose", QosProfile::default())?;
+    let publisher = node.create_publisher::<PoseStamped>("/goal_pose", QosProfile::default())?;
 
     let mut goal = PoseStamped::default();
     goal.header.frame_id = "map".to_string();

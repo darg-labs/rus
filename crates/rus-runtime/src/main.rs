@@ -47,10 +47,7 @@ fn main() -> Result<()> {
     };
     rus_logging::init_logging(&log_config)?;
 
-    info!(
-        version = env!("CARGO_PKG_VERSION"),
-        "RUS Runtime starting"
-    );
+    info!(version = env!("CARGO_PKG_VERSION"), "RUS Runtime starting");
 
     // Load manifest
     let manifest = if args.config.exists() {
@@ -105,13 +102,10 @@ fn run_runtime(manifest: Manifest) -> Result<()> {
         .context("Failed to create tokio runtime")?;
 
     // Create the RUS runtime outside the async context to avoid nested runtime issues
-    let mut runtime = Runtime::new(manifest)
-        .context("Failed to create runtime")?;
+    let mut runtime = Runtime::new(manifest).context("Failed to create runtime")?;
 
     // Run the async part
-    rt.block_on(async {
-        run_async(&mut runtime).await
-    })?;
+    rt.block_on(async { run_async(&mut runtime).await })?;
 
     // Runtime is dropped here, outside async context
     drop(runtime);
@@ -138,9 +132,9 @@ async fn run_async(runtime: &mut Runtime) -> Result<()> {
     {
         let term_token = cancel_token.clone();
         tokio::spawn(async move {
-            let mut sigterm = tokio::signal::unix::signal(
-                tokio::signal::unix::SignalKind::terminate()
-            ).expect("Failed to register SIGTERM handler");
+            let mut sigterm =
+                tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())
+                    .expect("Failed to register SIGTERM handler");
 
             sigterm.recv().await;
             info!("Received SIGTERM, initiating shutdown");
@@ -171,8 +165,10 @@ mod tests {
     fn test_args_with_options() {
         let args = Args::parse_from([
             "rus-runtime",
-            "-c", "custom.toml",
-            "-l", "debug",
+            "-c",
+            "custom.toml",
+            "-l",
+            "debug",
             "--structured",
         ]);
         assert_eq!(args.config, PathBuf::from("custom.toml"));

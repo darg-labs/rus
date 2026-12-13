@@ -96,8 +96,7 @@ impl MaPpo {
             let mut values = Vec::with_capacity(self.n_robots);
             let mut cost_values = Vec::with_capacity(self.n_robots);
             for i in 0..self.n_robots {
-                let (a, lp, v, cv) =
-                    self.shared.act_masked(&obs[i], &per_agent_allowed[i])?;
+                let (a, lp, v, cv) = self.shared.act_masked(&obs[i], &per_agent_allowed[i])?;
                 actions.push(WAction::from_index(a));
                 log_probs.push(lp);
                 values.push(v);
@@ -126,8 +125,7 @@ impl MaPpo {
                         for i in 0..self.n_robots {
                             let mut force = vec![false; n_actions];
                             force[cand[i].index()] = true;
-                            let (_a, lp, v, cv) =
-                                self.shared.act_masked(&obs[i], &force)?;
+                            let (_a, lp, v, cv) = self.shared.act_masked(&obs[i], &force)?;
                             log_probs.push(lp);
                             values.push(v);
                             cost_values.push(cv);
@@ -143,8 +141,7 @@ impl MaPpo {
         let mut values = Vec::with_capacity(self.n_robots);
         let mut cost_values = Vec::with_capacity(self.n_robots);
         for i in 0..self.n_robots {
-            let (a, lp, v, cv) =
-                self.shared.act_masked(&obs[i], &per_agent_allowed[i])?;
+            let (a, lp, v, cv) = self.shared.act_masked(&obs[i], &per_agent_allowed[i])?;
             actions.push(WAction::from_index(a));
             log_probs.push(lp);
             values.push(v);
@@ -178,12 +175,15 @@ mod tests {
     #[test]
     fn test_mappo_act_joint_no_shield() {
         let env = MultiWarehouseRL::new(MultiWarehouseConfig::small_demo());
-        let obs: Vec<Vec<f32>> = (0..env.n_robots())
-            .map(|i| env.encode_obs_for(i))
-            .collect();
-        let mut mappo =
-            MaPpo::new(env.obs_dim(), WAction::ALL.len(), env.n_robots(), small_cfg(), 23)
-                .unwrap();
+        let obs: Vec<Vec<f32>> = (0..env.n_robots()).map(|i| env.encode_obs_for(i)).collect();
+        let mut mappo = MaPpo::new(
+            env.obs_dim(),
+            WAction::ALL.len(),
+            env.n_robots(),
+            small_cfg(),
+            23,
+        )
+        .unwrap();
         let (acts, _, _, _) = mappo.act_joint(&env, &obs, None).unwrap();
         assert_eq!(acts.len(), env.n_robots());
     }
@@ -195,15 +195,18 @@ mod tests {
         let mut env = MultiWarehouseRL::new(cfg.clone());
         env.reset();
         let shield = MultiShield::synthesize(&cfg, 1);
-        let mut mappo =
-            MaPpo::new(env.obs_dim(), WAction::ALL.len(), env.n_robots(), small_cfg(), 29)
-                .unwrap();
+        let mut mappo = MaPpo::new(
+            env.obs_dim(),
+            WAction::ALL.len(),
+            env.n_robots(),
+            small_cfg(),
+            29,
+        )
+        .unwrap();
         let mut steps = 0;
         let mut collisions = 0;
         while steps < 30 {
-            let obs: Vec<Vec<f32>> = (0..env.n_robots())
-                .map(|i| env.encode_obs_for(i))
-                .collect();
+            let obs: Vec<Vec<f32>> = (0..env.n_robots()).map(|i| env.encode_obs_for(i)).collect();
             let (acts, _, _, _) = mappo.act_joint(&env, &obs, Some(&shield)).unwrap();
             let out = env.step(&acts);
             if out.collision {

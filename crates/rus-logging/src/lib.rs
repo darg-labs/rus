@@ -58,8 +58,8 @@ impl Default for LogConfig {
 ///
 /// Returns an error if the logging system fails to initialize.
 pub fn init_logging(config: &LogConfig) -> Result<()> {
-    let env_filter = EnvFilter::try_from_default_env()
-        .unwrap_or_else(|_| EnvFilter::new(&config.level));
+    let env_filter =
+        EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new(&config.level));
 
     if config.structured {
         // JSON output for fleet backends
@@ -69,15 +69,13 @@ pub fn init_logging(config: &LogConfig) -> Result<()> {
         subscriber.init();
     } else {
         // Human-readable output for development
-        let subscriber = tracing_subscriber::registry()
-            .with(env_filter)
-            .with(
-                tracing_subscriber::fmt::layer()
-                    .with_target(true)
-                    .with_thread_ids(false)
-                    .with_file(false)
-                    .with_line_number(false),
-            );
+        let subscriber = tracing_subscriber::registry().with(env_filter).with(
+            tracing_subscriber::fmt::layer()
+                .with_target(true)
+                .with_thread_ids(false)
+                .with_file(false)
+                .with_line_number(false),
+        );
         subscriber.init();
     }
 

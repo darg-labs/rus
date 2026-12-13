@@ -258,7 +258,11 @@ impl EpisodeStore {
         while let Some(entry) = entries.next_entry().await? {
             let path = entry.path();
 
-            if path.extension().map(|e| e == "json" || e == "gz").unwrap_or(false) {
+            if path
+                .extension()
+                .map(|e| e == "json" || e == "gz")
+                .unwrap_or(false)
+            {
                 if let Ok(episode) = self.load_episode_from_path(&path).await {
                     let metadata = entry.metadata().await?;
                     let entry = EpisodeIndexEntry {

@@ -78,9 +78,9 @@ impl PpoLagrangian {
     ) -> candle_core::Result<f32> {
         let loss = self.ppo.update(rollout, self.lambda)?;
         // Dual ascent. Project onto λ ≥ 0.
-        self.lambda =
-            (self.lambda + self.cfg.lambda_lr * (mean_episodic_cost - self.cfg.cost_budget))
-                .max(0.0);
+        self.lambda = (self.lambda
+            + self.cfg.lambda_lr * (mean_episodic_cost - self.cfg.cost_budget))
+            .max(0.0);
         Ok(loss)
     }
 }

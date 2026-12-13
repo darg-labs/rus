@@ -20,8 +20,8 @@
 pub mod agent;
 pub mod agent_cpo;
 pub mod agent_cpo_faithful;
-pub mod agent_dqn;
 pub mod agent_ctde_mappo;
+pub mod agent_dqn;
 pub mod agent_ippo;
 pub mod agent_mappo;
 pub mod agent_ppo;
@@ -53,6 +53,4 @@ pub use train_warehouse::{
     train_warehouse_dqn, train_warehouse_ppo, train_warehouse_ppo_lagrangian, PpoBaseline,
     WarehouseEpisode, WarehouseTrainConfig,
 };
-pub use warehouse::{
-    Package, PkgState, WAction, WStateKey, WStep, WarehouseConfig, WarehouseRL,
-};
+pub use warehouse::{Package, PkgState, WAction, WStateKey, WStep, WarehouseConfig, WarehouseRL};

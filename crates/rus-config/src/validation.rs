@@ -158,7 +158,10 @@ mod tests {
         manifest.runtime.name = String::new();
         let result = validate_config(&manifest);
         assert!(result.is_err());
-        assert!(result.unwrap_err().to_string().contains("Name cannot be empty"));
+        assert!(result
+            .unwrap_err()
+            .to_string()
+            .contains("Name cannot be empty"));
     }
 
     #[test]
@@ -176,7 +179,10 @@ mod tests {
         manifest.runtime.log_level = "invalid".to_string();
         let result = validate_config(&manifest);
         assert!(result.is_err());
-        assert!(result.unwrap_err().to_string().contains("Invalid log level"));
+        assert!(result
+            .unwrap_err()
+            .to_string()
+            .contains("Invalid log level"));
     }
 
     #[test]
@@ -185,7 +191,10 @@ mod tests {
         manifest.executors.control_threads = 0;
         let result = validate_config(&manifest);
         assert!(result.is_err());
-        assert!(result.unwrap_err().to_string().contains("Thread count must be > 0"));
+        assert!(result
+            .unwrap_err()
+            .to_string()
+            .contains("Thread count must be > 0"));
     }
 
     #[test]

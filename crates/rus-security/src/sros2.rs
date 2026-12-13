@@ -120,12 +120,7 @@ impl Sros2Config {
     }
 
     /// Check if a topic is allowed for a node.
-    pub fn is_topic_allowed(
-        &self,
-        node_name: &str,
-        topic: &str,
-        access: TopicAccess,
-    ) -> bool {
+    pub fn is_topic_allowed(&self, node_name: &str, topic: &str, access: TopicAccess) -> bool {
         if !self.enabled {
             return true;
         }
@@ -157,12 +152,7 @@ impl Sros2Config {
     }
 
     /// Check if an action is allowed for a node.
-    pub fn is_action_allowed(
-        &self,
-        node_name: &str,
-        action: &str,
-        access: ActionAccess,
-    ) -> bool {
+    pub fn is_action_allowed(&self, node_name: &str, action: &str, access: ActionAccess) -> bool {
         if !self.enabled {
             return true;
         }
@@ -402,7 +392,9 @@ impl Sros2Permissions {
             TopicAccess::Subscribe => &self.subscribe_topics,
         };
 
-        permissions.iter().any(|p| p.allow && matches_pattern(&p.pattern, topic))
+        permissions
+            .iter()
+            .any(|p| p.allow && matches_pattern(&p.pattern, topic))
     }
 
     /// Check if service access is allowed.
@@ -412,7 +404,9 @@ impl Sros2Permissions {
             ServiceAccess::Provide => &self.provide_services,
         };
 
-        permissions.iter().any(|p| p.allow && matches_pattern(&p.pattern, service))
+        permissions
+            .iter()
+            .any(|p| p.allow && matches_pattern(&p.pattern, service))
     }
 
     /// Check if action access is allowed.
@@ -422,7 +416,9 @@ impl Sros2Permissions {
             ActionAccess::Provide => &self.provide_actions,
         };
 
-        permissions.iter().any(|p| p.allow && matches_pattern(&p.pattern, action))
+        permissions
+            .iter()
+            .any(|p| p.allow && matches_pattern(&p.pattern, action))
     }
 }
 
@@ -619,14 +615,8 @@ mod tests {
     #[test]
     fn test_policy_builder() {
         let policy = Sros2Policy::new(0)
-            .with_node(
-                Sros2Permissions::new("talker")
-                    .allow_publish("/chatter")
-            )
-            .with_node(
-                Sros2Permissions::new("listener")
-                    .allow_subscribe("/chatter")
-            );
+            .with_node(Sros2Permissions::new("talker").allow_publish("/chatter"))
+            .with_node(Sros2Permissions::new("listener").allow_subscribe("/chatter"));
 
         let config = policy.into_config();
 

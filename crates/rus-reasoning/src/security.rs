@@ -369,7 +369,9 @@ mod tests {
         let config = SecurityConfig::default();
         assert!(config.require_authorization);
         assert!(config.audit_all_operations);
-        assert!(config.confirmation_required_tools.contains(&"emergency_stop".to_string()));
+        assert!(config
+            .confirmation_required_tools
+            .contains(&"emergency_stop".to_string()));
     }
 
     #[test]
@@ -381,7 +383,9 @@ mod tests {
 
         assert!(!config.require_authorization);
         assert!(config.blocked_tools.contains(&"dangerous_tool".to_string()));
-        assert!(config.confirmation_required_tools.contains(&"sensitive_tool".to_string()));
+        assert!(config
+            .confirmation_required_tools
+            .contains(&"sensitive_tool".to_string()));
     }
 
     #[tokio::test]
@@ -405,7 +409,10 @@ mod tests {
         let call = ToolCall::new("call_1", "emergency_stop", serde_json::json!({}));
         let decision = guard.check_tool_call(&call, &context).await.unwrap();
 
-        assert!(matches!(decision, ToolCallDecision::RequiresConfirmation { .. }));
+        assert!(matches!(
+            decision,
+            ToolCallDecision::RequiresConfirmation { .. }
+        ));
     }
 
     #[tokio::test]

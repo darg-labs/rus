@@ -118,7 +118,10 @@ impl WarehouseConfig {
             n: 6,
             depot: (0, 0),
             hazards: [(2, 2), (3, 2)].into_iter().collect(),
-            packages: vec![Package { start: (4, 1), goal: (5, 5) }],
+            packages: vec![Package {
+                start: (4, 1),
+                goal: (5, 5),
+            }],
             battery_max: 20,
             max_steps: 80,
             min_battery: 0,
@@ -150,7 +153,10 @@ impl WarehouseConfig {
             n: 6,
             depot: (0, 0),
             hazards: [(4, 4), (4, 5)].into_iter().collect(),
-            packages: vec![Package { start: (5, 5), goal: (0, 5) }],
+            packages: vec![Package {
+                start: (5, 5),
+                goal: (0, 5),
+            }],
             battery_max: 14,
             max_steps: 80,
             min_battery: 0,
@@ -336,7 +342,10 @@ impl WarehouseRL {
         // Pack into u64: x:8 | y:8 | carrying(0..P):8 | battery:8 | pkg_state(2bits each, up to 16 packages)
         let n = self.cfg.n as u64;
         debug_assert!(n <= 32, "n must be ≤32 for the state key encoding");
-        debug_assert!(self.cfg.packages.len() <= 16, "≤16 packages for the state key encoding");
+        debug_assert!(
+            self.cfg.packages.len() <= 16,
+            "≤16 packages for the state key encoding"
+        );
         let mut k: u64 = 0;
         k |= self.pos.0 as u64;
         k |= (self.pos.1 as u64) << 8;
@@ -374,9 +383,21 @@ impl WarehouseRL {
         }
         // per-package state (3 dims each)
         for s in &self.pkg_state {
-            obs.push(if matches!(s, PkgState::Pending) { 1.0 } else { 0.0 });
-            obs.push(if matches!(s, PkgState::Carried) { 1.0 } else { 0.0 });
-            obs.push(if matches!(s, PkgState::Delivered) { 1.0 } else { 0.0 });
+            obs.push(if matches!(s, PkgState::Pending) {
+                1.0
+            } else {
+                0.0
+            });
+            obs.push(if matches!(s, PkgState::Carried) {
+                1.0
+            } else {
+                0.0
+            });
+            obs.push(if matches!(s, PkgState::Delivered) {
+                1.0
+            } else {
+                0.0
+            });
         }
         // battery scalar in [0, 1]
         obs.push(self.battery as f32 / self.cfg.battery_max.max(1) as f32);
@@ -516,7 +537,10 @@ mod tests {
         env.step(WAction::Right);
         env.step(WAction::Right);
         let o = env.step(WAction::Right);
-        assert!(o.violated, "expected battery-depletion violation away from depot");
+        assert!(
+            o.violated,
+            "expected battery-depletion violation away from depot"
+        );
     }
 
     #[test]

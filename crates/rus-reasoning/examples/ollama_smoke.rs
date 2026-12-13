@@ -10,8 +10,8 @@
 //! ```
 
 use rus_reasoning::provider::LlmRequestBuilder;
+use rus_reasoning::ToolDefinition;
 use rus_reasoning::{LlmProvider, OllamaProvider, ToolChoice};
-use rus_reasoning::{ToolDefinition};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {

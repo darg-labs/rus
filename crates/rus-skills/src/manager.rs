@@ -61,10 +61,7 @@ impl SkillManager {
     }
 
     /// Set authorization handler.
-    pub fn with_authorization_handler(
-        mut self,
-        handler: Arc<dyn AuthorizationHandler>,
-    ) -> Self {
+    pub fn with_authorization_handler(mut self, handler: Arc<dyn AuthorizationHandler>) -> Self {
         self.authorization_handler = Some(handler);
         self
     }
@@ -173,7 +170,11 @@ impl SkillManager {
         if self.require_authorization && skill.safety_level().requires_authorization() {
             if let Some(handler) = &self.authorization_handler {
                 let authorized = handler
-                    .is_authorized(name, skill.safety_level(), options.authorization_token.as_deref())
+                    .is_authorized(
+                        name,
+                        skill.safety_level(),
+                        options.authorization_token.as_deref(),
+                    )
                     .await;
 
                 if !authorized {
@@ -191,7 +192,9 @@ impl SkillManager {
         }
 
         // Validate input
-        skill.validate_input(&input).map_err(SkillError::InvalidInput)?;
+        skill
+            .validate_input(&input)
+            .map_err(SkillError::InvalidInput)?;
 
         // Create handle
         let (handle, inner) = SkillHandle::new(name);
@@ -367,7 +370,11 @@ mod tests {
         let manager = SkillManager::new();
 
         let result = manager
-            .invoke("nonexistent", serde_json::json!({}), ExecutionOptions::default())
+            .invoke(
+                "nonexistent",
+                serde_json::json!({}),
+                ExecutionOptions::default(),
+            )
             .await;
 
         assert!(matches!(result, Err(SkillError::NotFound(_))));

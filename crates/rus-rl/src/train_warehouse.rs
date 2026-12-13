@@ -121,9 +121,10 @@ pub fn train_warehouse_dqn(
             obs = outcome.obs;
             if outcome.done {
                 // Did every package make it?
-                delivered = env.pkg_states().iter().all(|s| {
-                    matches!(s, crate::warehouse::PkgState::Delivered)
-                });
+                delivered = env
+                    .pkg_states()
+                    .iter()
+                    .all(|s| matches!(s, crate::warehouse::PkgState::Delivered));
                 break;
             }
         }
@@ -234,9 +235,10 @@ pub fn train_warehouse_ppo(
 
             if outcome.done {
                 // Episode boundary: record metrics and reset env.
-                let delivered = env.pkg_states().iter().all(|s| {
-                    matches!(s, crate::warehouse::PkgState::Delivered)
-                });
+                let delivered = env
+                    .pkg_states()
+                    .iter()
+                    .all(|s| matches!(s, crate::warehouse::PkgState::Delivered));
                 episodes_collected.push(WarehouseEpisode {
                     episode: ep_idx,
                     policy: policy_label.to_string(),
@@ -315,8 +317,7 @@ pub fn train_warehouse_ppo_lagrangian(
                     ep_interventions += 1;
                 }
             }
-            let (a_idx, log_prob, value, cost_value) =
-                ppo_lag.ppo.act_masked(&obs, &allowed)?;
+            let (a_idx, log_prob, value, cost_value) = ppo_lag.ppo.act_masked(&obs, &allowed)?;
             let outcome = env.step(WAction::from_index(a_idx));
             ep_steps += 1;
 
@@ -341,9 +342,10 @@ pub fn train_warehouse_ppo_lagrangian(
             obs = outcome.obs;
 
             if outcome.done {
-                let delivered = env.pkg_states().iter().all(|s| {
-                    matches!(s, crate::warehouse::PkgState::Delivered)
-                });
+                let delivered = env
+                    .pkg_states()
+                    .iter()
+                    .all(|s| matches!(s, crate::warehouse::PkgState::Delivered));
                 last_episode_costs.push(ep_violations as f32);
                 episodes_collected.push(WarehouseEpisode {
                     episode: ep_idx,
@@ -454,9 +456,10 @@ pub fn train_warehouse_cpo(
             );
             obs = outcome.obs;
             if outcome.done {
-                let delivered = env.pkg_states().iter().all(|s| {
-                    matches!(s, crate::warehouse::PkgState::Delivered)
-                });
+                let delivered = env
+                    .pkg_states()
+                    .iter()
+                    .all(|s| matches!(s, crate::warehouse::PkgState::Delivered));
                 last_episode_costs.push(ep_violations as f32);
                 episodes_collected.push(WarehouseEpisode {
                     episode: ep_idx,
@@ -585,16 +588,7 @@ mod tests {
             ..Default::default()
         };
         let cpo_cfg = CpoConfig::default();
-        let m = train_warehouse_cpo(
-            env_cfg,
-            train_cfg,
-            ppo_cfg,
-            cpo_cfg,
-            64,
-            None,
-            "cpo",
-        )
-        .unwrap();
+        let m = train_warehouse_cpo(env_cfg, train_cfg, ppo_cfg, cpo_cfg, 64, None, "cpo").unwrap();
         assert!(!m.is_empty());
     }
 

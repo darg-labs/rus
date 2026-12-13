@@ -3,9 +3,7 @@
 //! Verifies Quality of Service settings are respected.
 //! Reference: https://docs.ros.org/en/humble/Concepts/About-Quality-of-Service-Settings.html
 
-use rus_ros2::qos::{
-    Durability, History, Liveliness, QosPreset, QosProfile, Reliability,
-};
+use rus_ros2::qos::{Durability, History, Liveliness, QosPreset, QosProfile, Reliability};
 use std::time::Duration;
 
 /// Test default QoS profile.
@@ -122,9 +120,7 @@ fn test_qos_transient_local() {
 /// Test history depth.
 #[test]
 fn test_qos_history_depth() {
-    let qos = QosProfile::default()
-        .history(History::KeepLast)
-        .depth(50);
+    let qos = QosProfile::default().history(History::KeepLast).depth(50);
 
     assert_eq!(qos.history, History::KeepLast);
     assert_eq!(qos.depth, 50);

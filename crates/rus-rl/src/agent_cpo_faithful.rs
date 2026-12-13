@@ -274,14 +274,8 @@ mod tests {
     /// Param flattening + unflattening is a round-trip.
     #[test]
     fn test_flat_params_round_trip() {
-        let mut cpo = CpoFaithful::new(
-            4,
-            6,
-            small_cfg(),
-            CpoFaithfulConfig::default(),
-            61,
-        )
-        .unwrap();
+        let mut cpo =
+            CpoFaithful::new(4, 6, small_cfg(), CpoFaithfulConfig::default(), 61).unwrap();
         let p0 = cpo.ppo.get_flat_params().unwrap();
         let perturbed: Vec<f32> = p0.iter().map(|x| x + 0.01).collect();
         cpo.ppo.set_flat_params(&perturbed).unwrap();

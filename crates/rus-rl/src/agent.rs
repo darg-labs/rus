@@ -74,7 +74,7 @@ mod tests {
     fn test_greedy_among_respects_allowed() {
         let mut l = QLearner::new(1, 4, 0.5, 0.9, 0.0);
         l.q[0] = vec![1.0, 5.0, 2.0, 3.0]; // action 1 best overall
-        // but if only {0,2,3} allowed, pick 3
+                                           // but if only {0,2,3} allowed, pick 3
         assert_eq!(l.greedy_among(0, &[0, 2, 3]), 3);
         assert_eq!(l.greedy_among(0, &[0, 1, 2, 3]), 1);
     }

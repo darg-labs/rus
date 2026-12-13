@@ -46,13 +46,28 @@ pub enum AuditEvent {
     /// Authentication attempt.
     AuthenticationAttempt { identity: String, success: bool },
     /// Authorization check.
-    AuthorizationCheck { identity: String, resource: String, allowed: bool },
+    AuthorizationCheck {
+        identity: String,
+        resource: String,
+        allowed: bool,
+    },
     /// Skill execution.
-    SkillExecution { skill: String, identity: String, success: bool },
+    SkillExecution {
+        skill: String,
+        identity: String,
+        success: bool,
+    },
     /// Plan execution.
-    PlanExecution { plan_id: String, identity: String, status: String },
+    PlanExecution {
+        plan_id: String,
+        identity: String,
+        status: String,
+    },
     /// Secret access.
-    SecretAccess { secret_name: String, identity: String },
+    SecretAccess {
+        secret_name: String,
+        identity: String,
+    },
     /// Key operation.
     KeyOperation { key_id: String, operation: String },
     /// Configuration change.
@@ -60,9 +75,16 @@ pub enum AuditEvent {
     /// Security policy violation.
     PolicyViolation { policy: String, violation: String },
     /// Dual authorization request.
-    DualAuthRequest { operation: String, requester: String },
+    DualAuthRequest {
+        operation: String,
+        requester: String,
+    },
     /// Dual authorization approval/denial.
-    DualAuthDecision { operation: String, approver: String, approved: bool },
+    DualAuthDecision {
+        operation: String,
+        approver: String,
+        approved: bool,
+    },
     /// System event.
     SystemEvent { event: String },
     /// Custom event.
@@ -77,7 +99,9 @@ impl AuditEvent {
             AuditEvent::AuthorizationCheck { allowed: false, .. } => AuditSeverity::Warning,
             AuditEvent::PolicyViolation { .. } => AuditSeverity::Critical,
             AuditEvent::DualAuthRequest { .. } => AuditSeverity::High,
-            AuditEvent::DualAuthDecision { approved: false, .. } => AuditSeverity::High,
+            AuditEvent::DualAuthDecision {
+                approved: false, ..
+            } => AuditSeverity::High,
             AuditEvent::SecretAccess { .. } => AuditSeverity::Warning,
             AuditEvent::KeyOperation { .. } => AuditSeverity::Warning,
             _ => AuditSeverity::Info,
@@ -88,18 +112,45 @@ impl AuditEvent {
     pub fn description(&self) -> String {
         match self {
             AuditEvent::AuthenticationAttempt { identity, success } => {
-                format!("Authentication {} for '{}'", if *success { "succeeded" } else { "failed" }, identity)
+                format!(
+                    "Authentication {} for '{}'",
+                    if *success { "succeeded" } else { "failed" },
+                    identity
+                )
             }
-            AuditEvent::AuthorizationCheck { identity, resource, allowed } => {
-                format!("Authorization {} for '{}' on '{}'", if *allowed { "granted" } else { "denied" }, identity, resource)
+            AuditEvent::AuthorizationCheck {
+                identity,
+                resource,
+                allowed,
+            } => {
+                format!(
+                    "Authorization {} for '{}' on '{}'",
+                    if *allowed { "granted" } else { "denied" },
+                    identity,
+                    resource
+                )
             }
-            AuditEvent::SkillExecution { skill, identity, success } => {
-                format!("Skill '{}' {} by '{}'", skill, if *success { "succeeded" } else { "failed" }, identity)
+            AuditEvent::SkillExecution {
+                skill,
+                identity,
+                success,
+            } => {
+                format!(
+                    "Skill '{}' {} by '{}'",
+                    skill,
+                    if *success { "succeeded" } else { "failed" },
+                    identity
+                )
             }
-            AuditEvent::PlanExecution { plan_id, status, .. } => {
+            AuditEvent::PlanExecution {
+                plan_id, status, ..
+            } => {
                 format!("Plan '{}' status: {}", plan_id, status)
             }
-            AuditEvent::SecretAccess { secret_name, identity } => {
+            AuditEvent::SecretAccess {
+                secret_name,
+                identity,
+            } => {
                 format!("Secret '{}' accessed by '{}'", secret_name, identity)
             }
             AuditEvent::KeyOperation { key_id, operation } => {
@@ -111,11 +162,23 @@ impl AuditEvent {
             AuditEvent::PolicyViolation { policy, violation } => {
                 format!("Policy '{}' violation: {}", policy, violation)
             }
-            AuditEvent::DualAuthRequest { operation, requester } => {
+            AuditEvent::DualAuthRequest {
+                operation,
+                requester,
+            } => {
                 format!("Dual auth requested for '{}' by '{}'", operation, requester)
             }
-            AuditEvent::DualAuthDecision { operation, approver, approved } => {
-                format!("Dual auth {} for '{}' by '{}'", if *approved { "approved" } else { "denied" }, operation, approver)
+            AuditEvent::DualAuthDecision {
+                operation,
+                approver,
+                approved,
+            } => {
+                format!(
+                    "Dual auth {} for '{}' by '{}'",
+                    if *approved { "approved" } else { "denied" },
+                    operation,
+                    approver
+                )
             }
             AuditEvent::SystemEvent { event } => {
                 format!("System event: {}", event)
@@ -207,7 +270,11 @@ impl AuditEntry {
         hasher.update(self.id.as_bytes());
         hasher.update(self.timestamp.to_rfc3339().as_bytes());
         hasher.update(format!("{:?}", self.severity).as_bytes());
-        hasher.update(serde_json::to_string(&self.event).unwrap_or_default().as_bytes());
+        hasher.update(
+            serde_json::to_string(&self.event)
+                .unwrap_or_default()
+                .as_bytes(),
+        );
 
         if let Some(ref prev) = self.previous_hash {
             hasher.update(prev.as_bytes());
@@ -418,11 +485,7 @@ impl AuditLog {
     }
 
     /// Get entries for a time range.
-    pub fn by_time_range(
-        &self,
-        start: DateTime<Utc>,
-        end: DateTime<Utc>,
-    ) -> Vec<AuditEntry> {
+    pub fn by_time_range(&self, start: DateTime<Utc>, end: DateTime<Utc>) -> Vec<AuditEntry> {
         let entries = self.entries.read();
         entries
             .iter()
@@ -606,9 +669,11 @@ mod tests {
     fn test_audit_log_basic() {
         let log = AuditLog::new();
 
-        let id = log.log(AuditEvent::SystemEvent {
-            event: "test".to_string(),
-        }).unwrap();
+        let id = log
+            .log(AuditEvent::SystemEvent {
+                event: "test".to_string(),
+            })
+            .unwrap();
 
         assert!(!id.is_nil());
         assert_eq!(log.len(), 1);
@@ -621,9 +686,18 @@ mod tests {
     fn test_audit_log_integrity() {
         let log = AuditLog::new();
 
-        log.log(AuditEvent::SystemEvent { event: "first".to_string() }).unwrap();
-        log.log(AuditEvent::SystemEvent { event: "second".to_string() }).unwrap();
-        log.log(AuditEvent::SystemEvent { event: "third".to_string() }).unwrap();
+        log.log(AuditEvent::SystemEvent {
+            event: "first".to_string(),
+        })
+        .unwrap();
+        log.log(AuditEvent::SystemEvent {
+            event: "second".to_string(),
+        })
+        .unwrap();
+        log.log(AuditEvent::SystemEvent {
+            event: "third".to_string(),
+        })
+        .unwrap();
 
         assert!(log.verify_integrity().is_ok());
     }
@@ -635,13 +709,15 @@ mod tests {
         // Info event should be filtered
         log.log(AuditEvent::SystemEvent {
             event: "info".to_string(),
-        }).unwrap();
+        })
+        .unwrap();
 
         // High severity should be logged
         log.log(AuditEvent::AuthenticationAttempt {
             identity: "user".to_string(),
             success: false,
-        }).unwrap();
+        })
+        .unwrap();
 
         // Only the high severity event should be in memory
         assert_eq!(log.len(), 1);
@@ -654,7 +730,8 @@ mod tests {
         for i in 0..10 {
             log.log(AuditEvent::SystemEvent {
                 event: format!("event_{}", i),
-            }).unwrap();
+            })
+            .unwrap();
         }
 
         assert_eq!(log.len(), 5);
@@ -666,12 +743,14 @@ mod tests {
 
         log.log(AuditEvent::SystemEvent {
             event: "info".to_string(),
-        }).unwrap();
+        })
+        .unwrap();
 
         log.log(AuditEvent::PolicyViolation {
             policy: "test".to_string(),
             violation: "test".to_string(),
-        }).unwrap();
+        })
+        .unwrap();
 
         let critical = log.by_severity(AuditSeverity::Critical);
         assert_eq!(critical.len(), 1);
@@ -686,14 +765,16 @@ mod tests {
                 event: "node1_event".to_string(),
             })
             .with_node("node1"),
-        ).unwrap();
+        )
+        .unwrap();
 
         log.log_entry(
             AuditEntry::new(AuditEvent::SystemEvent {
                 event: "node2_event".to_string(),
             })
             .with_node("node2"),
-        ).unwrap();
+        )
+        .unwrap();
 
         let node1_entries = log.by_node("node1");
         assert_eq!(node1_entries.len(), 1);

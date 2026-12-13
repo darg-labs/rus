@@ -1,8 +1,8 @@
 //! Mock LLM provider for testing.
 
 use super::{
-    ChatMessage, FinishReason, LlmProvider, LlmRequest, LlmResponse, MessageContent,
-    MessageRole, StreamChunk, StreamDelta, TokenUsage,
+    ChatMessage, FinishReason, LlmProvider, LlmRequest, LlmResponse, MessageContent, MessageRole,
+    StreamChunk, StreamDelta, TokenUsage,
 };
 use crate::error::{ReasoningError, ReasoningResult};
 use crate::tools::ToolCall;
@@ -57,22 +57,30 @@ impl MockProvider {
 
     /// Queue a text response.
     pub fn queue_response(&self, text: impl Into<String>) {
-        self.responses.lock().push_back(MockResponse::Text(text.into()));
+        self.responses
+            .lock()
+            .push_back(MockResponse::Text(text.into()));
     }
 
     /// Queue a tool call response.
     pub fn queue_tool_call(&self, call: ToolCall) {
-        self.responses.lock().push_back(MockResponse::ToolCall(call));
+        self.responses
+            .lock()
+            .push_back(MockResponse::ToolCall(call));
     }
 
     /// Queue multiple tool calls.
     pub fn queue_tool_calls(&self, calls: Vec<ToolCall>) {
-        self.responses.lock().push_back(MockResponse::ToolCalls(calls));
+        self.responses
+            .lock()
+            .push_back(MockResponse::ToolCalls(calls));
     }
 
     /// Queue an error response.
     pub fn queue_error(&self, error: impl Into<String>) {
-        self.responses.lock().push_back(MockResponse::Error(error.into()));
+        self.responses
+            .lock()
+            .push_back(MockResponse::Error(error.into()));
     }
 
     /// Set the default response.
@@ -89,16 +97,13 @@ impl MockProvider {
 
     /// Get the next response from the queue.
     fn next_response(&self) -> MockResponse {
-        self.responses
-            .lock()
-            .pop_front()
-            .unwrap_or_else(|| {
-                MockResponse::Text(
-                    self.default_response
-                        .clone()
-                        .unwrap_or_else(|| "No response configured".to_string()),
-                )
-            })
+        self.responses.lock().pop_front().unwrap_or_else(|| {
+            MockResponse::Text(
+                self.default_response
+                    .clone()
+                    .unwrap_or_else(|| "No response configured".to_string()),
+            )
+        })
     }
 
     /// Build a response from a mock response.

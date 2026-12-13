@@ -374,7 +374,9 @@ impl ShadowMode {
     /// Check if shadow mode is still active.
     pub fn is_active(&self) -> bool {
         let elapsed = Utc::now() - self.started_at;
-        elapsed < chrono::Duration::from_std(self.config.max_duration).unwrap_or(chrono::Duration::max_value())
+        elapsed
+            < chrono::Duration::from_std(self.config.max_duration)
+                .unwrap_or(chrono::Duration::max_value())
     }
 
     /// Record a comparison.
@@ -517,12 +519,10 @@ impl ModelRegistry {
 
     /// Get a specific model artifact.
     pub fn get(&self, name: &str, version: &ModelVersion) -> Option<ModelArtifact> {
-        self.models.read().get(name).and_then(|artifacts| {
-            artifacts
-                .iter()
-                .find(|a| &a.version == version)
-                .cloned()
-        })
+        self.models
+            .read()
+            .get(name)
+            .and_then(|artifacts| artifacts.iter().find(|a| &a.version == version).cloned())
     }
 
     /// Get the latest version of a model.
@@ -563,7 +563,9 @@ impl ModelRegistry {
             }
         }
 
-        self.active.write().insert(name.to_string(), version.clone());
+        self.active
+            .write()
+            .insert(name.to_string(), version.clone());
 
         info!(model = %name, version = %version, "Activated model");
         Ok(())
@@ -582,12 +584,12 @@ impl ModelRegistry {
                 name: name.to_string(),
             })?;
 
-        let shadow = self
-            .get(name, shadow_version)
-            .ok_or_else(|| LearningError::VersionNotFound {
-                name: name.to_string(),
-                version: shadow_version.to_string(),
-            })?;
+        let shadow =
+            self.get(name, shadow_version)
+                .ok_or_else(|| LearningError::VersionNotFound {
+                    name: name.to_string(),
+                    version: shadow_version.to_string(),
+                })?;
 
         let shadow_mode = ShadowMode::new(config, shadow, production);
         self.shadow_modes

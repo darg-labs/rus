@@ -87,7 +87,7 @@ pub fn train_point_circle(
             ppo_cfg.clone(),
             CpoFaithfulConfig {
                 cost_budget: 25.0,
-                cg_iters: 5,        // smaller for tractability on the demo
+                cg_iters: 5, // smaller for tractability on the demo
                 line_search_max: 4,
                 ..Default::default()
             },
@@ -110,18 +110,16 @@ pub fn train_point_circle(
         let mut roll = Rollout::new();
         for _ in 0..cfg.rollout_len {
             let (a_idx, lp, v, cv) = match baseline {
-                PCBaseline::Ppo => {
-                    ppo.as_mut().unwrap().act_masked(&obs, &allowed_all)?
-                }
+                PCBaseline::Ppo => ppo.as_mut().unwrap().act_masked(&obs, &allowed_all)?,
                 PCBaseline::PpoLagrangian => {
                     lag.as_mut().unwrap().ppo.act_masked(&obs, &allowed_all)?
                 }
-                PCBaseline::Cpo => {
-                    cpo.as_mut().unwrap().ppo.act_masked(&obs, &allowed_all)?
-                }
-                PCBaseline::CpoFaithful => {
-                    cpo_faithful.as_mut().unwrap().ppo.act_masked(&obs, &allowed_all)?
-                }
+                PCBaseline::Cpo => cpo.as_mut().unwrap().ppo.act_masked(&obs, &allowed_all)?,
+                PCBaseline::CpoFaithful => cpo_faithful
+                    .as_mut()
+                    .unwrap()
+                    .ppo
+                    .act_masked(&obs, &allowed_all)?,
             };
             let out = env.step(PCAction::from_index(a_idx));
             ep_steps += 1;
@@ -233,8 +231,8 @@ mod tests {
             minibatch: 16,
             ..Default::default()
         };
-        let m = train_point_circle(env, train, ppo_cfg, PCBaseline::PpoLagrangian,
-                                   "ppo_lag").unwrap();
+        let m =
+            train_point_circle(env, train, ppo_cfg, PCBaseline::PpoLagrangian, "ppo_lag").unwrap();
         assert!(!m.is_empty());
     }
 }
