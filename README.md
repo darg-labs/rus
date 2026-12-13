@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/skelf-labs/rus/actions/workflows/ci.yml/badge.svg)](https://github.com/skelf-labs/rus/actions/workflows/ci.yml)
 [![docs](https://github.com/skelf-labs/rus/actions/workflows/docs.yml/badge.svg)](https://skelf-labs.github.io/rus/)
-[![MSRV](https://img.shields.io/badge/MSRV-1.75-orange.svg)](#minimum-supported-rust-version)
+[![MSRV](https://img.shields.io/badge/MSRV-1.89-orange.svg)](#minimum-supported-rust-version)
 [![License](https://img.shields.io/badge/license-MIT%2FApache--2.0-blue.svg)](#license)
 [![Rust](https://img.shields.io/badge/rust-stable-orange.svg)](https://www.rust-lang.org/)
 [![ROS 2](https://img.shields.io/badge/ROS%202-Jazzy-22314e.svg)](https://docs.ros.org/en/jazzy/)
@@ -173,7 +173,7 @@ bug-report and feature-request forms.
 
 ## Minimum supported Rust version
 
-`rus` is tested against **Rust 1.75** on Linux (`ubuntu-latest`). Newer stable
+`rus` is tested against **Rust 1.89** on Linux (`ubuntu-latest`). Newer stable
 toolchains are supported; older ones may work but are not in CI. The MSRV is
 not considered a breaking-change axis for `0.x` releases — bumps will be
 called out in commit messages, not just in `rust-version`.

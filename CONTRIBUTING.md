@@ -10,7 +10,7 @@ Be respectful, inclusive, and constructive. We're building safety-critical robot
 
 ### Prerequisites
 
-- Rust 1.75+ (install via [rustup](https://rustup.rs))
+- Rust 1.89+ (install via [rustup](https://rustup.rs))
 - ROS 2 Humble or Iron
 - Git
 

@@ -4,7 +4,7 @@ This guide walks you through building the runtime and running your first task on
 
 ## Prerequisites
 
-- **Rust toolchain**: 1.75+ (install via [rustup](https://rustup.rs))
+- **Rust toolchain**: 1.89+ (install via [rustup](https://rustup.rs))
 - **ROS 2**: Humble or Iron with `ros-base` packages
 - **clingo**: 5.6+ (for ASP solving, optional for basic usage)
 

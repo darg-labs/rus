@@ -8,7 +8,7 @@ each crate's `README.md` for crate-level surface.
 
 | File | What it covers |
 |---|---|
-| [`getting-started.md`](getting-started.md) | Installation (Rust 1.75+, ROS 2 Jazzy, Clingo), `cargo build`, first skill invocation. |
+| [`getting-started.md`](getting-started.md) | Installation (Rust 1.89+, ROS 2 Jazzy, Clingo), `cargo build`, first skill invocation. |
 | [`configuration.md`](configuration.md) | Complete `robot.toml` schema reference with worked examples. |
 | [`ROADMAP.md`](ROADMAP.md) | 9-phase implementation plan with status (foundation phases ✅, papers ✅, tooling 🚧). |
 | Root [`CONTRIBUTING.md`](../CONTRIBUTING.md) | Branch model, commit format, code style, review criteria. |

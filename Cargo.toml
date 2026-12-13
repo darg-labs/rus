@@ -25,7 +25,7 @@ members = [
 [workspace.package]
 version = "0.1.0"
 edition = "2021"
-rust-version = "1.75"
+rust-version = "1.89"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/skelf-labs/rus"
 
@@ -88,7 +88,3 @@ rus-rl = { path = "crates/rus-rl" }
 rus-learning = { path = "crates/rus-learning" }
 rus-runtime = { path = "crates/rus-runtime" }
 
-# Testing
-[workspace.dev-dependencies]
-criterion = "0.5"
-proptest = "1.4"
