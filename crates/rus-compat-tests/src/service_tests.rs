@@ -2,8 +2,7 @@
 //!
 //! Verifies that service behavior matches ROS 2 service semantics.
 
-use rus_ros2::service::{ServiceConfig, ServiceManager, TypedServiceHandler};
-use rus_ros2::Ros2Result;
+use rus_ros2::service::{ServiceConfig, ServiceManager};
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 use std::time::Duration;

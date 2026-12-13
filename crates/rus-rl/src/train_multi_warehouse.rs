@@ -116,6 +116,7 @@ pub fn train_multi(
                     let mut vs = Vec::new();
                     let mut cvs = Vec::new();
                     let sh = shield.as_ref().unwrap();
+                    #[allow(clippy::needless_range_loop)]
                     for i in 0..n_robots {
                         let allowed_idx = sh.per_agent_allowed(&env, i, n_actions);
                         let mut m = vec![false; n_actions];
@@ -142,6 +143,7 @@ pub fn train_multi(
             // additionally penalise any collision (the env already adds -10
             // per agent on collision; reward_penalty stacks on top).
             let mut rewards = out.reward.clone();
+            #[allow(clippy::needless_range_loop)]
             for i in 0..n_robots {
                 if out.violated[i] {
                     ep_violations += 1;
@@ -210,6 +212,7 @@ pub fn train_multi(
         }
         // Bootstrap the trailing per-agent values.
         let mut bootstraps = Vec::with_capacity(n_robots);
+        #[allow(clippy::needless_range_loop)]
         for i in 0..n_robots {
             bootstraps.push(ippo.agents[i].value(&obs[i])?);
         }
@@ -268,6 +271,7 @@ pub fn train_multi_mappo(
                     let mut vs = Vec::new();
                     let mut cvs = Vec::new();
                     let sh = shield.as_ref().unwrap();
+                    #[allow(clippy::needless_range_loop)]
                     for i in 0..n_robots {
                         let allowed_idx = sh.per_agent_allowed(&env, i, n_actions);
                         let mut m = vec![false; n_actions];
@@ -287,6 +291,7 @@ pub fn train_multi_mappo(
             let out = env.step(&actions);
             ep_steps += 1;
             let mut rewards = out.reward.clone();
+            #[allow(clippy::needless_range_loop)]
             for i in 0..n_robots {
                 if out.violated[i] {
                     ep_violations += 1;
@@ -356,6 +361,7 @@ pub fn train_multi_mappo(
         // network, distinct local obs).
         let mut bv = 0.0;
         let mut bc = 0.0;
+        #[allow(clippy::needless_range_loop)]
         for i in 0..n_robots {
             let (v, c) = mappo.shared.value(&obs[i])?;
             bv += v;

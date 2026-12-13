@@ -91,6 +91,7 @@ pub struct Topic<T: Message> {
 
 impl<T: Message> Topic<T> {
     /// Create a new topic.
+    #[allow(dead_code)]
     fn new(name: String, config: TopicConfig) -> Self {
         Self {
             name,

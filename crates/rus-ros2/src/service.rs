@@ -9,9 +9,8 @@ use dashmap::DashMap;
 use parking_lot::RwLock;
 use serde::{de::DeserializeOwned, Serialize};
 use std::future::Future;
-use std::pin::Pin;
 use std::sync::Arc;
-use tracing::{debug, info, warn};
+use tracing::info;
 
 /// Service request/response handler trait.
 #[async_trait]

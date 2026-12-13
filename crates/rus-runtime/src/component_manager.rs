@@ -1,6 +1,6 @@
 //! Component lifecycle management.
 
-use anyhow::{Context, Result};
+use anyhow::Result;
 use parking_lot::RwLock;
 use rus_bus::TopicRegistry;
 use rus_core::{Component, ComponentContext, ComponentError, ComponentState, ExecutorAffinity};
@@ -10,11 +10,12 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Instant;
 use tokio_util::sync::CancellationToken;
-use tracing::{debug, error, info, instrument, warn};
+use tracing::{info, instrument, warn};
 
 /// Information about a registered component.
 struct ComponentEntry {
     /// Component name.
+    #[allow(dead_code)]
     name: String,
     /// Current lifecycle state.
     state: ComponentState,
@@ -23,6 +24,7 @@ struct ComponentEntry {
     /// Cancellation token for this component.
     cancel_token: CancellationToken,
     /// Watchdog handle (if health monitoring enabled).
+    #[allow(dead_code)]
     watchdog: Option<WatchdogHandle>,
     /// Task handle for the running component (when active).
     task_handle: Option<TaskHandle<Result<(), ComponentError>>>,
@@ -63,6 +65,7 @@ pub struct ComponentManager {
     /// Topic registry for creating component contexts.
     topic_registry: Arc<TopicRegistry>,
     /// Executor set for running components.
+    #[allow(dead_code)]
     executor_set: Arc<ExecutorSet>,
     /// Health monitor.
     health_monitor: Arc<HealthMonitor>,
@@ -72,13 +75,17 @@ pub struct ComponentManager {
 
 /// Type-erased component runner trait.
 trait ComponentRunner: Send + Sync {
+    #[allow(dead_code)]
     fn name(&self) -> &str;
+    #[allow(dead_code)]
     fn affinity(&self) -> ExecutorAffinity;
+    #[allow(dead_code)]
     fn deadline_us(&self) -> Option<u64>;
 }
 
 /// Wrapper to make Component trait object-safe for storage.
 struct ComponentWrapper<C: Component> {
+    #[allow(dead_code)]
     component: RwLock<C>,
 }
 
@@ -166,7 +173,7 @@ impl ComponentManager {
     /// Initialize a component (Unconfigured -> Inactive).
     #[instrument(skip(self), fields(component = %name))]
     pub async fn init_component(&self, name: &str) -> Result<()> {
-        let (can_init, affinity) = {
+        let (can_init, _affinity) = {
             let entries = self.entries.read();
             let entry = entries
                 .get(name)
@@ -189,7 +196,7 @@ impl ComponentManager {
         info!("Initializing component");
 
         // Create context
-        let mut ctx = ComponentContext::with_registry(
+        let _ctx = ComponentContext::with_registry(
             name.to_string(),
             self.cancel_token.child_token(),
             self.topic_registry.clone(),
@@ -214,7 +221,7 @@ impl ComponentManager {
     /// Activate a component (Inactive -> Active).
     #[instrument(skip(self), fields(component = %name))]
     pub async fn activate_component(&self, name: &str) -> Result<()> {
-        let affinity = {
+        let _affinity = {
             let entries = self.entries.read();
             let entry = entries
                 .get(name)
@@ -440,6 +447,7 @@ mod tests {
     use std::time::Duration;
 
     struct TestComponent {
+        #[allow(dead_code)]
         value: i32,
     }
 

@@ -45,6 +45,7 @@ struct CentralCritic {
     l2: Linear,
     value_head: Linear,
     cost_head: Linear,
+    #[allow(dead_code)]
     vmap: VarMap,
     optimizer: AdamW,
     joint_obs_dim: usize,
@@ -202,7 +203,7 @@ impl CtdeMaPpo {
                 actions.push(WAction::from_index(a));
                 log_probs.push(lp);
             }
-            if shield.map_or(true, |sh| sh.is_joint_safe(env, &actions)) {
+            if shield.is_none_or(|sh| sh.is_joint_safe(env, &actions)) {
                 let joint = self.joint_obs(obs);
                 let (v, c) = self.central.value(&joint)?;
                 return Ok((actions, log_probs, v, c));
@@ -214,6 +215,7 @@ impl CtdeMaPpo {
                 if !per_agent_allowed[0][a0] {
                     continue;
                 }
+                #[allow(clippy::needless_range_loop)]
                 for a1 in 0..n_actions {
                     if !per_agent_allowed[1][a1] {
                         continue;

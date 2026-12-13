@@ -49,6 +49,7 @@ impl Manifest {
     /// # Errors
     ///
     /// Returns an error if the TOML is invalid.
+    #[allow(clippy::should_implement_trait)]
     pub fn from_str(contents: &str) -> Result<Self> {
         let manifest: Manifest =
             toml::from_str(contents).context("Failed to parse TOML configuration")?;

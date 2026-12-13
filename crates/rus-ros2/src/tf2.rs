@@ -5,12 +5,11 @@
 use crate::types::{Header, Timestamp};
 use crate::{Ros2Error, Ros2Result};
 use dashmap::DashMap;
-use parking_lot::RwLock;
 use serde::{Deserialize, Serialize};
 use std::collections::VecDeque;
 use std::sync::Arc;
 use std::time::Duration;
-use tracing::{debug, warn};
+use tracing::debug;
 
 /// 3D vector.
 #[derive(Debug, Clone, Copy, Default, Serialize, Deserialize)]
@@ -226,7 +225,7 @@ impl TransformBuffer {
         if is_static {
             self.static_transforms.insert(key, tf);
         } else {
-            let mut entry = self.transforms.entry(key).or_insert_with(VecDeque::new);
+            let mut entry = self.transforms.entry(key).or_default();
 
             // Add transform
             entry.push_back(tf);

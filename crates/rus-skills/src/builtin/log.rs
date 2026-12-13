@@ -1,7 +1,7 @@
 //! Log skill for debugging and testing.
 
 use crate::error::SkillResult;
-use crate::schema::{ParameterSchema, ParameterType, SkillSchema};
+use crate::schema::{ParameterSchema, SkillSchema};
 use crate::skill::{Skill, SkillContext};
 use crate::types::{SafetyLevel, SkillMetadata};
 use async_trait::async_trait;

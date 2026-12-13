@@ -176,7 +176,7 @@ impl Ppo {
         let l = logits.squeeze(0)?.to_vec1::<f32>()?;
         let mut best: Option<(usize, f32)> = None;
         for (i, &lv) in l.iter().enumerate() {
-            if allowed[i] && best.map_or(true, |(_, bv)| lv > bv) {
+            if allowed[i] && best.is_none_or(|(_, bv)| lv > bv) {
                 best = Some((i, lv));
             }
         }
@@ -461,7 +461,7 @@ fn log_softmax_masked(logits: &Tensor, allowed: &[bool]) -> candle_core::Result<
     // the batched path: log-softmax(x) = x - logsumexp(x).
     let lse = logsumexp(&masked)?;
     let lse_b = Tensor::from_vec(vec![lse; n], (n,), device)?;
-    (masked - lse_b).map_err(Into::into)
+    masked - lse_b
 }
 
 fn logsumexp(x: &Tensor) -> candle_core::Result<f32> {

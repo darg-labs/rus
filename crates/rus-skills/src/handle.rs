@@ -74,6 +74,7 @@ pub struct SkillHandle {
     feedback_tx: broadcast::Sender<serde_json::Value>,
 
     /// Result receiver.
+    #[allow(clippy::type_complexity)]
     result_rx: Arc<RwLock<Option<oneshot::Receiver<Result<serde_json::Value, SkillError>>>>>,
 
     /// Start time.

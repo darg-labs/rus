@@ -5,7 +5,6 @@
 use crate::audit::{AuditEvent, AuditLog};
 use crate::context::SecurityContext;
 use crate::error::{SecurityError, SecurityResult};
-use async_trait::async_trait;
 use dashmap::DashMap;
 use parking_lot::RwLock;
 use rus_skills::SafetyLevel;
@@ -14,7 +13,7 @@ use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tokio::sync::broadcast;
-use tracing::{debug, info, warn};
+use tracing::{debug, info};
 use uuid::Uuid;
 
 /// Result of an authorization check.
@@ -392,13 +391,12 @@ impl AuthorizationManager {
                 if request.requester == *identity
                     && request.skill == skill
                     && request.status == DualAuthStatus::Pending
+                    && request.expires_at > Instant::now()
                 {
-                    if request.expires_at > Instant::now() {
-                        return AuthorizationResult::Pending {
-                            request_id: request.id,
-                            approver: request.decided_by.clone().unwrap_or_default(),
-                        };
-                    }
+                    return AuthorizationResult::Pending {
+                        request_id: request.id,
+                        approver: request.decided_by.clone().unwrap_or_default(),
+                    };
                 }
             }
 
@@ -648,13 +646,11 @@ fn matches_pattern(pattern: &str, name: &str) -> bool {
         return true;
     }
 
-    if pattern.ends_with('*') {
-        let prefix = &pattern[..pattern.len() - 1];
+    if let Some(prefix) = pattern.strip_suffix('*') {
         return name.starts_with(prefix);
     }
 
-    if pattern.starts_with('*') {
-        let suffix = &pattern[1..];
+    if let Some(suffix) = pattern.strip_prefix('*') {
         return name.ends_with(suffix);
     }
 

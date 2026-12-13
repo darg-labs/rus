@@ -2,9 +2,7 @@
 
 use crate::error::{SkillError, SkillResult};
 use crate::manager::SkillManager;
-use crate::plan::{
-    Plan, PlanResult, PlanStatus, PlanStep, Postcondition, Precondition, StepResult,
-};
+use crate::plan::{Plan, PlanResult, PlanStatus, Postcondition, Precondition, StepResult};
 use crate::types::ExecutionOptions;
 use chrono::Utc;
 use parking_lot::RwLock;
@@ -236,6 +234,7 @@ impl PlanExecutor {
 }
 
 /// Execute a plan.
+#[allow(clippy::too_many_arguments)]
 async fn execute_plan(
     plan: Plan,
     skill_manager: Arc<SkillManager>,
@@ -322,7 +321,6 @@ async fn execute_plan(
         // Execute step with retries
         let step_start = Instant::now();
         let mut attempt = 0;
-        let mut last_error = None;
 
         loop {
             attempt += 1;
@@ -393,7 +391,6 @@ async fn execute_plan(
                 }
                 Err(e) => {
                     error!(step = %step.id, error = %e, attempt, "Step execution failed");
-                    last_error = Some(e);
 
                     if attempt > step.max_retries {
                         let duration = step_start.elapsed().as_secs_f64();
@@ -409,7 +406,7 @@ async fn execute_plan(
                                 step_id: step.id.clone(),
                                 success: false,
                                 output: None,
-                                error: last_error.map(|e| e.to_string()),
+                                error: Some(e.to_string()),
                                 duration_secs: duration,
                                 retries: attempt - 1,
                             });
@@ -485,7 +482,7 @@ async fn check_preconditions(
             Precondition::Any { conditions } => {
                 let mut any_passed = false;
                 for cond in conditions {
-                    if Box::pin(check_preconditions(&[cond.clone()], state))
+                    if Box::pin(check_preconditions(std::slice::from_ref(cond), state))
                         .await
                         .is_ok()
                     {
@@ -537,7 +534,10 @@ fn apply_postconditions(
             Postcondition::Assert { condition, message } => {
                 let temp_state: HashMap<String, serde_json::Value> = state.clone();
                 tokio::runtime::Handle::current()
-                    .block_on(check_preconditions(&[condition.clone()], &temp_state))
+                    .block_on(check_preconditions(
+                        std::slice::from_ref(condition),
+                        &temp_state,
+                    ))
                     .map_err(|_| SkillError::PostconditionFailed(message.clone()))?;
             }
         }
@@ -600,6 +600,7 @@ fn get_json_path(value: &serde_json::Value, path: &str) -> Option<serde_json::Va
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::plan::PlanStep;
     use crate::schema::ParameterSchema;
     use crate::schema::SkillSchema;
     use crate::skill::{Skill, SkillContext};

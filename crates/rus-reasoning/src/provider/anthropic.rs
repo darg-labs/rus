@@ -2,17 +2,16 @@
 
 use super::{
     ChatMessage, ContentBlock, FinishReason, LlmConfig, LlmProvider, LlmRequest, LlmResponse,
-    MessageContent, MessageRole, StreamChunk, StreamDelta, TokenUsage, ToolChoice,
+    MessageContent, MessageRole, StreamChunk, TokenUsage, ToolChoice,
 };
 use crate::error::{ReasoningError, ReasoningResult};
-use crate::tools::ToolDefinition;
 use async_trait::async_trait;
 use reqwest::Client;
 use serde::{Deserialize, Serialize};
 use std::pin::Pin;
 use std::time::Duration;
 use tokio_stream::Stream;
-use tracing::{debug, warn};
+use tracing::debug;
 
 /// Anthropic Claude API provider.
 pub struct AnthropicProvider {
@@ -147,6 +146,7 @@ impl AnthropicProvider {
     }
 
     /// Convert Anthropic response to our format.
+    #[allow(clippy::wrong_self_convention)]
     fn from_api_response(&self, response: AnthropicResponse) -> LlmResponse {
         let content = self.convert_response_content(&response.content);
 
@@ -383,6 +383,7 @@ enum AnthropicToolChoice {
 
 #[derive(Debug, Deserialize)]
 struct AnthropicResponse {
+    #[allow(dead_code)]
     id: String,
     model: String,
     content: Vec<AnthropicContentBlock>,
@@ -399,6 +400,7 @@ struct AnthropicUsage {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::tools::ToolDefinition;
 
     #[test]
     fn test_config_creation() {

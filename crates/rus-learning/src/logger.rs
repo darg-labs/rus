@@ -11,7 +11,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Instant;
 use tokio::sync::mpsc;
-use tracing::{debug, info, warn};
+use tracing::{debug, info};
 use uuid::Uuid;
 
 /// Configuration for the experience logger.
@@ -94,6 +94,7 @@ struct OperationTracker {
     start_time: Instant,
 
     /// Associated episode ID.
+    #[allow(dead_code)]
     episode_id: Option<EpisodeId>,
 }
 
@@ -179,9 +180,10 @@ impl ExperienceLogger {
 
     /// End an episode.
     pub async fn end_episode(&self, id: &EpisodeId, status: EpisodeStatus) -> LearningResult<()> {
-        let mut episodes = self.active_episodes.write();
+        // Release the map lock before awaiting the store.
+        let removed = self.active_episodes.write().remove(id);
 
-        if let Some(mut episode) = episodes.remove(id) {
+        if let Some(mut episode) = removed {
             episode.complete(status);
 
             // Store if we have a store
@@ -406,7 +408,7 @@ impl ExperienceLogger {
         user_input: Option<&str>,
     ) -> LearningResult<()> {
         let input = if self.config.redact_sensitive {
-            user_input.map(|s| "[REDACTED]".to_string())
+            user_input.map(|_s| "[REDACTED]".to_string())
         } else {
             user_input.map(|s| s.to_string())
         };

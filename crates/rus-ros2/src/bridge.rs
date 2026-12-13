@@ -6,17 +6,16 @@
 //! - Routes topics between internal bus and ROS 2
 //! - Exposes services and actions
 
-use crate::lifecycle::{LifecycleCallbacks, LifecycleNode, LifecycleState};
+use crate::lifecycle::{LifecycleNode, LifecycleState};
 use crate::node::{NodeHandle, NodeOptions};
 use crate::topic_bridge::{TopicBridgeConfig, TopicBridgeManager};
-use crate::{Ros2Error, Ros2Result};
-use async_trait::async_trait;
+use crate::Ros2Result;
 use parking_lot::RwLock;
 use rus_bus::TopicRegistry;
 use rus_health::HealthMonitor;
 use std::sync::Arc;
 use tokio_util::sync::CancellationToken;
-use tracing::{debug, error, info, warn};
+use tracing::{info, warn};
 
 /// Configuration for the ROS 2 bridge.
 #[derive(Debug, Clone)]
@@ -98,7 +97,9 @@ pub struct Ros2Bridge {
     node: Option<NodeHandle>,
     lifecycle: Arc<LifecycleNode>,
     topic_manager: TopicBridgeManager,
+    #[allow(dead_code)]
     topic_registry: Arc<TopicRegistry>,
+    #[allow(dead_code)]
     health_monitor: Arc<HealthMonitor>,
     cancel_token: CancellationToken,
 }

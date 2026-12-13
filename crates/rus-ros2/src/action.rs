@@ -8,11 +8,10 @@ use crate::{Ros2Error, Ros2Result};
 use async_trait::async_trait;
 use dashmap::DashMap;
 use parking_lot::RwLock;
-use serde::{de::DeserializeOwned, Serialize};
 use std::sync::Arc;
-use tokio::sync::{broadcast, mpsc, oneshot};
+use tokio::sync::broadcast;
 use tokio_util::sync::CancellationToken;
-use tracing::{debug, error, info, warn};
+use tracing::info;
 use uuid::Uuid;
 
 /// Goal ID type.
@@ -564,13 +563,11 @@ mod tests {
         // Collect some feedback
         let mut feedbacks = Vec::new();
         for _ in 0..3 {
-            if let Ok(fb) =
+            if let Ok(Ok(fb)) =
                 tokio::time::timeout(tokio::time::Duration::from_millis(100), feedback_rx.recv())
                     .await
             {
-                if let Ok(fb) = fb {
-                    feedbacks.push(fb);
-                }
+                feedbacks.push(fb);
             }
         }
 

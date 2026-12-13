@@ -2,7 +2,6 @@
 
 use crate::priority::set_thread_priority;
 use crate::PoolConfig;
-use parking_lot::Mutex;
 use rus_core::ExecutorAffinity;
 use std::future::Future;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
@@ -224,9 +223,9 @@ mod tests {
             tokio::time::sleep(Duration::from_millis(100)).await;
         });
 
-        // Task should be active
+        // The task may or may not still be active here (it can complete
+        // early), so there is nothing meaningful to assert yet.
         std::thread::sleep(Duration::from_millis(10));
-        assert!(handle.active_tasks() >= 0); // May have completed already
 
         // Wait for completion
         std::thread::sleep(Duration::from_millis(150));

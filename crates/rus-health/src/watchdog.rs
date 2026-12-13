@@ -4,7 +4,7 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tokio::sync::Notify;
-use tracing::{error, warn};
+use tracing::error;
 
 /// Handle for kicking the watchdog from component code.
 #[derive(Clone)]

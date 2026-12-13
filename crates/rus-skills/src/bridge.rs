@@ -4,7 +4,6 @@
 
 use crate::error::SkillError;
 use crate::manager::SkillManager;
-use crate::skill::BoxedSkill;
 use crate::types::ExecutionOptions;
 use rus_ros2::action::{ActionConfig, ActionHandler, ActionManager, GoalHandle, GoalPolicy};
 use rus_ros2::Ros2Result;

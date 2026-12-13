@@ -102,7 +102,7 @@ impl MaPpo {
                 values.push(v);
                 cost_values.push(cv);
             }
-            if shield.map_or(true, |sh| sh.is_joint_safe(env, &actions)) {
+            if shield.is_none_or(|sh| sh.is_joint_safe(env, &actions)) {
                 return Ok((actions, log_probs, values, cost_values));
             }
         }
@@ -113,6 +113,7 @@ impl MaPpo {
                 if !per_agent_allowed[0][a0] {
                     continue;
                 }
+                #[allow(clippy::needless_range_loop)]
                 for a1 in 0..n_actions {
                     if !per_agent_allowed[1][a1] {
                         continue;

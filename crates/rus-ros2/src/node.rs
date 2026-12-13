@@ -3,8 +3,7 @@
 //! Provides a node handle for ROS 2 operations.
 
 use crate::qos::QosProfile;
-use crate::{Ros2Error, Ros2Result};
-use std::sync::Arc;
+use crate::Ros2Result;
 
 /// Node configuration options.
 #[derive(Debug, Clone)]
@@ -183,6 +182,7 @@ impl std::fmt::Debug for NodeHandle {
 #[cfg(feature = "stub")]
 pub struct StubPublisher<T> {
     topic: String,
+    #[allow(dead_code)]
     qos: QosProfile,
     _marker: std::marker::PhantomData<T>,
 }
@@ -205,6 +205,7 @@ impl<T> StubPublisher<T> {
 #[cfg(feature = "stub")]
 pub struct StubSubscription<T> {
     topic: String,
+    #[allow(dead_code)]
     qos: QosProfile,
     _marker: std::marker::PhantomData<T>,
 }

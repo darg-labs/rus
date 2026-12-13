@@ -225,9 +225,16 @@ fn test_param_value_types() {
 
     // Double
     server
-        .declare("double_param", ParameterValue::Double(std::f64::consts::PI), None)
+        .declare(
+            "double_param",
+            ParameterValue::Double(std::f64::consts::PI),
+            None,
+        )
         .unwrap();
-    assert!((server.get("double_param").unwrap().as_double().unwrap() - std::f64::consts::PI).abs() < 0.001);
+    assert!(
+        (server.get("double_param").unwrap().as_double().unwrap() - std::f64::consts::PI).abs()
+            < 0.001
+    );
 
     // String
     server

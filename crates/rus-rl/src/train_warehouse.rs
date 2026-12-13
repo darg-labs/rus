@@ -73,7 +73,7 @@ pub fn train_warehouse_dqn(
         let mut violations: u32 = 0;
         let mut interventions: u32 = 0;
         let mut steps: u32 = 0;
-        let mut delivered = false;
+        let delivered;
 
         loop {
             let state_key = env.state_key();

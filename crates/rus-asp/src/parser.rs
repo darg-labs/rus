@@ -3,9 +3,7 @@
 //! Parses answer sets from Clingo's output format into structured data.
 
 use crate::error::{AspError, AspResult};
-use regex::Regex;
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
 
 /// A parsed atom from an answer set.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -44,10 +42,9 @@ impl Atom {
         let s = s.trim();
 
         // Check for negation
-        let (negated, s) = if s.starts_with('-') {
-            (true, &s[1..])
-        } else {
-            (false, s)
+        let (negated, s) = match s.strip_prefix('-') {
+            Some(rest) => (true, rest),
+            None => (false, s),
         };
 
         // Find predicate name and arguments
@@ -130,6 +127,7 @@ impl Atom {
     }
 
     /// Format as string.
+    #[allow(clippy::inherent_to_string)]
     pub fn to_string(&self) -> String {
         if self.arguments.is_empty() {
             if self.negated {
@@ -326,7 +324,7 @@ impl AnswerSetParser {
     fn parse_answer_number(&self, line: &str) -> AspResult<u32> {
         line.split(':')
             .nth(1)
-            .and_then(|s| s.trim().split_whitespace().next())
+            .and_then(|s| s.split_whitespace().next())
             .and_then(|tok| tok.parse().ok())
             .ok_or_else(|| AspError::parse_error(format!("Invalid answer number: {}", line)))
     }

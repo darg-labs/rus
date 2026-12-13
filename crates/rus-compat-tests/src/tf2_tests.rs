@@ -175,10 +175,7 @@ fn test_tf_buffer_capacity() {
             "odom",
             "base",
             Transform::from_xy_yaw(i as f64, 0.0, 0.0),
-            Timestamp {
-                sec: i as i32,
-                nanosec: 0,
-            },
+            Timestamp { sec: i, nanosec: 0 },
         ));
     }
 

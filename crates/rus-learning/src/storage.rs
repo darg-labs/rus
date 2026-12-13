@@ -407,12 +407,9 @@ impl EpisodeStore {
     /// Run cleanup to enforce limits.
     pub async fn cleanup(&self) -> LearningResult<usize> {
         let mut deleted = 0;
-        let index = self.index.read();
-
-        // Check age limit
+        // Check age limit (scope the read guard so it is not held across await)
         let cutoff = Utc::now() - self.config.max_age;
-        let old_episodes = index.older_than(cutoff);
-        drop(index);
+        let old_episodes = self.index.read().older_than(cutoff);
 
         for id in old_episodes {
             if let Err(e) = self.delete(&id).await {

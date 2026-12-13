@@ -8,10 +8,10 @@ use parking_lot::RwLock;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::HashMap;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::sync::Arc;
 use tokio::fs;
-use tracing::{debug, info, warn};
+use tracing::info;
 
 /// Model version identifier.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -321,6 +321,7 @@ pub struct ShadowMode {
     shadow_model: ModelArtifact,
 
     /// Production model.
+    #[allow(dead_code)]
     production_model: ModelArtifact,
 
     /// Start timestamp.
@@ -375,8 +376,7 @@ impl ShadowMode {
     pub fn is_active(&self) -> bool {
         let elapsed = Utc::now() - self.started_at;
         elapsed
-            < chrono::Duration::from_std(self.config.max_duration)
-                .unwrap_or(chrono::Duration::max_value())
+            < chrono::Duration::from_std(self.config.max_duration).unwrap_or(chrono::Duration::MAX)
     }
 
     /// Record a comparison.
@@ -451,6 +451,7 @@ pub struct ShadowStatistics {
 /// Model registry for managing model artifacts.
 pub struct ModelRegistry {
     /// Base path for model storage.
+    #[allow(dead_code)]
     base_path: PathBuf,
 
     /// Registered models by name.

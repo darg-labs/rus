@@ -844,7 +844,7 @@ impl<'de> Deserialize<'de> for Pred {
                     .collect();
                 match parts.split_first() {
                     None => Err(serde::de::Error::custom("empty predicate array")),
-                    Some((functor, args)) if args.is_empty() => Ok(Pred(functor.clone())),
+                    Some((functor, [])) => Ok(Pred(functor.clone())),
                     Some((functor, args)) => Ok(Pred(format!("{}({})", functor, args.join(", ")))),
                 }
             }

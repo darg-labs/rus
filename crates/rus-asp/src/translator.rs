@@ -9,7 +9,7 @@ use crate::problem::PlanningProblem;
 use rus_skills::plan::{Plan, PlanStep, Postcondition, Precondition};
 use rus_skills::types::SafetyLevel;
 use std::collections::HashMap;
-use tracing::{debug, warn};
+use tracing::debug;
 
 /// Translator for converting answer sets to plans.
 pub struct PlanTranslator {

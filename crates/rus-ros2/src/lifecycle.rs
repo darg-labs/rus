@@ -29,14 +29,15 @@ use async_trait::async_trait;
 use parking_lot::RwLock;
 use rus_core::ComponentState;
 use serde::{Deserialize, Serialize};
-use std::sync::Arc;
-use tracing::{debug, info, warn};
+use tracing::{info, warn};
 
 /// ROS 2 lifecycle state (matches lifecycle_msgs/msg/State).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[repr(u8)]
+#[derive(Default)]
 pub enum LifecycleState {
     /// Initial state after creation.
+    #[default]
     Unknown = 0,
     /// Node is unconfigured.
     Unconfigured = 1,
@@ -58,12 +59,6 @@ pub enum LifecycleState {
     Deactivating = 14,
     /// Error during transition.
     ErrorProcessing = 15,
-}
-
-impl Default for LifecycleState {
-    fn default() -> Self {
-        Self::Unknown
-    }
 }
 
 impl std::fmt::Display for LifecycleState {
@@ -216,6 +211,15 @@ impl LifecycleNode {
         }
     }
 
+    /// Put callbacks taken for a transition back, unless new ones were set
+    /// in the meantime.
+    fn restore_callbacks(&self, callbacks: Option<Box<dyn LifecycleCallbacks>>) {
+        let mut slot = self.callbacks.write();
+        if slot.is_none() {
+            *slot = callbacks;
+        }
+    }
+
     /// Set the callbacks for lifecycle transitions.
     pub fn set_callbacks(&self, callbacks: Box<dyn LifecycleCallbacks>) {
         *self.callbacks.write() = Some(callbacks);
@@ -327,9 +331,11 @@ impl LifecycleNode {
         *self.state.write() = transient_state;
 
         // Call callback
+        // Take the callbacks out of the lock so no guard is held across
+        // `.await`; they are put back once the transition completes.
+        let mut callbacks = self.callbacks.write().take();
         let callback_result = {
-            let mut callbacks = self.callbacks.write();
-            if let Some(ref mut cb) = *callbacks {
+            if let Some(ref mut cb) = callbacks {
                 match transition {
                     LifecycleTransition::Configure => cb.on_configure().await,
                     LifecycleTransition::Cleanup => cb.on_cleanup().await,
@@ -359,12 +365,14 @@ impl LifecycleNode {
             },
             Err(e) => {
                 // Notify error callback
-                if let Some(ref mut cb) = *self.callbacks.write() {
+                if let Some(ref mut cb) = callbacks {
                     let _ = cb.on_error(&e.to_string()).await;
                 }
+                self.restore_callbacks(callbacks);
                 return Err(e);
             }
         };
+        self.restore_callbacks(callbacks);
 
         *self.state.write() = new_state;
         Ok(new_state)
@@ -424,6 +432,7 @@ impl std::fmt::Debug for LifecycleNode {
 mod tests {
     use super::*;
 
+    #[allow(dead_code)]
     struct TestCallbacks {
         configure_called: bool,
         activate_called: bool,

@@ -10,7 +10,7 @@ use dashmap::DashMap;
 use parking_lot::RwLock;
 use std::sync::Arc;
 use std::time::Duration;
-use tracing::{debug, info, warn};
+use tracing::info;
 
 /// Direction of topic bridging.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

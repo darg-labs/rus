@@ -454,7 +454,6 @@ impl Default for AspEncoder {
 mod tests {
     use super::*;
     use crate::domain::{Action, Fluent};
-    use crate::problem::Goal;
 
     fn create_test_domain() -> Domain {
         Domain::new("test")

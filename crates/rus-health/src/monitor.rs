@@ -84,6 +84,7 @@ impl ComponentHealth {
 pub struct HealthMonitor {
     config: HealthConfig,
     components: DashMap<String, Arc<RwLock<ComponentHealth>>>,
+    #[allow(clippy::type_complexity)]
     failure_callback: RwLock<Option<Box<dyn Fn(&str, FailureAction) + Send + Sync>>>,
 }
 

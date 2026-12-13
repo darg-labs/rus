@@ -134,10 +134,8 @@ mod tests {
         // Collect feedback
         let mut feedbacks = Vec::new();
         for _ in 0..4 {
-            if let Ok(fb) = tokio::time::timeout(Duration::from_millis(200), rx.recv()).await {
-                if let Ok(fb) = fb {
-                    feedbacks.push(fb);
-                }
+            if let Ok(Ok(fb)) = tokio::time::timeout(Duration::from_millis(200), rx.recv()).await {
+                feedbacks.push(fb);
             }
         }
 

@@ -210,6 +210,7 @@ impl OllamaProvider {
     }
 
     /// Convert an OpenAI response into our `LlmResponse`.
+    #[allow(clippy::wrong_self_convention)]
     fn from_api_response(&self, response: OpenAiResponse) -> ReasoningResult<LlmResponse> {
         let choice =
             response.choices.into_iter().next().ok_or_else(|| {

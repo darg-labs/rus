@@ -166,7 +166,7 @@ impl SkillMetadata {
 }
 
 /// Execution options for skill invocation.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct ExecutionOptions {
     /// Override the default timeout.
     pub timeout: Option<std::time::Duration>,
@@ -185,19 +185,6 @@ pub struct ExecutionOptions {
 
     /// Request ID for tracing.
     pub request_id: Option<String>,
-}
-
-impl Default for ExecutionOptions {
-    fn default() -> Self {
-        Self {
-            timeout: None,
-            skip_confirmation: false,
-            authorization_token: None,
-            dry_run: false,
-            priority: 0,
-            request_id: None,
-        }
-    }
 }
 
 impl ExecutionOptions {

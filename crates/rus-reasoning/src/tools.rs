@@ -76,7 +76,7 @@ impl ToolCall {
     /// Validate arguments against a schema.
     pub fn validate(&self, schema: &ToolDefinition) -> ReasoningResult<()> {
         // Basic validation - check required fields exist
-        if let Some(properties) = schema.parameters.get("properties") {
+        if let Some(_properties) = schema.parameters.get("properties") {
             if let Some(required) = schema.parameters.get("required") {
                 if let Some(required_arr) = required.as_array() {
                     for req in required_arr {
@@ -168,7 +168,7 @@ impl ToolRegistry {
         let tools = manager
             .list_schemas()
             .iter()
-            .map(|schema| ToolDefinition::from_skill_schema(schema))
+            .map(ToolDefinition::from_skill_schema)
             .collect();
 
         Self { tools }

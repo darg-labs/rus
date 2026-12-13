@@ -116,8 +116,10 @@ pub struct ActionInfo {
 /// Goal status values (matches ROS 2 action_msgs/msg/GoalStatus).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[repr(u8)]
+#[derive(Default)]
 pub enum GoalStatus {
     /// Unknown status.
+    #[default]
     Unknown = 0,
     /// Goal accepted but not yet executing.
     Accepted = 1,
@@ -131,12 +133,6 @@ pub enum GoalStatus {
     Canceled = 5,
     /// Goal was aborted.
     Aborted = 6,
-}
-
-impl Default for GoalStatus {
-    fn default() -> Self {
-        Self::Unknown
-    }
 }
 
 impl std::fmt::Display for GoalStatus {

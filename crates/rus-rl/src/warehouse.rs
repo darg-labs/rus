@@ -450,8 +450,8 @@ impl WarehouseRL {
                 let mut next = state.clone();
                 let _ = next.step(a);
                 let key = next.state_key();
-                if !seen.contains_key(&key) {
-                    seen.insert(key, next.clone());
+                if let std::collections::hash_map::Entry::Vacant(e) = seen.entry(key) {
+                    e.insert(next.clone());
                     q.push_back(next);
                 }
             }

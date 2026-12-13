@@ -25,6 +25,7 @@ pub struct MockProvider {
     simulate_tool_calls: bool,
 
     /// Tool call responses.
+    #[allow(dead_code)]
     tool_responses: Arc<Mutex<Vec<ToolCall>>>,
 }
 

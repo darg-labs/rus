@@ -9,7 +9,7 @@
 //!
 //! ## Joint safety constraints
 //!
-//! * **Per-agent** (handled by a single-agent [`KShield`]): no entering
+//! * **Per-agent** (handled by a single-agent [`KShield`](crate::shield_k::KShield)): no entering
 //!   hazards; no running battery to zero outside the depot. Each agent's
 //!   shield is synthesized on a single-agent abstraction.
 //! * **Joint** (handled by [`crate::multi_shield::MultiShield`]): no two
@@ -22,7 +22,7 @@
 //! shield enumerates ~10⁴ states) and matches how a fielded system would
 //! actually run.
 
-use crate::warehouse::{Package, PkgState, WAction, WarehouseConfig, WarehouseRL};
+use crate::warehouse::{Package, PkgState, WAction, WarehouseConfig};
 use std::collections::HashSet;
 
 /// Configuration of a multi-agent warehouse instance.
@@ -145,7 +145,7 @@ impl MultiWarehouseRL {
     /// Per-robot observation: same factoring as the single-agent env's
     /// observation (x one-hot + y one-hot + carrying + per-pkg state +
     /// battery), then append the OTHER robots' (x, y) tuples (normalized to
-    /// [0,1]) so each agent can see opponents for collision avoidance.
+    /// \[0,1\]) so each agent can see opponents for collision avoidance.
     pub fn obs_dim(&self) -> usize {
         let n = self.cfg.n as usize;
         let p = self.cfg.packages.len();

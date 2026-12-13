@@ -24,17 +24,14 @@
 //! ```
 
 use crate::domain::Domain;
-use crate::encoder::AspEncoder;
 use crate::error::{AspError, AspResult};
-use crate::parser::AnswerSet;
-use crate::problem::{Goal, InitialState, PlanningProblem};
+use crate::problem::{Goal, PlanningProblem};
 use crate::solver::{AspSolver, SolverConfig, SolverResult};
 use crate::translator::PlanTranslator;
 use rus_skills::plan::Plan;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
-use std::sync::Arc;
-use tracing::{debug, info, warn};
+use tracing::{debug, info};
 
 /// Configuration for the hybrid planner.
 #[derive(Debug, Clone)]
@@ -311,9 +308,7 @@ impl HybridPlanner {
         };
 
         // Translate to plan
-        let answer_set = solver_result
-            .best_answer()
-            .ok_or_else(|| AspError::NoAnswerSets)?;
+        let answer_set = solver_result.best_answer().ok_or(AspError::NoAnswerSets)?;
 
         let plan = self
             .translator

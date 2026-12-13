@@ -382,11 +382,9 @@ impl AuditLog {
         let reader = BufReader::new(file);
 
         let mut last_hash = None;
-        for line in reader.lines() {
-            if let Ok(line) = line {
-                if let Ok(entry) = serde_json::from_str::<AuditEntry>(&line) {
-                    last_hash = entry.hash;
-                }
+        for line in reader.lines().map_while(Result::ok) {
+            if let Ok(entry) = serde_json::from_str::<AuditEntry>(&line) {
+                last_hash = entry.hash;
             }
         }
 

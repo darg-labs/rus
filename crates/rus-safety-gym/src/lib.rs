@@ -6,7 +6,7 @@
 //! Calling Python from Rust requires a live Python interpreter; PyO3's
 //! `auto-initialize` feature spins one up on first use. The bridge exposes a
 //! [`GymnasiumEnv`] that wraps any `gymnasium.Env` instance and a
-//! [`CmdpEnv`] view that also surfaces the per-step **cost** signal that
+//! [`CmdpStep`] whose `cost` field surfaces the per-step **cost** signal that
 //! Safety-Gymnasium puts into the step `info` dict under the key `"cost"`.
 //! Vanilla Gymnasium envs (which have no cost) simply report `cost = 0.0`.
 //!

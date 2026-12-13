@@ -4,10 +4,8 @@
 
 use crate::{Ros2Error, Ros2Result};
 use dashmap::DashMap;
-use parking_lot::RwLock;
 use serde::{Deserialize, Serialize};
-use std::sync::Arc;
-use tracing::{debug, info, warn};
+use tracing::{debug, info};
 
 /// Parameter value types (matches ROS 2 parameter types).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -397,12 +395,13 @@ impl std::fmt::Debug for ParameterServer {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::sync::Arc;
 
     #[test]
     fn test_parameter_value_types() {
         assert_eq!(ParameterValue::Bool(true).type_name(), "bool");
         assert_eq!(ParameterValue::Integer(42).type_name(), "integer");
-        assert_eq!(ParameterValue::Double(3.14).type_name(), "double");
+        assert_eq!(ParameterValue::Double(2.5).type_name(), "double");
         assert_eq!(ParameterValue::String("test".into()).type_name(), "string");
     }
 

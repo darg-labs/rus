@@ -6,11 +6,9 @@
 use crate::error::{SecurityError, SecurityResult};
 use dashmap::DashMap;
 use secrecy::{ExposeSecret, SecretString};
-use serde::{Deserialize, Serialize};
-use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tracing::{debug, warn};
-use zeroize::{Zeroize, ZeroizeOnDrop};
+use zeroize::ZeroizeOnDrop;
 
 /// A secret value that is zeroized on drop.
 #[derive(Clone, ZeroizeOnDrop)]
@@ -204,7 +202,7 @@ impl SecretStore {
 
     /// Remove a secret.
     pub fn remove(&self, name: &str) -> bool {
-        if let Some((_, mut secret)) = self.secrets.remove(name) {
+        if let Some((_, _secret)) = self.secrets.remove(name) {
             // Zeroize happens on drop, but we can force it
             debug!(secret_name = %name, "Removed secret");
             true

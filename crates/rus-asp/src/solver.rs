@@ -44,7 +44,7 @@ pub struct SolverConfig {
     /// model found so far (for optimization) rather than being killed. Because
     /// the solver only ever emits constraint-satisfying answer sets, an anytime
     /// result is always a *valid* (if possibly suboptimal) plan. This is the
-    /// real-time / bounded-time guarantee. Distinct from [`timeout_secs`], which
+    /// real-time / bounded-time guarantee. Distinct from [`timeout_secs`](Self::timeout_secs), which
     /// is the hard tokio kill backstop.
     pub time_limit_secs: Option<u64>,
 }

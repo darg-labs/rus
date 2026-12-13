@@ -453,6 +453,12 @@ impl PlanningProblem {
     }
 }
 
+impl Default for PlanningProblem {
+    fn default() -> Self {
+        Self::new("unnamed")
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -548,11 +554,5 @@ mod tests {
         assert_eq!(simplified.goals.len(), 1);
         assert_eq!(simplified.constraints.len(), 1);
         assert!(simplified.temporal_constraints.is_empty());
-    }
-}
-
-impl Default for PlanningProblem {
-    fn default() -> Self {
-        Self::new("unnamed")
     }
 }

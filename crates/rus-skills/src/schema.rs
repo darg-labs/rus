@@ -9,6 +9,7 @@ use std::collections::HashMap;
 /// Parameter type for skill inputs/outputs.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[derive(Default)]
 pub enum ParameterType {
     /// String value.
     String,
@@ -34,13 +35,8 @@ pub enum ParameterType {
         values: Vec<String>,
     },
     /// Any JSON value.
+    #[default]
     Any,
-}
-
-impl Default for ParameterType {
-    fn default() -> Self {
-        Self::Any
-    }
 }
 
 impl ParameterType {
@@ -360,10 +356,8 @@ impl SkillSchema {
 
         // Check required parameters
         for param in &self.inputs {
-            if param.required && !obj.contains_key(&param.name) {
-                if param.default.is_none() {
-                    return Err(format!("Missing required parameter: {}", param.name));
-                }
+            if param.required && !obj.contains_key(&param.name) && param.default.is_none() {
+                return Err(format!("Missing required parameter: {}", param.name));
             }
         }
 

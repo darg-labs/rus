@@ -1,6 +1,6 @@
 //! Domain-checked grounding of LLM-synthesized planning problems.
 //!
-//! When an LLM emits a [`ProblemGenerationSchema`](crate::hybrid::ProblemGenerationSchema),
+//! When an LLM emits a [`crate::hybrid::ProblemGenerationSchema`],
 //! the predicates it references (in goals and the initial state) and the actions
 //! it prefers are only *guesses* at the domain's vocabulary. Feeding an
 //! ungrounded schema to the solver produces silent failures: unknown predicates
@@ -276,7 +276,7 @@ impl Domain {
                         ),
                     });
                 }
-            } else if actions.get(pred.name.as_str()).is_some() {
+            } else if actions.contains_key(pred.name.as_str()) {
                 // Action references are unusual inside denial bodies but
                 // tolerated (could be a step occurrence). No error.
             } else {
@@ -554,7 +554,7 @@ fn closest<'a>(name: &str, candidates: impl Iterator<Item = &'a str>) -> Option<
     let mut best: Option<(usize, &str)> = None;
     for cand in candidates {
         let d = levenshtein(name, cand);
-        if best.map_or(true, |(bd, _)| d < bd) {
+        if best.is_none_or(|(bd, _)| d < bd) {
             best = Some((d, cand));
         }
     }

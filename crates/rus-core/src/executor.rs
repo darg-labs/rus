@@ -6,7 +6,7 @@ use std::time::Duration;
 ///
 /// Each component declares which executor pool it should run on. The runtime
 /// uses this to schedule callbacks with appropriate priority and resources.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum ExecutorAffinity {
     /// Real-time control loops.
     ///
@@ -30,6 +30,7 @@ pub enum ExecutorAffinity {
     /// - Threads: 2 (default)
     /// - Deadline: none
     /// - Use for: Path planning, LLM calls, skill execution
+    #[default]
     Cognitive,
 
     /// Background learning tasks.
@@ -47,12 +48,6 @@ pub enum ExecutorAffinity {
     /// - Deadline: none
     /// - Use for: DDS I/O, serialization (internal use only)
     RosBridge,
-}
-
-impl Default for ExecutorAffinity {
-    fn default() -> Self {
-        Self::Cognitive
-    }
 }
 
 impl ExecutorAffinity {
