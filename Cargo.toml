@@ -20,6 +20,7 @@ members = [
     "crates/rus-safety-gym",
     "crates/rus-learning",
     "crates/rus-compat-tests",
+    "crates/rus-skillworld",
 ]
 
 [workspace.package]
@@ -87,4 +88,5 @@ rus-neuroplan = { path = "crates/rus-neuroplan" }
 rus-rl = { path = "crates/rus-rl" }
 rus-learning = { path = "crates/rus-learning" }
 rus-runtime = { path = "crates/rus-runtime" }
+rus-skillworld = { path = "crates/rus-skillworld" }
 

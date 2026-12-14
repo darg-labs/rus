@@ -1,0 +1,23 @@
+[package]
+name = "rus-skillworld"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Deterministic symbolic skill world (GROUND blocksworld + warehouse) with exact subgoal verification, seeded task generators and an optimal planner"
+keywords = ["planning", "reinforcement-learning", "symbolic", "neurosymbolic", "gymnasium"]
+categories = ["algorithms", "science", "simulation"]
+readme = "README.md"
+publish = false
+
+# No runtime dependencies on purpose: the Python wheel (crates/rus-gym) links
+# this crate, and it must not pull in the solver/LLM stack.
+[dependencies]
+
+[dev-dependencies]
+# The ASP conformance test (tests/asp_conformance.rs) checks the native step
+# function against the GROUND answer-set domains with Clingo.
+rus-asp.workspace = true
+rus-bench = { path = "../rus-bench" }
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
