@@ -50,3 +50,64 @@ jobs:
 
       - name: cargo build --workspace
         run: cargo build --workspace
+
+  # The Gymnasium package (crates/rus-gym) is outside the Cargo workspace, so
+  # it gets its own fmt/clippy here, and is installed the way users install it.
+  gym:
+    name: Gymnasium env (Python ${{ matrix.python }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: echo "PYO3_PYTHON=$(which python)" >> "$GITHUB_ENV"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: crates/rus-gym -> target
+      - name: fmt + clippy (rus-gym)
+        run: |
+          cargo fmt --manifest-path crates/rus-gym/Cargo.toml -- --check
+          cargo clippy --manifest-path crates/rus-gym/Cargo.toml --all-targets --locked -- -D warnings
+      - name: pip install ./crates/rus-gym (fresh venv)
+        run: |
+          python -m venv .venv
+          . .venv/bin/activate
+          pip install ./crates/rus-gym pytest
+      - name: check_env, determinism, golden trajectories, README quickstart
+        run: |
+          . .venv/bin/activate
+          python -m pytest -q crates/rus-gym/python/tests
+      - name: quickstart and benchmark smoke run
+        run: |
+          . .venv/bin/activate
+          python examples/python/quickstart.py
+          python crates/rus-gym/python/benchmark.py --seeds 2 --out-dir "$RUNNER_TEMP/bench"
+
+  # The native step function must agree with the GROUND answer-set domains.
+  skillworld-asp:
+    name: skill world vs Clingo (ASP conformance)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install clingo
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: asp
+      - name: cargo test -p rus-skillworld --test asp_conformance
+        env:
+          RUS_REQUIRE_CLINGO: "1"
+          CLINGO_PATH: ${{ github.workspace }}/tools/clingo
+          RUS_CLINGO_PYTHON: python
+        run: cargo test -p rus-skillworld --test asp_conformance -- --nocapture
