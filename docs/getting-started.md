@@ -28,7 +28,7 @@ brew install openssl pkg-config
 ### From source
 
 ```bash
-git clone https://github.com/example/rus.git
+git clone https://github.com/skelf-labs/rus.git
 cd rus
 cargo build --release
 ```

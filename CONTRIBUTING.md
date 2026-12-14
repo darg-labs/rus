@@ -17,7 +17,7 @@ Be respectful, inclusive, and constructive. We're building safety-critical robot
 ### Setup
 
 ```bash
-git clone https://github.com/example/rus.git
+git clone https://github.com/skelf-labs/rus.git
 cd rus
 cargo build
 cargo test

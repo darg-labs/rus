@@ -3,7 +3,7 @@
 [![Crates.io](https://img.shields.io/crates/v/rus-safety-gym.svg)](https://crates.io/crates/rus-safety-gym)
 [![Docs.rs](https://docs.rs/rus-safety-gym/badge.svg)](https://docs.rs/rus-safety-gym)
 [![CI](https://github.com/skelf-labs/rus/actions/workflows/ci.yml/badge.svg)](https://github.com/skelf-labs/rus/actions/workflows/ci.yml)
-[![MSRV](https://img.shields.io/badge/MSRV-1.75-orange.svg)](https://github.com/skelf-labs/rus#minimum-supported-rust-version)
+[![MSRV](https://img.shields.io/badge/MSRV-1.89-orange.svg)](https://github.com/skelf-labs/rus#minimum-supported-rust-version)
 [![License](https://img.shields.io/badge/license-MIT%2FApache--2.0-blue.svg)](#license)
 
 > **rus-safety-gym** is a thin PyO3 bridge that lets a Rust agent — typically
