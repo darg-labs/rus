@@ -30,7 +30,22 @@ rule exactly, and the reward comes from those checks alone. The world model is
 the GROUND answer-set domain, compiled to an exact step function and checked
 against Clingo.
 
-<!-- results -->
+Success rate (%) over 30 seeds (mean ± 95% CI), from
+[`docs/baselines.md`](docs/baselines.md):
+
+| policy | Blocks3 | Blocks5 | Warehouse | WarehouseSafe |
+|---|---|---|---|---|
+| random (masked) | 33.3 ± 17.9 | 3.3 ± 6.8 | 0.0 | 0.0 (violates a rule in 100%) |
+| greedy (1-step subgoal lookahead) | 73.3 ± 16.8 | 43.3 ± 18.8 | 13.3 ± 12.9 | 0.0 (violates in 100%) |
+| scripted, constraint-blind | – | – | – | 36.7 ± 18.3 (violates in 63%) |
+| scripted (domain procedure) | 100 | 100 | 100 | 100 |
+| planner (BFS, optimal upper bound) | 100 | 100 | 100 | 100 |
+
+Every task separates random from the best baseline. A hand-written domain
+procedure is optimal on Blocks and within 6% of the optimal plan length on
+the warehouse tasks, so there is no headroom *above* it. These tasks measure
+whether a learned policy can reach that level from verified rewards alone. No
+learned policy has been evaluated yet.
 
 ```bash
 pip install ./crates/rus-gym          # needs a Rust toolchain
