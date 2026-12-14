@@ -320,6 +320,10 @@ robot. Do not use these results as evidence about physical safety.
   cost.
 - **Sequential.** One skill per step, even in the warehouse, where the ASP
   domain allows concurrent robot actions. Makespan is not modelled.
+- **Centralised control.** One policy commands every robot (the planner's
+  view), so there is no PettingZoo `ParallelEnv`. A per-robot multi-agent
+  variant with joint concurrent steps would need the concurrent ASP semantics
+  and is future work.
 - **Fixed universes.** The object counts are fixed per ID, so policies do not
   transfer across sizes without re-encoding. At most 128 ground fluents per
   universe (`u128` state).
