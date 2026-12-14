@@ -25,13 +25,21 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-import gymnasium as gym
-
-import rus_gym
-from rus_gym.policies import make_policy
-from rus_gym.stats import mean_ci, paired_test
-
 HERE = Path(__file__).resolve().parent
+# Run as a script, Python puts this directory first on sys.path. It holds the
+# rus_gym *source* package, which has no compiled extension after a plain
+# `pip install`; drop it so the installed package is imported. (An editable
+# `maturin develop` install still works: it adds this directory via a .pth
+# entry further down sys.path, next to the compiled module.)
+if sys.path and Path(sys.path[0] or ".").resolve() == HERE:
+    sys.path.pop(0)
+
+import gymnasium as gym  # noqa: E402
+
+import rus_gym  # noqa: E402
+from rus_gym.policies import make_policy  # noqa: E402
+from rus_gym.stats import mean_ci, paired_test  # noqa: E402
+
 RESULTS = HERE / "results"
 
 # Shielded and constraint-blind variants only differ from their plain versions
@@ -145,7 +153,7 @@ def summarize(rows: list[dict], seeds: list[int]) -> str:
         def series(p, key, cast=float):
             return [cast(r[key]) for r in sorted(by[(task, p)], key=lambda r: r["seed"])]
 
-        if "planner" in pols:
+        if "planner" in pols and len(seeds) >= 2:  # paired tests need n >= 2
             others = [p for p in pols if p != "planner"]
             best = max(others, key=lambda p: (sum(series(p, "return")), p))
             out += ["| comparison (paired over seeds) | Δ success (pts) | Δ return | wins/ties/losses on return | p (return) |",
