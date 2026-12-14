@@ -1,0 +1,28 @@
+[package]
+name = "rus-gym"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.89"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/skelf-labs/rus"
+description = "Python (PyO3) bindings exposing the rus symbolic skill world as Gymnasium environments"
+publish = false
+
+# Not a member of the rus workspace (see `exclude` in the root Cargo.toml):
+# rus-safety-gym pins PyO3 0.22 with `auto-initialize`, and only one PyO3 can
+# link libpython in a dependency graph. This crate has its own Cargo.lock.
+[workspace]
+
+[lib]
+name = "rus_gym"
+# cdylib for the Python extension (built by maturin); rlib so `cargo clippy`
+# works. With `extension-module`, Python symbols stay unresolved, which is
+# fine for a .so and fatal for a test executable, so the Rust test harness is
+# off: the Rust logic is tested in rus-skillworld, the bindings in pytest.
+crate-type = ["cdylib", "rlib"]
+test = false
+doctest = false
+
+[dependencies]
+rus-skillworld = { path = "../rus-skillworld" }
+pyo3 = { version = "0.29", features = ["extension-module", "abi3-py310"] }

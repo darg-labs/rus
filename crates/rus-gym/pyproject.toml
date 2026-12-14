@@ -1,0 +1,32 @@
+[build-system]
+requires = ["maturin>=1.7,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "rus-gym"
+version = "0.1.0"
+description = "Gymnasium environments over the rus symbolic skill world: choose skills, get exactly verified subgoal rewards"
+readme = "README.md"
+license = "MIT OR Apache-2.0"
+requires-python = ">=3.10"
+dependencies = ["numpy", "gymnasium>=1.0"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.urls]
+Repository = "https://github.com/skelf-labs/rus"
+Documentation = "https://github.com/skelf-labs/rus/blob/main/docs/environment.md"
+
+[tool.maturin]
+# Mixed Rust/Python package: the Python package lives in python/rus_gym and the
+# compiled extension is installed as rus_gym._native. benchmark.py and the
+# tests beside the package are run from the source tree.
+python-source = "python"
+module-name = "rus_gym._native"
+features = ["pyo3/extension-module"]

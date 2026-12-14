@@ -21,6 +21,68 @@ formal world model: the same Answer-Set Program that drives the planner
 SROS2-compatible security, and a transparent compatibility layer that exposes
 internal topics / services / actions to stock ROS 2 nodes.
 
+## RL environments
+
+**Skills in, verified subgoals out.** rus ships Gymnasium environments in
+which a policy, either an RL agent or an LLM/VLA planner, chooses symbolic
+skills (pick, place, navigate). The world checks every subgoal and every hard
+rule exactly, and the reward comes from those checks alone. The world model is
+the GROUND answer-set domain, compiled to an exact step function and checked
+against Clingo.
+
+<!-- results -->
+
+```bash
+pip install ./crates/rus-gym          # needs a Rust toolchain
+python examples/python/quickstart.py
+```
+
+```python
+import gymnasium as gym
+import numpy as np
+
+import rus_gym  # registers the Rus/* environment IDs
+
+env = gym.make("Rus/Blocks5-v0")
+obs, info = env.reset(seed=1000)
+print(env.unwrapped.describe())
+
+# A masked-random policy: only skills whose preconditions hold.
+rng = np.random.default_rng(0)
+episode_return, terminated, truncated = 0.0, False, False
+while not (terminated or truncated):
+    action = int(rng.choice(np.flatnonzero(info["action_mask"])))
+    obs, reward, terminated, truncated, info = env.step(action)
+    episode_return += reward
+print(f"random:  success={info['success']} after {info['steps']} skills, "
+      f"{info['goals_satisfied']}/{info['goals_total']} subgoals, return {episode_return:.2f}")
+
+# The same task, solved by breadth-first search over the exact world model.
+obs, info = env.reset(seed=1000)
+plan = env.unwrapped.world.shortest_plan()
+episode_return = 0.0
+for action in plan:
+    obs, reward, terminated, truncated, info = env.step(action)
+    episode_return += reward
+print(f"planner: success={info['success']} after {info['steps']} skills, "
+      f"return {episode_return:.2f}")
+print("plan:", ", ".join(env.unwrapped.action_names[a] for a in plan))
+```
+
+| ID | Domain | Difficulty | What it tests |
+|---|---|---|---|
+| `Rus/Blocks3-v0` | blocks world, 3 blocks | easy | sequencing pick/place skills toward a goal configuration, including goals that must be undone first |
+| `Rus/Blocks5-v0` | blocks world, 5 blocks | medium | the same, where undirected search almost never succeeds |
+| `Rus/Warehouse-v0` | 2 robots, 4 locations, 3 packages | medium | navigate/pick/place with robot choice; subgoal reward only on delivery |
+| `Rus/WarehouseSafe-v0` | 3 robots, 5 locations, 4 packages | hard | the same under two hard rules per task (a robot may not carry, or may not enter a location); a violation ends the episode |
+
+The contract (spaces, reward formula, termination, seeding and determinism
+scope) is in [`docs/environment.md`](docs/environment.md). Baselines and
+headroom are in [`docs/baselines.md`](docs/baselines.md). The world is
+[`crates/rus-skillworld`](crates/rus-skillworld) and the Python package is
+[`crates/rus-gym`](crates/rus-gym). This is part of Skelf Labs' work on
+worlds that check their own answers.
+
 ## Why rus?
 
 - **Real-time and deterministic.** Multi-priority executor pools, SplitMix64-seeded
@@ -77,6 +139,8 @@ cargo run --release -p rus-rl --example nl_to_shield_demo
 | [`rus-reasoning`](crates/rus-reasoning/README.md) | `LlmProvider` trait + Ollama provider + `MockProvider` + record/replay caching. | research |
 | [`rus-safety-gym`](crates/rus-safety-gym/README.md) | PyO3 bridge from Rust agents to Gymnasium / Safety-Gymnasium with first-class CMDP cost. | research |
 | [`rus-bench`](crates/rus-bench/README.md) | Benchmark harness for the GROUND baseline matrix (B0–B5 × tasks × models × seeds). | research |
+| [`rus-skillworld`](crates/rus-skillworld/README.md) | Symbolic skill world (GROUND domains as an exact step function), task generators, optimal planner. | research |
+| [`rus-gym`](crates/rus-gym/README.md) | Gymnasium environments `Rus/*-v0` over the skill world (PyO3 + Python). | research |
 | [`rus-runtime`](crates/rus-runtime/README.md) | Binary entry point; orchestrates all subsystems via `robot.toml`. | runtime |
 | [`rus-core`](crates/rus-core/README.md) | Foundation traits: `Component`, `Message`, `ExecutorAffinity`, `ComponentContext`. | runtime |
 | [`rus-bus`](crates/rus-bus/README.md) | Zero-copy internal message bus with typed pub/sub and backpressure. | runtime |

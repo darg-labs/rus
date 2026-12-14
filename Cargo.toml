@@ -22,6 +22,9 @@ members = [
     "crates/rus-compat-tests",
     "crates/rus-skillworld",
 ]
+# The Python extension has its own lockfile and PyO3 version (rus-safety-gym
+# pins PyO3 0.22, and only one PyO3 may link libpython per dependency graph).
+exclude = ["crates/rus-gym"]
 
 [workspace.package]
 version = "0.1.0"
