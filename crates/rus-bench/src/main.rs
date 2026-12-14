@@ -10,9 +10,8 @@
 //! ```
 
 mod baselines;
-mod domains;
-mod metrics;
-mod tasks;
+
+use rus_bench::{domains, metrics, tasks};
 
 use baselines::{Baseline, RunCtx};
 use clap::Parser;
