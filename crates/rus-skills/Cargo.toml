@@ -27,7 +27,7 @@ uuid.workspace = true
 chrono.workspace = true
 
 # JSON Schema generation
-schemars = "0.8"
+schemars = "1.2"
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["test-util"] }
