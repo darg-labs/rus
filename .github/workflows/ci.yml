@@ -48,7 +48,11 @@ jobs:
         with:
           key: msrv
 
+      # rust-toolchain.toml pins the stable jobs to the tested toolchain;
+      # RUSTUP_TOOLCHAIN overrides it here.
       - name: cargo build --workspace
+        env:
+          RUSTUP_TOOLCHAIN: "1.89"
         run: cargo build --workspace
 
   # The Gymnasium package (crates/rus-gym) is outside the Cargo workspace, so
@@ -81,6 +85,11 @@ jobs:
           python -m venv .venv
           . .venv/bin/activate
           pip install ./crates/rus-gym pytest
+      - name: crates/rus-gym/uv.lock is current
+        run: |
+          . .venv/bin/activate
+          pip install uv==0.12.5
+          uv lock --check --project crates/rus-gym
       - name: check_env, determinism, golden trajectories, README quickstart
         run: |
           . .venv/bin/activate
@@ -100,7 +109,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install clingo
+      - run: pip install clingo==5.8.3  # pinned; the version in receipts/ci/
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
