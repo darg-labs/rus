@@ -15,6 +15,7 @@ references point at the definitions.
 - [Episode end: termination and truncation](#episode-end-termination-and-truncation)
 - [`info` keys](#info-keys)
 - [Task generation](#task-generation)
+- [Seed splits](#seed-splits)
 - [Seeding and determinism](#seeding-and-determinism)
 - [Snapshots and the planner](#snapshots-and-the-planner)
 - [Isolation and safety](#isolation-and-safety)
@@ -243,9 +244,36 @@ SplitMix64 seeded by `s`.
 
 The universe (objects, fluents, skills) is the same for every seed, so the
 spaces are fixed per ID. Seeds give a practically unlimited, reproducible
-stream of tasks. The standard benchmark split is seeds 1000–1029
-([`baselines.md`](baselines.md)); training on other seeds and evaluating on
-those is the intended protocol.
+stream of tasks. The benchmark seeds are 1000–1029
+([`baselines.md`](baselines.md)) and are sealed; see
+[Seed splits](#seed-splits).
+
+## Seed splits
+
+The seeds are split by use, and the splits are disjoint
+([`crates/rus-gym/python/rus_gym/seeds.py`](../crates/rus-gym/python/rus_gym/seeds.py)):
+
+| split | seeds | use |
+|---|---|---|
+| `DEV` | 0–999 | development: tests, examples, heuristic design, debugging, training |
+| `BENCHMARK` | 1000–1029 | **sealed**: only `benchmark.py` runs these, to produce the committed results |
+| `RESERVED` | 1030–1999 | **sealed** and never run: held back for a future benchmark version |
+| `SELECTION` | 2000–2999 | validation for learners: checkpoint, hyper-parameter and prompt selection |
+
+- **The guard.** [`test_sealed_seeds.py`](../crates/rus-gym/python/tests/test_sealed_seeds.py) parses every module of
+  the package, every test and every example, and fails if any of them other
+  than `benchmark.py` contains an integer literal in 1000–1999 or names the
+  sealed splits. It also checks that `benchmark.py`'s default seeds are exactly
+  `BENCHMARK`.
+- **For training and selection code.** Draw seeds with `seeds.dev_seeds(n)` and
+  `seeds.selection_seeds(n)`, or pass them through `seeds.check_not_sealed()`;
+  all three raise `SealedSeedError` on a sealed seed.
+- **Unseeded resets** draw the episode seed uniformly from [0, 2^63 − 1), so
+  the chance that one lands in the sealed range is about 1e-16 per episode.
+  Pass explicit `DEV` seeds to rule it out.
+- **Not yet held out:** the sealed seeds come from the same task generators
+  as the development seeds. No generator setting (scale, family or constraint
+  type) has been reserved for evaluation only.
 
 ## Seeding and determinism
 

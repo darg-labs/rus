@@ -9,6 +9,7 @@ import pytest
 from gymnasium.utils.env_checker import check_env
 
 import rus_gym
+from rus_gym import seeds
 from rus_gym.policies import POLICIES, make_policy
 
 IDS = rus_gym.ENV_IDS
@@ -205,7 +206,7 @@ def test_violation_terminates_with_penalty():
 @pytest.mark.parametrize("policy", ["scripted", "planner"])
 def test_scripted_and_planner_always_succeed(env_id, policy):
     env = gym.make(env_id)
-    for seed in range(1000, 1010):
+    for seed in seeds.dev_seeds(10):
         obs, info = env.reset(seed=seed)
         p = make_policy(policy)
         p.reset(env.unwrapped, seed)

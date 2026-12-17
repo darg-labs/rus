@@ -208,7 +208,8 @@ Best non-planner policy by mean return: `scripted`.
 ## Open work
 
 - **Learned baselines.** MaskablePPO on `obs` with `action_masks()`, trained on
-  seeds outside 1000–1029, is the obvious next row. An LLM agent that reads
+  the development seeds (0–999) and selected on 2000–2999, never on the sealed
+  1000–1999 ([seed splits](environment.md#seed-splits)), is the obvious next row. An LLM agent that reads
   `describe()` and proposes skills by name is the LLM/VLA skill-planning use
   case these environments target. Neither has been run, so neither is
   reported.

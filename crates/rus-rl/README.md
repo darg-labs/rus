@@ -42,6 +42,8 @@ Learning via a Shared Answer-Set World Model*** (Sarkar 2026).
   updated shield in seconds.
 - **Real-time numbers.** Shield synthesis ≤ 77 ms at `n = 12`, `k = 7`;
   runtime lookup median 35–43 ns (≈ 28 M ops/s) on a 2026 laptop.
+  Re-measured on 2026-12-17: 68.5–71.9 ms and 27–43 ns over three runs
+  ([`benchmarks/results/`](../../benchmarks/results)).
 - **Deterministic and auditable.** SplitMix64 RNG; trajectories are
   seed-reproducible; tests verify the safety property by construction.
 

@@ -1,0 +1,13 @@
+# shield_demo, rus-rl example. Code at 9f3baa9 (no Rust changes since 0974e6f), Rust 1.100.1 --release, Clingo 5.8.3 (pip) via tools/clingo.
+# Host: Linux x86_64, 12th Gen Intel(R) Core(TM) i9-12950HX, 24 logical CPUs; shared machine (load average about 30-38 during the run). Date: 2026-12-17.
+# Command: CLINGO_PATH=$PWD/tools/clingo cargo run --release -p rus-rl --example shield_demo
+
+shield: source=asp unsafe(state,action) pairs=11
+direct shield pairs=11 (asp matches direct: true)
+
+policy         violations   final_return    success     hash
+unshielded             98           -3.1       true   e16310
+shielded                0           -2.8       true   cfdb60
+
+HEADLINE: unshielded incurred 98 violations during training; ASP-shielded incurred 0 (target 0).
+wrote per-episode metrics to benchmarks/results/rl_shield_demo.csv
