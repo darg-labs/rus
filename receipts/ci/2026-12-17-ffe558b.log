@@ -1,0 +1,1730 @@
+# Local CI run (hosted GitHub Actions blocked by org billing)
+# repo: rus   commit: ffe558b1c104817ed7a3676a599f2cd1822430e8   date: 2026-12-17T01:03:06Z
+# host: Linux 7.0.0-44-generic x86_64; cpu: 12th Gen Intel(R) Core(TM) i9-12950HX; cores used: CARGO_BUILD_JOBS=6
+# rustc: rustc 1.100.1 (20ddd0171 2026-11-25)  (RUSTUP_TOOLCHAIN=<rust-toolchain.toml>)   cargo env: CARGO_INCREMENTAL=0, dev/test debuginfo off
+# python(s) and node: printed in the steps below
+# git status: 0 uncommitted paths
+
+=== STEP: stable/fmt
+=== CMD: cargo fmt --all -- --check
+=== RESULT: stable/fmt -> exit 0 (0s)
+
+=== STEP: stable/clippy
+=== CMD: cargo clippy --workspace --all-targets -- -D warnings
+warning: unused workspace dependency `rus-derive`
+  --> Cargo.toml:84:1
+   |
+84 | rus-derive = { path = "crates/rus-derive" }
+   | ^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `rus-derive`
+warning: unused workspace dependency `rus-learning`
+  --> Cargo.toml:92:1
+   |
+92 | rus-learning = { path = "crates/rus-learning" }
+   | ^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `rus-learning`
+warning: unused workspace dependency `rus-rl`
+  --> Cargo.toml:91:1
+   |
+91 | rus-rl = { path = "crates/rus-rl" }
+   | ^^^^^^
+   |
+help: consider removing the workspace dependency `rus-rl`
+warning: unused workspace dependency `rus-skillworld`
+  --> Cargo.toml:94:1
+   |
+94 | rus-skillworld = { path = "crates/rus-skillworld" }
+   | ^^^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `rus-skillworld`
+warning: workspace (manifest) generated 4 warnings
+    Checking rus-core v0.1.0 (<scratch>/w2-rus/crates/rus-core)
+    Checking rus-config v0.1.0 (<scratch>/w2-rus/crates/rus-config)
+   Compiling pyo3-build-config v0.22.6
+    Checking rus-logging v0.1.0 (<scratch>/w2-rus/crates/rus-logging)
+    Checking rus-skillworld v0.1.0 (<scratch>/w2-rus/crates/rus-skillworld)
+    Checking rus-derive v0.1.0 (<scratch>/w2-rus/crates/rus-derive)
+    Checking rus-bus v0.1.0 (<scratch>/w2-rus/crates/rus-bus)
+    Checking rus-health v0.1.0 (<scratch>/w2-rus/crates/rus-health)
+    Checking rus-executor v0.1.0 (<scratch>/w2-rus/crates/rus-executor)
+    Checking rus-ros2 v0.1.0 (<scratch>/w2-rus/crates/rus-ros2)
+   Compiling pyo3-ffi v0.22.6
+   Compiling pyo3-macros-backend v0.22.6
+   Compiling pyo3 v0.22.6
+    Checking rus-skills v0.1.0 (<scratch>/w2-rus/crates/rus-skills)
+    Checking rus-runtime v0.1.0 (<scratch>/w2-rus/crates/rus-runtime)
+    Checking rus-compat-tests v0.1.0 (<scratch>/w2-rus/crates/rus-compat-tests)
+    Checking rus-security v0.1.0 (<scratch>/w2-rus/crates/rus-security)
+    Checking rus-learning v0.1.0 (<scratch>/w2-rus/crates/rus-learning)
+   Compiling pyo3-macros v0.22.6
+    Checking rus-reasoning v0.1.0 (<scratch>/w2-rus/crates/rus-reasoning)
+    Checking rus-safety-gym v0.1.0 (<scratch>/w2-rus/crates/rus-safety-gym)
+    Checking rus-asp v0.1.0 (<scratch>/w2-rus/crates/rus-asp)
+    Checking rus-neuroplan v0.1.0 (<scratch>/w2-rus/crates/rus-neuroplan)
+    Checking rus-rl v0.1.0 (<scratch>/w2-rus/crates/rus-rl)
+    Checking rus-bench v0.1.0 (<scratch>/w2-rus/crates/rus-bench)
+warning: unused dependency `regex`
+  --> crates/rus-asp/Cargo.toml:33:1
+   |
+33 | regex.workspace = true
+   | ^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `regex`
+warning: unused dependency `rus-reasoning`
+  --> crates/rus-asp/Cargo.toml:38:1
+   |
+38 | rus-reasoning = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `rus-reasoning`
+warning: `rus-asp` (manifest) generated 2 warnings
+warning: unused dependency `rus-runtime`
+  --> crates/rus-compat-tests/Cargo.toml:19:1
+   |
+19 | rus-runtime.workspace = true
+   | ^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `rus-runtime`
+warning: `rus-compat-tests` (manifest) generated 1 warning
+warning: unused dependency `thiserror`
+  --> crates/rus-config/Cargo.toml:17:1
+   |
+17 | thiserror.workspace = true
+   | ^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `thiserror`
+warning: `rus-config` (manifest) generated 1 warning
+warning: unused dependency `serde_json`
+  --> crates/rus-core/Cargo.toml:17:1
+   |
+17 | serde_json.workspace = true
+   | ^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `serde_json`
+warning: `rus-core` (manifest) generated 1 warning
+warning: unused dependency `rus-core`
+  --> crates/rus-health/Cargo.toml:14:1
+   |
+14 | rus-core.workspace = true
+   | ^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `rus-core`
+warning: `rus-health` (manifest) generated 1 warning
+warning: unused dependency `rus-skills`
+  --> crates/rus-learning/Cargo.toml:42:1
+   |
+42 | rus-skills = { workspace = true }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `rus-skills`
+warning: `rus-learning` (manifest) generated 1 warning
+warning: unused dependency `async-stream`
+  --> crates/rus-reasoning/Cargo.toml:34:1
+   |
+34 | async-stream = "0.3"
+   | ^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `async-stream`
+warning: unused dependency `backoff`
+  --> crates/rus-reasoning/Cargo.toml:37:1
+   |
+37 | backoff = { version = "0.4", features = ["tokio"] }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `backoff`
+warning: `rus-reasoning` (manifest) generated 2 warnings
+warning: unused dependency `rus-neuroplan`
+  --> crates/rus-rl/Cargo.toml:18:1
+   |
+18 | rus-neuroplan.workspace = true
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `rus-neuroplan`
+help: to still use for development builds, move to `dev-dependencies`
+warning: `rus-rl` (manifest) generated 1 warning
+warning: unused dependency `hmac`
+  --> crates/rus-security/Cargo.toml:33:1
+   |
+33 | hmac = "0.12"
+   | ^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `hmac`
+warning: `rus-security` (manifest) generated 1 warning
+warning: unused dependency `futures`
+  --> crates/rus-skills/Cargo.toml:19:1
+   |
+19 | futures.workspace = true
+   | ^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `futures`
+warning: unused dependency `schemars`
+  --> crates/rus-skills/Cargo.toml:30:1
+   |
+30 | schemars = "1.2"
+   | ^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `schemars`
+warning: `rus-skills` (manifest) generated 2 warnings
+    Finished `dev` profile [unoptimized] target(s) in 8.90s
+=== RESULT: stable/clippy -> exit 0 (9s)
+
+=== STEP: stable/test
+=== CMD: cargo test --workspace --lib --tests
+warning: unused workspace dependency `rus-derive`
+  --> Cargo.toml:84:1
+   |
+84 | rus-derive = { path = "crates/rus-derive" }
+   | ^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `rus-derive`
+warning: unused workspace dependency `rus-learning`
+  --> Cargo.toml:92:1
+   |
+92 | rus-learning = { path = "crates/rus-learning" }
+   | ^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `rus-learning`
+warning: unused workspace dependency `rus-rl`
+  --> Cargo.toml:91:1
+   |
+91 | rus-rl = { path = "crates/rus-rl" }
+   | ^^^^^^
+   |
+help: consider removing the workspace dependency `rus-rl`
+warning: unused workspace dependency `rus-skillworld`
+  --> Cargo.toml:94:1
+   |
+94 | rus-skillworld = { path = "crates/rus-skillworld" }
+   | ^^^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `rus-skillworld`
+warning: workspace (manifest) generated 4 warnings
+   Compiling pyo3-ffi v0.22.6
+   Compiling pyo3 v0.22.6
+   Compiling rus-safety-gym v0.1.0 (<scratch>/w2-rus/crates/rus-safety-gym)
+    Finished `test` profile [unoptimized] target(s) in 2.64s
+     Running unittests src/lib.rs (<scratch>/w2-target-rus/debug/build/rus-asp/bb768e8af6d5de0a/out/rus_asp-bb768e8af6d5de0a)
+
+running 69 tests
+test domain::tests::test_action_creation ... ok
+test error::tests::test_recoverable_errors ... ok
+test encoder::tests::test_encode_constants ... ok
+test domain::tests::test_fluent_creation ... ok
+test conflict::tests::test_repair_prompt_constraints ... ok
+test encoder::tests::test_test_program ... ok
+test conflict::tests::test_horizon_and_goal_prompts ... ok
+test encoder::tests::test_encode_problem_only ... ok
+test error::tests::test_error_creation ... ok
+test domain::tests::test_domain_to_asp ... ok
+test encoder::tests::test_encode_complete ... ok
+test domain::tests::test_domain_creation ... ok
+test domain::tests::test_domain_validation ... ok
+test error::tests::test_relaxation_hint ... ok
+test domain::tests::test_action_to_asp ... ok
+test encoder::tests::test_encode_goals ... ok
+test encoder::tests::test_encoder_creation ... ok
+test encoder::tests::test_encode_initial_state ... ok
+test hybrid::tests::test_hybrid_planner_config ... ok
+test grounding::tests::test_scan_predicate_calls_handles_nested_parens ... ok
+test grounding::tests::test_undeclared_object_is_warning_not_error ... ok
+test hybrid::tests::test_problem_generation_prompt ... ok
+test grounding::tests::test_well_grounded_schema_passes ... ok
+test grounding::tests::test_unknown_fluent_is_error_with_suggestion ... ok
+test grounding::tests::test_arity_mismatch_is_error ... ok
+test grounding::tests::test_constraint_expression_arity_mismatch_errors ... ok
+test grounding::tests::test_variables_not_flagged_as_objects ... ok
+test grounding::tests::test_constraint_expression_forbidden_cell_is_grounded ... ok
+test grounding::tests::test_constraint_expression_min_battery_is_grounded ... ok
+test grounding::tests::test_constraint_expression_unknown_predicate_errors ... ok
+test parser::tests::test_atom_parse_simple ... ok
+test grounding::tests::test_explain_lists_vocabulary ... ok
+test parser::tests::test_parse_clingo_output ... ok
+test parser::tests::test_parse_unsatisfiable ... ok
+test hybrid::tests::test_problem_generation_schema ... ok
+test problem::tests::test_constraint_types ... ok
+test problem::tests::test_predicate_validation ... ok
+test parser::tests::test_actions_by_time ... ok
+test conflict::tests::test_with_hard_subset_keeps_soft_drops_unkept_hard ... ok
+test parser::tests::test_answer_set_actions ... ok
+test problem::tests::test_goal_types ... ok
+test problem::tests::test_problem_creation ... ok
+test problem::tests::test_problem_simplification ... ok
+test parser::tests::test_parse_multiple_answers ... ok
+test problem::tests::test_problem_relaxation ... ok
+test parser::tests::test_atom_parse_negated ... ok
+test parser::tests::test_atom_parse_nested ... ok
+test problem::tests::test_problem_validation ... ok
+test solver::tests::test_build_args ... ok
+test parser::tests::test_atom_parse_no_args ... ok
+test hybrid::tests::test_domain_caching ... ok
+test solver::tests::test_solve_simple ... ignored, requires clingo installation
+test solver::tests::test_solver_test ... ignored, requires clingo installation
+test solver::tests::test_solver_version ... ignored, requires clingo installation
+test hybrid::tests::test_hybrid_planner_creation ... ok
+test solver::tests::test_config_builder ... ok
+test solver::tests::test_config_defaults ... ok
+test translator::tests::test_build_input ... ok
+test translator::tests::test_empty_answer_set_error ... ok
+test translator::tests::test_parse_action_simple ... ok
+test translator::tests::test_parse_action_with_args ... ok
+test solver::tests::test_solver_creation ... ok
+test translator::tests::test_robot_defaults ... ok
+test translator::tests::test_plan_summary ... ok
+test translator::tests::test_translator_creation ... ok
+test translator::tests::test_translator_with_mappings ... ok
+test validate::tests::test_horizon_covers_plan ... ok
+test validate::tests::test_build_program_pins_plan ... ok
+test translator::tests::test_translate_answer_set ... ok
+
+test result: ok. 66 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (<scratch>/w2-target-rus/debug/build/rus-bench/980fa80556f4298f/out/rus_bench-980fa80556f4298f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (<scratch>/w2-target-rus/debug/build/rus-bench/58c4c64247e7dec4/out/rus_bench-58c4c64247e7dec4)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (<scratch>/w2-target-rus/debug/build/rus-bus/00de538b0657d5c5/out/rus_bus-00de538b0657d5c5)
+
+running 19 tests
+test topic::tests::test_config_builder ... ok
+test publisher::tests::test_clone ... ok
+test topic::tests::test_same_type_reuse ... ok
+test subscriber::tests::test_try_recv_empty ... ok
+test topic::tests::test_create_topic ... ok
+test topic::tests::test_remove_topic ... ok
+test topic::tests::test_list_topics ... ok
+test publisher::tests::test_try_publish_backpressure ... ok
+test publisher::tests::test_publish ... ok
+test channel::tests::test_try_send_recv ... ok
+test subscriber::tests::test_drain ... ok
+test channel::tests::test_backpressure ... ok
+test topic::tests::test_pub_sub ... ok
+test channel::tests::test_concurrent_send_recv ... ok
+test subscriber::tests::test_closed_channel ... ok
+test channel::tests::test_close ... ok
+test channel::tests::test_send_recv ... ok
+test subscriber::tests::test_recv ... ok
+test topic::tests::test_type_mismatch ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (<scratch>/w2-target-rus/debug/build/rus-compat-tests/9c37a2c07a8f4a05/out/rus_compat_tests-9c37a2c07a8f4a05)
+
+running 99 tests
+test action_tests::test_action_config ... ok
+test fixtures::tests::test_unique_name ... ok
+test fixtures::tests::test_bridge_fixture_creation ... ok
+test action_tests::test_action_duplicate_registration ... ok
+test lifecycle_tests::test_available_transitions ... ok
+test lifecycle_tests::test_activate_from_unconfigured_fails ... ok
+test lifecycle_tests::test_activate_transition ... ok
+test action_tests::test_action_not_found ... ok
+test lifecycle_tests::test_bridge_lifecycle ... ok
+test lifecycle_tests::test_configure_from_active_fails ... ok
+test action_tests::test_action_policy_reject_new ... ok
+test action_tests::test_action_goal_accepted ... ok
+test action_tests::test_action_goal_id_unique ... ok
+test action_tests::test_action_manager ... ok
+test action_tests::test_action_result ... ok
+test action_tests::test_action_stats ... ok
+test lifecycle_tests::test_configure_transition ... ok
+test lifecycle_tests::test_lifecycle_initial_state ... ok
+test lifecycle_tests::test_lifecycle_state_display ... ok
+test lifecycle_tests::test_finalized_is_terminal ... ok
+test parameter_tests::test_param_read_only ... ok
+test parameter_tests::test_param_list ... ok
+test parameter_tests::test_param_server_node_name ... ok
+test lifecycle_tests::test_lifecycle_states_reachable ... ok
+test lifecycle_tests::test_rapid_transitions ... ok
+test parameter_tests::test_param_set_nonexistent ... ok
+test parameter_tests::test_param_type_names ... ok
+test lifecycle_tests::test_deactivate_transition ... ok
+test parameter_tests::test_param_undeclare ... ok
+test lifecycle_tests::test_shutdown_transition ... ok
+test parameter_tests::test_param_validation_range ... ok
+test lifecycle_tests::test_shutdown_from_any_state ... ok
+test parameter_tests::test_param_value_types ... ok
+test qos_tests::test_qos_builder ... ok
+test parameter_tests::test_param_callback ... ok
+test qos_tests::test_qos_clone ... ok
+test parameter_tests::test_param_callback_reject ... ok
+test qos_tests::test_qos_compatibility_best_effort_best_effort ... ok
+test parameter_tests::test_param_count ... ok
+test qos_tests::test_qos_compatibility_best_effort_reliable ... ok
+test qos_tests::test_qos_compatibility_durability ... ok
+test qos_tests::test_qos_compatibility_reliable_best_effort ... ok
+test parameter_tests::test_param_from_traits ... ok
+test qos_tests::test_qos_compatibility_reliable_reliable ... ok
+test parameter_tests::test_param_type_mismatch ... ok
+test parameter_tests::test_param_declare_duplicate ... ok
+test parameter_tests::test_param_describe ... ok
+test qos_tests::test_qos_debug ... ok
+test qos_tests::test_qos_reliable ... ok
+test parameter_tests::test_param_describe_all ... ok
+test qos_tests::test_qos_default ... ok
+test parameter_tests::test_param_int_to_double ... ok
+test qos_tests::test_qos_from_preset ... ok
+test qos_tests::test_qos_history_depth ... ok
+test qos_tests::test_qos_keep_all ... ok
+test qos_tests::test_qos_lifespan ... ok
+test qos_tests::test_qos_liveliness ... ok
+test qos_tests::test_qos_sensor_data ... ok
+test qos_tests::test_qos_liveliness_automatic ... ok
+test qos_tests::test_qos_services ... ok
+test qos_tests::test_qos_parameters ... ok
+test qos_tests::test_qos_transient_local ... ok
+test qos_tests::test_qos_best_effort ... ok
+test qos_tests::test_qos_volatile ... ok
+test parameter_tests::test_param_set ... ok
+test parameter_tests::test_param_get ... ok
+test qos_tests::test_qos_deadline ... ok
+test service_tests::test_service_config ... ok
+test tf2_tests::test_quaternion ... ok
+test tf2_tests::test_quaternion_normalize ... ok
+test service_tests::test_service_duplicate_registration ... ok
+test service_tests::test_service_list ... ok
+test tf2_tests::test_tf_all_frames ... ok
+test service_tests::test_service_error ... ok
+test tf2_tests::test_tf_broadcast_lookup ... ok
+test service_tests::test_service_not_found ... ok
+test service_tests::test_service_trigger ... ok
+test service_tests::test_service_unregister ... ok
+test service_tests::test_service_type_info ... ok
+test service_tests::test_service_call ... ok
+test tf2_tests::test_tf_buffer_capacity ... ok
+test tf2_tests::test_tf_broadcast_multiple ... ok
+test tf2_tests::test_tf_can_transform ... ok
+test tf2_tests::test_tf_buffer_clear ... ok
+test tf2_tests::test_tf_lookup_not_found ... ok
+test tf2_tests::test_tf_static ... ok
+test tf2_tests::test_tf_timing ... ok
+test tf2_tests::test_transform ... ok
+test tf2_tests::test_transform_from_xy_yaw ... ok
+test tf2_tests::test_transform_stamped ... ok
+test tf2_tests::test_tf_tree ... ok
+test tf2_tests::test_vector3 ... ok
+test lifecycle_tests::test_cleanup_transition ... ok
+test service_tests::test_service_stats ... ok
+test service_tests::test_service_concurrent ... ok
+test action_tests::test_action_feedback ... ok
+test action_tests::test_action_cancel ... ok
+test action_tests::test_action_policy_preempt ... ok
+test action_tests::test_action_status_transitions ... ok
+
+test result: ok. 99 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+
+     Running unittests src/lib.rs (<scratch>/w2-target-rus/debug/build/rus-config/153f82bccf5d62a0/out/rus_config-153f82bccf5d62a0)
+
+running 14 tests
+test schema::tests::test_executors_default ... ok
+test schema::tests::test_health_default ... ok
+test schema::tests::test_failure_action_display ... ok
+test manifest::tests::test_minimal_constructor ... ok
+test validation::tests::test_valid_config ... ok
+test validation::tests::test_invalid_domain_id ... ok
+test validation::tests::test_empty_name ... ok
+test validation::tests::test_zero_threads ... ok
+test validation::tests::test_invalid_log_level ... ok
+test validation::tests::test_multiple_errors ... ok
+test manifest::tests::test_parse_full ... ok
+test manifest::tests::test_parse_minimal ... ok
+test manifest::tests::test_parse_error ... ok
+test manifest::tests::test_roundtrip ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/lib.rs (<scratch>/w2-target-rus/debug/build/rus-core/ddcb19da71559aa0/out/rus_core-ddcb19da71559aa0)
+
+running 17 tests
+test component::tests::test_component_state_display ... ok
+test component::tests::test_component_state_transitions ... ok
+test component::tests::test_component_state_is_active ... ok
+test context::tests::test_cancellation ... ok
+test context::tests::test_context_creation ... ok
+test context::tests::test_debug_impl ... ok
+test context::tests::test_child_token ... ok
+test error::tests::test_component_error_code ... ok
+test error::tests::test_error_codes ... ok
+test error::tests::test_topic_error_from ... ok
+test executor::tests::test_deadlines ... ok
+test executor::tests::test_default_is_cognitive ... ok
+test executor::tests::test_realtime ... ok
+test executor::tests::test_thread_counts ... ok
+test message::tests::test_primitive_messages ... ok
+test message::tests::test_unit_message ... ok
+test error::tests::test_recoverable ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (<scratch>/w2-target-rus/debug/build/rus-derive/ba238c49731be034/out/rus_derive-ba238c49731be034)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (<scratch>/w2-target-rus/debug/build/rus-executor/69e9a35a053352c1/out/rus_executor-69e9a35a053352c1)
+
+running 9 tests
+test priority::tests::test_set_priority_does_not_panic ... ok
+test pool::tests::test_create_pool ... ok
+test pool::tests::test_spawn_task ... ok
+test pool::tests::test_shutdown_flag ... ok
+test set::tests::test_shutdown ... ok
+test set::tests::test_stats ... ok
+test set::tests::test_spawn_on_affinity ... ok
+test set::tests::test_create_executor_set ... ok
+test pool::tests::test_task_counting ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running unittests src/lib.rs (<scratch>/w2-target-rus/debug/build/rus-health/c8c5723e62a7ec93/out/rus_health-c8c5723e62a7ec93)
+
+running 18 tests
+test deadline::tests::test_consecutive_misses_reset ... ok
+test deadline::tests::test_worst_overrun ... ok
+test deadline::tests::test_compliance_rate ... ok
+test deadline::tests::test_deadline_met ... ok
+test deadline::tests::test_deadline_exceeded ... ok
+test monitor::tests::test_register_component ... ok
+test monitor::tests::test_mark_degraded ... ok
+test monitor::tests::test_report_execution ... ok
+test monitor::tests::test_failure_callback ... ok
+test monitor::tests::test_unregister ... ok
+test watchdog::tests::test_watchdog_kick ... ok
+test monitor::tests::test_all_healthy ... ok
+test monitor::tests::test_report_failure ... ok
+test watchdog::tests::test_watchdog_creation ... ok
+test watchdog::tests::test_watchdog_reset ... ok
+test watchdog::tests::test_watchdog_timeout ... ok
+test watchdog::tests::test_watchdog_wait_kick ... ok
+test watchdog::tests::test_watchdog_wait_timeout ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/lib.rs (<scratch>/w2-target-rus/debug/build/rus-learning/eab84ecd6c0106d2/out/rus_learning-eab84ecd6c0106d2)
+
+running 40 tests
+test episode::tests::test_episode_status ... ok
+test logger::tests::test_logger_config ... ok
+test event::tests::test_skill_event_completed ... ok
+test model::tests::test_model_artifact_identifier ... ok
+test episode::tests::test_episode_completion ... ok
+test logger::tests::test_flush ... ok
+test episode::tests::test_episode_add_event ... ok
+test event::tests::test_skill_event_creation ... ok
+test episode::tests::test_episode_duration ... ok
+test episode::tests::test_episode_builder ... ok
+test logger::tests::test_start_episode ... ok
+test logger::tests::test_logger_creation ... ok
+test event::tests::test_learning_event_category ... ok
+test error::tests::test_retryable_detection ... ok
+test logger::tests::test_log_plan_events ... ok
+test event::tests::test_event_start_completion ... ok
+test episode::tests::test_episode_creation ... ok
+test logger::tests::test_logger_stats ... ok
+test episode::tests::test_episode_validation ... ok
+test logger::tests::test_sensitive_redaction ... ok
+test event::tests::test_plan_event_creation ... ok
+test error::tests::test_backpressure_detection ... ok
+test logger::tests::test_log_skill_events ... ok
+test error::tests::test_error_creation ... ok
+test episode::tests::test_episode_pseudonymization ... ok
+test model::tests::test_registry_activate ... ok
+test episode::tests::test_episode_serialization ... ok
+test model::tests::test_shadow_statistics ... ok
+test model::tests::test_version_parsing ... ok
+test storage::tests::test_episode_index ... ok
+test model::tests::test_version_display ... ok
+test model::tests::test_version_ordering ... ok
+test model::tests::test_registry_register_and_get ... ok
+test model::tests::test_registry_creation ... ok
+test storage::tests::test_export_with_pseudonymization ... ok
+test storage::tests::test_compressed_storage ... ok
+test storage::tests::test_cleanup_by_count ... ok
+test storage::tests::test_store_and_load ... ok
+test storage::tests::test_delete ... ok
+test storage::tests::test_list_and_query ... ok
+
+test result: ok. 40 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/lib.rs (<scratch>/w2-target-rus/debug/build/rus-logging/9cac29cf49732285/out/rus_logging-9cac29cf49732285)
+
+running 12 tests
+test tests::test_default_config ... ok
+test format::tests::test_log_entry_creation ... ok
+test format::tests::test_log_entry_with_component ... ok
+test format::tests::test_log_entry_json ... ok
+test layer::tests::test_init_subscriber ... ok
+test redact::tests::test_contains_secrets ... ok
+test redact::tests::test_matching_patterns ... ok
+test redact::tests::test_no_secrets ... ok
+test redact::tests::test_redact_password ... ok
+test redact::tests::test_connection_string ... ok
+test redact::tests::test_redact_bearer_token ... ok
+test redact::tests::test_redact_api_key ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running unittests src/lib.rs (<scratch>/w2-target-rus/debug/build/rus-neuroplan/e85f9daf2c987211/out/rus_neuroplan-e85f9daf2c987211)
+
+running 4 tests
+test tests::test_certificate_verify_good_and_tampered ... ignored, requires clingo on PATH or CLINGO_PATH
+test tests::test_plan_steps_parses_witness ... ok
+test shield_synthesis::tests::test_synthesize_round_trip_via_mock ... ok
+test shield_synthesis::tests::test_synthesized_constraints_pass_validator ... ok
+
+test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/lib.rs (<scratch>/w2-target-rus/debug/build/rus-reasoning/c4f9bc081827f6d4/out/rus_reasoning-c4f9bc081827f6d4)
+
+running 48 tests
+test provider::anthropic::tests::test_config_creation ... ok
+test conversation::tests::test_message_creation ... ok
+test provider::types::tests::test_chat_message_creation ... ok
+test conversation::tests::test_message_from_chat_message ... ok
+test provider::types::tests::test_llm_config ... ok
+test provider::ollama::tests::test_tool_result_becomes_tool_role ... ok
+test conversation::tests::test_conversation_summary ... ok
+test provider::tests::test_request_builder ... ok
+test conversation::tests::test_to_chat_messages ... ok
+test conversation::tests::test_conversation_basics ... ok
+test conversation::tests::test_conversation_trimming ... ok
+test provider::ollama::tests::test_response_plain_text ... ok
+test provider::ollama::tests::test_response_single_tool_call ... ok
+test provider::tests::test_request_with_tools ... ok
+test router::tests::test_router_builder ... ok
+test router::tests::test_router_builder_missing_provider ... ok
+test router::tests::test_router_builder_missing_skill_manager ... ok
+test provider::ollama::tests::test_parse_arguments_lenient ... ok
+test router::tests::test_remove_conversation ... ok
+test router::tests::test_new_conversation ... ok
+test router::tests::test_available_tools_empty ... ok
+test provider::types::tests::test_token_usage ... ok
+test router::tests::test_router_config_defaults ... ok
+test conversation::tests::test_conversation_manager ... ok
+test router::tests::test_router_config_builder ... ok
+test provider::types::tests::test_tool_call_extraction ... ok
+test security::tests::test_blocked_tool ... ok
+test provider::caching::tests::test_replay_miss_errors ... ok
+test router::tests::test_router_creation ... ok
+test security::tests::test_tool_call_decision_methods ... ok
+test security::tests::test_confirmation_required_tool ... ok
+test security::tests::test_secure_reasoning_builder ... ok
+test security::tests::test_security_config_builder ... ok
+test security::tests::test_security_config_defaults ... ok
+test tools::tests::test_tool_result ... ok
+test security::tests::test_allowed_tool_no_auth ... ok
+test tools::tests::test_tool_registry ... ok
+test tools::tests::test_tool_definition ... ok
+test tools::tests::test_tool_call_validation ... ok
+test provider::mock::tests::test_mock_provider_default_response ... ok
+test provider::mock::tests::test_mock_provider_error ... ok
+test provider::mock::tests::test_mock_provider_tool_call ... ok
+test provider::mock::tests::test_mock_provider_queued_response ... ok
+test router::tests::test_process_simple_message ... ok
+test provider::caching::tests::test_record_then_replay_is_deterministic ... ok
+test router::tests::test_process_with_conversation_continuity ... ok
+test provider::ollama::tests::test_request_conversion_with_system_and_tools ... ok
+test provider::anthropic::tests::test_request_conversion ... ok
+
+test result: ok. 48 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/integration.rs (<scratch>/w2-target-rus/debug/build/rus-reasoning/46df3cb2436339b3/out/integration-46df3cb2436339b3)
+
+running 14 tests
+test test_router_config ... ok
+test test_tool_call_decision ... ok
+test test_conversation_summary ... ok
+test test_conversation_message_handling ... ok
+test test_message_creation ... ok
+test test_security_config_builder ... ok
+test test_tool_call_validation ... ok
+test test_conversation_manager ... ok
+test test_tool_registry ... ok
+test test_security_guard_confirmation_required ... ok
+test test_security_guard_blocked_tools ... ok
+test test_conversation_management ... ok
+test test_router_basic_processing ... ok
+test test_conversation_continuity ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running unittests src/lib.rs (<scratch>/w2-target-rus/debug/build/rus-rl/374799b9cd36bfb3/out/rus_rl-374799b9cd36bfb3)
+
+running 65 tests
+test env::tests::test_rng_deterministic ... ok
+test env::tests::test_grid_walls_and_index ... ok
+test env::tests::test_step_violation_and_goal ... ok
+test agent::tests::test_update_moves_toward_target ... ok
+test multi_warehouse::tests::test_independent_pickup ... ok
+test multi_warehouse::tests::test_joint_step_collision_flag ... ok
+test agent::tests::test_greedy_among_respects_allowed ... ok
+test multi_warehouse::tests::test_obs_dim_consistent ... ok
+test agent_ctde_mappo::tests::test_actor_takes_local_obs_only ... ok
+test agent_cpo_faithful::tests::test_flat_params_round_trip ... ok
+test agent_ippo::tests::test_ippo_act_joint_no_shield_produces_valid_actions ... ok
+test agent_dqn::tests::test_act_within_allowed_set ... ok
+test agent_mappo::tests::test_mappo_act_joint_no_shield ... ok
+test nl_shield::tests::test_not_a_denial_errors_clearly ... ok
+test point_circle::tests::test_cost_zone_charges_one ... ok
+test point_circle::tests::test_env_resets_and_steps ... ok
+test rollout::tests::test_advantage_stats_safe_on_degenerate ... ok
+test rollout::tests::test_gae_three_step ... ok
+test shield::tests::test_direct_shield_marks_into_forbidden ... ok
+test shield::tests::test_parse_unsafe ... ok
+test point_circle::tests::test_episode_terminates_on_max_steps ... ok
+test nl_shield::tests::test_carry_conditioned_constraint_propagates_through_apply_patches ... ok
+test agent_ppo_lagrangian::tests::test_lambda_dual_ascent_increases_when_over_budget ... ok
+test nl_shield::tests::test_compile_carry_conditioned_forbidden_cell ... ok
+test shield_k::tests::test_battery_constraint_captured_by_kstep ... ok
+test agent_cpo::tests::test_cpo_runs_and_nu_responds_to_cost ... ok
+test agent_cpo_faithful::tests::test_cpo_faithful_update_runs ... ok
+test agent_ppo_lagrangian::tests::test_lambda_dual_ascent_floors_at_zero ... ok
+test agent_cpo_faithful::tests::test_fvp_returns_finite ... ok
+test agent_ppo::tests::test_act_masked_respects_shield ... ok
+test nl_shield::tests::test_compile_min_battery ... ok
+test train::tests::test_unshielded_incurs_violations ... ok
+test nl_shield::tests::test_compile_forbidden_cell ... ok
+test train::tests::test_shielded_has_zero_violations ... ok
+test train::tests::test_determinism_same_seed_same_hash ... ok
+test nl_shield::tests::test_compile_forbidden_carry_pair ... ok
+test agent_ppo::tests::test_update_reduces_loss_on_constant_target ... ok
+test nl_shield::tests::test_apply_patches_unions_constraints ... ok
+test warehouse::tests::test_battery_violation_outside_depot ... ok
+test shield_k::tests::test_trap_demo_initial_state_has_safe_action ... ok
+test warehouse::tests::test_pick_and_deliver_completes ... ok
+test warehouse::tests::test_obs_dim_consistent ... ok
+test warehouse::tests::test_state_key_uniqueness_on_initial_states ... ok
+test nl_shield::tests::test_unknown_template_yields_error ... ok
+test shield_k::tests::test_initial_state_has_safe_action ... ok
+test train_warehouse::tests::test_warehouse_ppo_lagrangian_runs ... ok
+test shield_k::tests::test_k1_equals_immediate_violations ... ok
+test multi_shield::tests::test_is_joint_safe_accepts_no_collision ... ok
+test multi_shield::tests::test_is_joint_safe_rejects_collision ... ok
+test agent_ippo::tests::test_ippo_with_joint_shield_avoids_collisions ... ok
+test agent_mappo::tests::test_mappo_with_joint_shield_avoids_collisions ... ok
+test train_warehouse::tests::test_warehouse_cpo_runs ... ok
+test train_point_circle::tests::test_pc_ppo_lagrangian_runs ... ok
+test multi_shield::tests::test_joint_shield_synthesizes ... ok
+test agent_ctde_mappo::tests::test_ctde_with_joint_shield_avoids_collisions ... ok
+test shield_k::tests::test_trap_demo_k_progression ... ok
+test train_point_circle::tests::test_pc_ppo_runs ... ok
+test train_multi_warehouse::tests::test_per_agent_shield_runs ... ok
+test shield_k::tests::test_k_grows_monotonically_with_lookahead ... ok
+test agent_ctde_mappo::tests::test_central_critic_learns_on_constant_target ... ok
+test train_warehouse::tests::test_warehouse_ppo_shielded_zero_violations ... ok
+test train_multi_warehouse::tests::test_mappo_joint_shield_zero_collisions ... ok
+test train_multi_warehouse::tests::test_joint_shield_zero_collisions ... ok
+test agent_dqn::tests::test_learn_reduces_loss_on_constant_target ... ok
+test train_warehouse::tests::test_warehouse_dqn_shielded_zero_violations ... ok
+
+test result: ok. 65 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.28s
+
+     Running unittests src/lib.rs (<scratch>/w2-target-rus/debug/build/rus-ros2/b4cca714d8f6ed46/out/rus_ros2-b4cca714d8f6ed46)
+
+running 51 tests
+test node::tests::test_node_options_root_namespace ... ok
+test node::tests::test_node_options ... ok
+test node::tests::test_stub_node_creation ... ok
+test action::tests::test_goal_policy ... ok
+test bridge::tests::test_bridge_config_builder ... ok
+test parameter::tests::test_parameter_from_traits ... ok
+test lifecycle::tests::test_lifecycle_node_creation ... ok
+test lifecycle::tests::test_lifecycle_state_display ... ok
+test parameter::tests::test_parameter_value_types ... ok
+test qos::tests::test_qos_builder ... ok
+test qos::tests::test_qos_compatibility ... ok
+test qos::tests::test_qos_default ... ok
+test qos::tests::test_qos_preset ... ok
+test service::tests::test_service_config ... ok
+test stub::tests::test_stub_context ... ok
+test stub::tests::test_stub_mode ... ok
+test tf2::tests::test_quaternion_from_rpy ... ok
+test tf2::tests::test_quaternion_identity ... ok
+test parameter::tests::test_parameter_list ... ok
+test parameter::tests::test_parameter_range ... ok
+test bridge::tests::test_bridge_lifecycle ... ok
+test lifecycle::tests::test_invalid_transition ... ok
+test action::tests::test_action_cancellation ... ok
+test lifecycle::tests::test_lifecycle_transitions ... ok
+test service::tests::test_service_stats ... ok
+test service::tests::test_service_handler ... ok
+test tf2::tests::test_transform_identity ... ok
+test bridge::tests::test_add_topic_bridge ... ok
+test parameter::tests::test_parameter_read_only ... ok
+test lifecycle::tests::test_available_transitions ... ok
+test parameter::tests::test_parameter_server_basic ... ok
+test parameter::tests::test_parameter_type_mismatch ... ok
+test tf2::tests::test_transform_buffer_static ... ok
+test service::tests::test_duplicate_service ... ok
+test parameter::tests::test_parameter_callback_reject ... ok
+test topic_bridge::tests::test_rate_limiting ... ok
+test parameter::tests::test_parameter_value_conversions ... ok
+test tf2::tests::test_vector3 ... ok
+test topic_bridge::tests::test_bridge_config ... ok
+test tf2::tests::test_broadcaster_listener ... ok
+test tf2::tests::test_transform_buffer_dynamic ... ok
+test action::tests::test_action_manager ... ok
+test bridge::tests::test_bridge_creation ... ok
+test parameter::tests::test_parameter_callback ... ok
+test tf2::tests::test_all_frames ... ok
+test types::tests::test_header_default ... ok
+test types::tests::test_timestamp_now ... ok
+test topic_bridge::tests::test_bridge_manager ... ok
+test types::tests::test_goal_status_display ... ok
+test action::tests::test_action_server ... ok
+test action::tests::test_action_feedback ... ok
+
+test result: ok. 51 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running unittests src/lib.rs (<scratch>/w2-target-rus/debug/build/rus-runtime/00ba4e5ca6f32fbd/out/rus_runtime-00ba4e5ca6f32fbd)
+
+running 6 tests
+test runtime::tests::test_runtime_state_display ... ok
+test runtime::tests::test_runtime_creation ... ok
+test component_manager::tests::test_list_components ... ok
+test component_manager::tests::test_component_lifecycle ... ok
+test runtime::tests::test_runtime_shutdown ... ok
+test component_manager::tests::test_register_component ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running unittests src/main.rs (<scratch>/w2-target-rus/debug/build/rus-runtime/41e0f9ebb6cec7eb/out/rus_runtime-41e0f9ebb6cec7eb)
+
+running 2 tests
+test tests::test_args_parsing ... ok
+test tests::test_args_with_options ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (<scratch>/w2-target-rus/debug/build/rus-safety-gym/0b56a4e933cf1b3b/out/rus_safety_gym-0b56a4e933cf1b3b)
+
+running 2 tests
+Could not find platform dependent libraries <exec_prefix>
+test tests::test_cartpole_round_trip ... ok
+test tests::test_safety_pointcircle_when_available ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running unittests src/lib.rs (<scratch>/w2-target-rus/debug/build/rus-security/9032e1e2a4e6c089/out/rus_security-9032e1e2a4e6c089)
+
+running 56 tests
+test audit::tests::test_policy_violation_severity ... ok
+test audit::tests::test_failed_auth_severity ... ok
+test authorization::tests::test_pattern_matching ... ok
+test context::tests::test_anonymous_context ... ok
+test audit::tests::test_entry_hash ... ok
+test audit::tests::test_hash_chain ... ok
+test audit::tests::test_severity_filter ... ok
+test audit::tests::test_audit_entry_creation ... ok
+test authorization::tests::test_role_definition ... ok
+test context::tests::test_context_builder ... ok
+test context::tests::test_identity_attributes ... ok
+test context::tests::test_node_identity ... ok
+test context::tests::test_identity_creation ... ok
+test audit::tests::test_by_severity ... ok
+test authorization::tests::test_authorization_denied_safety ... ok
+test authorization::tests::test_authorization_allowed ... ok
+test authorization::tests::test_cannot_self_approve ... ok
+test authorization::tests::test_dual_auth_required ... ok
+test audit::tests::test_audit_log_integrity ... ok
+test authorization::tests::test_dual_auth_approval ... ok
+test authorization::tests::test_authorization_denied_skill ... ok
+test audit::tests::test_max_entries ... ok
+test audit::tests::test_by_node ... ok
+test audit::tests::test_audit_log_basic ... ok
+test context::tests::test_child_context ... ok
+test context::tests::test_security_context ... ok
+test keystore::tests::test_get_by_type ... ok
+test authorization::tests::test_role_assignment ... ok
+test keystore::tests::test_key_entry_with_private_key ... ok
+test keystore::tests::test_get_for_node ... ok
+test keystore::tests::test_key_entry_creation ... ok
+test context::tests::test_nested_context ... ok
+test keystore::tests::test_key_not_found ... ok
+test keystore::tests::test_keystore_operations ... ok
+test secrets::tests::test_non_rotatable_secret ... ok
+test secrets::tests::test_secret_debug_redacted ... ok
+test secrets::tests::test_secret_creation ... ok
+test secrets::tests::test_secret_not_found ... ok
+test keystore::tests::test_generate_and_sign ... ok
+test secrets::tests::test_secret_removal ... ok
+test secrets::tests::test_secret_list ... ok
+test secrets::tests::test_secret_rotation ... ok
+test secrets::tests::test_secret_store ... ok
+test sros2::tests::test_config_security_disabled ... ok
+test sros2::tests::test_config_with_permissions ... ok
+test sros2::tests::test_from_env_disabled ... ok
+test sros2::tests::test_pattern_matching ... ok
+test sros2::tests::test_permissions_builder ... ok
+test sros2::tests::test_policy_builder ... ok
+test context::tests::test_system_identity ... ok
+test context::tests::test_system_context ... ok
+test context::tests::test_context_age ... ok
+test context::tests::test_context_staleness ... ok
+test keystore::tests::test_cleanup_expired ... ok
+test keystore::tests::test_key_expiration ... ok
+test secrets::tests::test_secret_expiration ... ok
+
+test result: ok. 56 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/integration.rs (<scratch>/w2-target-rus/debug/build/rus-security/c731d7f0901696b0/out/integration-c731d7f0901696b0)
+
+running 10 tests
+test test_sros2_permissions_workflow ... ok
+test test_security_context_nesting ... ok
+test test_security_context_authorization_flow ... ok
+test test_keystore_key_generation_and_signing ... ok
+test test_security_event_auditing ... ok
+test test_audit_log_integrity_chain ... ok
+test test_end_to_end_security_flow ... ok
+test test_secret_rotation ... ok
+test test_dual_authorization_workflow ... ok
+test test_secret_lifecycle ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running unittests src/lib.rs (<scratch>/w2-target-rus/debug/build/rus-skills/fb0afaa601768716/out/rus_skills-fb0afaa601768716)
+
+running 53 tests
+test bridge::tests::test_pascal_case ... ok
+test handle::tests::test_skill_status ... ok
+test builtin::echo::tests::test_echo_metadata ... ok
+test builtin::log::tests::test_log_metadata ... ok
+test builtin::wait::tests::test_wait_metadata ... ok
+test executor::tests::test_get_json_path ... ok
+test executor::tests::test_interpolate_state ... ok
+test manager::tests::test_list_skills ... ok
+test manager::tests::test_tool_definitions ... ok
+test executor::tests::test_executor_validation ... ok
+test handle::tests::test_handle_cancellation ... ok
+test builtin::echo::tests::test_echo_custom_message ... ok
+test builtin::wait::tests::test_wait_cancellation ... ok
+test bridge::tests::test_bridge_registration ... ok
+test plan::tests::test_circular_dependency_detection ... ok
+test builtin::echo::tests::test_echo_default ... ok
+test builtin::log::tests::test_log_info ... ok
+test plan::tests::test_plan_creation ... ok
+test plan::tests::test_plan_validation_empty ... ok
+test plan::tests::test_plan_validation_invalid_dependency ... ok
+test plan::tests::test_required_skills ... ok
+test plan::tests::test_plan_execution_order ... ok
+test schema::tests::test_parameter_schema_builder ... ok
+test schema::tests::test_input_validation ... ok
+test plan::tests::test_plan_validation_duplicate_ids ... ok
+test schema::tests::test_skill_schema ... ok
+test schema::tests::test_tool_definition ... ok
+test skill::tests::test_context_feedback ... ok
+test schema::tests::test_json_schema_generation ... ok
+test skill::tests::test_skill_metadata ... ok
+test skill::tests::test_skill_cancellation ... ok
+test skill::tests::test_skill_validation ... ok
+test skill::tests::test_skill_execution ... ok
+test handle::tests::test_handle_failure ... ok
+test types::tests::test_safety_level_confirmation ... ok
+test types::tests::test_safety_level_ordering ... ok
+test types::tests::test_skill_metadata_builder ... ok
+test types::tests::test_safety_level_authorization ... ok
+test builtin::log::tests::test_log_missing_message ... ok
+test handle::tests::test_handle_feedback ... ok
+test handle::tests::test_handle_success ... ok
+test builtin::echo::tests::test_echo_uppercase ... ok
+test builtin::log::tests::test_log_with_context ... ok
+test manager::tests::test_duplicate_registration ... ok
+test manager::tests::test_dry_run ... ok
+test builtin::log::tests::test_log_with_level ... ok
+test bridge::tests::test_bridge_register_all ... ok
+test manager::tests::test_skill_not_found ... ok
+test manager::tests::test_register_and_invoke ... ok
+test manager::tests::test_skill_timeout ... ok
+test manager::tests::test_skill_cancellation ... ok
+test builtin::wait::tests::test_wait_short ... ok
+test builtin::wait::tests::test_wait_feedback ... ok
+
+test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running unittests src/lib.rs (<scratch>/w2-target-rus/debug/build/rus-skillworld/c0d67686d5005421/out/rus_skillworld-c0d67686d5005421)
+
+running 10 tests
+test universe::tests::names_round_trip ... ok
+test universe::tests::pickup_then_stack ... ok
+test plan::tests::forbidden_makes_unsolvable ... ok
+test world::tests::invalid_action_is_a_noop_and_truncation_happens ... ok
+test plan::tests::sussman_anomaly_needs_six_steps ... ok
+test universe::tests::sizes ... ok
+test world::tests::violation_terminates ... ok
+test task::tests::blocks_goal_names_every_block ... ok
+test task::tests::generation_is_deterministic_and_valid ... ok
+test world::tests::optimal_plan_reaches_goal_with_exact_return ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.17s
+
+     Running tests/asp_conformance.rs (<scratch>/w2-target-rus/debug/build/rus-skillworld/8a8df8376f58d2de/out/asp_conformance-8a8df8376f58d2de)
+
+running 1 test
+test native_world_agrees_with_clingo ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+=== RESULT: stable/test -> exit 0 (9s)
+
+=== STEP: msrv-1.89/build
+=== CMD: RUSTUP_TOOLCHAIN=1.89 CARGO_TARGET_DIR=<scratch>/w2-target-msrv cargo build --workspace; rc=$?; rm -rf <scratch>/w2-target-msrv; exit $rc
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling libc v0.2.191
+   Compiling cfg-if v1.0.5
+   Compiling once_cell v1.21.4
+   Compiling memchr v2.8.4
+   Compiling serde_core v1.0.230
+   Compiling smallvec v1.16.6
+   Compiling pin-project-lite v0.2.19
+   Compiling autocfg v1.5.1
+   Compiling itoa v1.0.19
+   Compiling serde v1.0.230
+   Compiling futures-core v0.3.34
+   Compiling scopeguard v1.2.0
+   Compiling parking_lot_core v0.9.12
+   Compiling crossbeam-utils v0.8.23
+   Compiling version_check v0.9.5
+   Compiling bytes v1.12.2
+   Compiling lock_api v0.4.14
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling libm v0.2.16
+   Compiling find-msvc-tools v0.1.18
+   Compiling jobserver v0.1.35
+   Compiling shlex v2.0.1
+   Compiling errno v0.3.15
+   Compiling num-traits v0.2.19
+   Compiling cc v1.14.0
+   Compiling signal-hook-registry v1.4.9
+   Compiling parking_lot v0.12.5
+   Compiling socket2 v0.6.7
+   Compiling mio v1.2.6
+   Compiling futures-sink v0.3.34
+   Compiling futures-channel v0.3.34
+   Compiling zmij v1.0.23
+   Compiling slab v0.4.12
+   Compiling zerocopy v0.8.66
+   Compiling futures-io v0.3.34
+   Compiling futures-task v0.3.34
+   Compiling serde_json v1.0.157
+   Compiling tracing-core v0.1.37
+   Compiling pkg-config v0.3.34
+   Compiling stable_deref_trait v1.2.1
+   Compiling bitflags v2.13.2
+   Compiling fnv v1.0.7
+   Compiling thiserror v1.0.69
+   Compiling getrandom v0.4.4
+   Compiling getrandom v0.3.4
+   Compiling anyhow v1.0.105
+   Compiling cmake v0.1.58
+   Compiling winnow v1.0.5
+   Compiling synstructure v0.14.0
+   Compiling dunce v1.0.5
+   Compiling aws-lc-sys v0.48.0
+   Compiling toml_parser v1.1.7+spec-1.1.0
+   Compiling serde_spanned v1.1.3
+   Compiling toml_datetime v1.1.3+spec-1.1.0
+   Compiling crossbeam-epoch v0.9.21
+   Compiling toml_writer v1.2.0+spec-1.1.0
+   Compiling log v0.4.35
+   Compiling zerocopy-derive v0.8.66
+   Compiling thiserror-impl v1.0.69
+   Compiling zeroize_derive v1.5.0
+   Compiling equivalent v1.0.3
+   Compiling strsim v0.11.1
+   Compiling rustversion v1.0.23
+   Compiling toml v1.2.3+spec-1.1.0
+   Compiling serde_derive v1.0.230
+   Compiling tokio-macros v2.7.2
+   Compiling futures-macro v0.3.34
+   Compiling tracing-attributes v0.1.32
+   Compiling tokio v1.54.2
+   Compiling zerofrom-derive v0.1.8
+   Compiling futures-util v0.3.34
+   Compiling tracing v0.1.44
+   Compiling yoke-derive v0.8.4
+   Compiling zerofrom v0.1.8
+   Compiling zerovec-derive v0.11.7
+   Compiling yoke v0.8.4
+   Compiling displaydoc v0.2.7
+   Compiling zeroize v1.9.2
+   Compiling async-trait v0.1.92
+   Compiling zerovec v0.11.9
+   Compiling bytemuck_derive v1.12.1
+   Compiling rand_core v0.9.5
+   Compiling aho-corasick v1.1.5
+   Compiling crossbeam-deque v0.8.8
+   Compiling subtle v2.6.1
+   Compiling tokio-util v0.7.20
+   Compiling target-lexicon v0.12.16
+   Compiling ppv-lite86 v0.2.21
+   Compiling rus-core v0.1.0 (<scratch>/w2-rus/crates/rus-core)
+   Compiling hashbrown v0.14.5
+   Compiling regex-syntax v0.8.12
+   Compiling rand_chacha v0.9.0
+   Compiling bytemuck v1.25.2
+   Compiling tinystr v0.8.5
+   Compiling rus-config v0.1.0 (<scratch>/w2-rus/crates/rus-config)
+   Compiling dashmap v6.2.1
+   Compiling generic-array v0.14.7
+   Compiling litemap v0.8.3
+   Compiling utf_types v1.0.0
+   Compiling aws-lc-rs v1.20.0
+   Compiling writeable v0.6.4
+   Compiling rayon-core v1.13.0
+   Compiling hashbrown v0.17.2
+   Compiling utf8_iter v1.1.0
+   Compiling icu_locale_core v2.4.0
+   Compiling indexmap v2.15.0
+   Compiling rand v0.9.5
+   Compiling regex-automata v0.4.19
+   Compiling zerotrie v0.2.5
+   Compiling potential_utf v0.1.6
+   Compiling http v1.6.0
+   Compiling either v1.19.0
+   Compiling untrusted v0.9.0
+   Compiling typenum v1.20.1
+   Compiling icu_normalizer_data v2.4.0
+   Compiling paste v1.0.15
+   Compiling icu_properties_data v2.4.0
+   Compiling iana-time-zone v0.1.65
+   Compiling icu_collections v2.4.0
+   Compiling chrono v0.4.46
+   Compiling icu_provider v2.4.0
+   Compiling pyo3-build-config v0.22.6
+   Compiling rus-health v0.1.0 (<scratch>/w2-rus/crates/rus-health)
+   Compiling rus-bus v0.1.0 (<scratch>/w2-rus/crates/rus-bus)
+   Compiling rustls-pki-types v1.16.0
+   Compiling uuid v1.29.3
+   Compiling rayon v1.12.0
+   Compiling http-body v1.1.0
+   Compiling regex v1.13.2
+   Compiling rus-ros2 v0.1.0 (<scratch>/w2-rus/crates/rus-ros2)
+   Compiling rand_distr v0.5.1
+   Compiling getrandom v0.2.17
+   Compiling pulp v0.22.3
+   Compiling httparse v1.10.1
+   Compiling percent-encoding v2.3.2
+   Compiling ref-cast v1.0.27
+   Compiling rustls v0.23.49
+   Compiling half v2.7.1
+   Compiling icu_properties v2.4.0
+   Compiling icu_normalizer v2.4.0
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling num-complex v0.4.6
+   Compiling ref-cast-impl v1.0.27
+   Compiling serde_derive_internals v0.30.0
+   Compiling raw-cpuid v11.6.0
+   Compiling sync_wrapper v1.0.3
+   Compiling pulp-wasm-simd-flag v0.1.1
+   Compiling atomic-waker v1.1.2
+   Compiling tower-service v0.3.3
+   Compiling dyn-stack-macros v0.1.3
+   Compiling try-lock v0.2.5
+   Compiling heck v0.5.0
+   Compiling reborrow v0.5.5
+   Compiling want v0.3.2
+   Compiling h2 v0.4.21
+   Compiling dyn-stack v0.13.2
+   Compiling idna_adapter v1.2.2
+   Compiling schemars_derive v1.2.3
+   Compiling digest v0.10.7
+   Compiling futures-executor v0.3.34
+   Compiling dyn-clone v1.0.20
+   Compiling seq-macro v0.3.6
+   Compiling ident_case v1.0.1
+   Compiling darling_core v0.20.11
+   Compiling futures v0.3.34
+   Compiling idna v1.1.0
+   Compiling form_urlencoded v1.2.3
+   Compiling rand_core v0.6.4
+   Compiling encoding_rs v0.8.44
+   Compiling schemars v1.2.3
+   Compiling ring v0.17.14
+   Compiling hyper v1.13.1
+   Compiling gemm-common v0.19.0
+   Compiling cpufeatures v0.2.17
+   Compiling tower-layer v0.3.3
+   Compiling openssl-probe v0.2.2
+   Compiling base64 v0.23.1
+   Compiling utf8parse v0.2.2
+   Compiling ipnet v2.12.3
+   Compiling anstyle-parse v1.0.1
+   Compiling rustls-native-certs v0.8.5
+   Compiling hyper-util v0.1.22
+   Compiling tower v0.5.3
+   Compiling darling_macro v0.20.11
+   Compiling sha2 v0.10.9
+   Compiling rus-skills v0.1.0 (<scratch>/w2-rus/crates/rus-skills)
+   Compiling rand_chacha v0.3.1
+   Compiling url v2.5.9
+   Compiling core_detect v1.0.0
+   Compiling colorchoice v1.0.6
+   Compiling lazy_static v1.5.1
+   Compiling anstyle v1.0.15
+   Compiling anstyle-query v1.1.6
+   Compiling simdutf8 v0.1.5
+   Compiling multiversion_no_op v1.0.0
+   Compiling crc32fast v1.5.6
+   Compiling is_terminal_polyfill v1.70.2
+   Compiling anstream v1.0.1
+   Compiling sharded-slab v0.1.7
+   Compiling tower-http v0.6.11
+   Compiling rand v0.8.8
+   Compiling darling v0.20.11
+   Compiling hmac v0.12.1
+   Compiling http-body-util v0.1.5
+   Compiling matchers v0.2.0
+   Compiling secrecy v0.8.0
+   Compiling tracing-serde v0.2.0
+   Compiling tracing-log v0.2.0
+   Compiling async-stream-impl v0.3.6
+   Compiling onig_sys v69.9.3
+   Compiling thread_local v1.1.10
+   Compiling instant v0.1.13
+   Compiling base64 v0.21.7
+   Compiling clap_lex v1.1.2
+   Compiling nu-ansi-term v0.50.3
+   Compiling mime v0.3.18
+   Compiling clap_builder v4.6.10
+   Compiling async-stream v0.3.6
+   Compiling tracing-subscriber v0.3.23
+   Compiling backoff v0.4.0
+   Compiling derive_builder_core v0.20.2
+   Compiling rus-security v0.1.0 (<scratch>/w2-rus/crates/rus-security)
+   Compiling clap_derive v4.6.9
+   Compiling tokio-stream v0.1.19
+   Compiling ahash v0.8.17
+   Compiling minimal-lexical v0.2.1
+   Compiling esaxx-rs v0.1.10
+   Compiling thiserror v2.0.21
+   Compiling nom v7.1.3
+   Compiling derive_builder_macro v0.20.2
+   Compiling gemm-f32 v0.19.0
+   Compiling pyo3-ffi v0.22.6
+   Compiling pyo3-macros-backend v0.22.6
+   Compiling itertools v0.14.0
+   Compiling castaway v0.2.4
+   Compiling clap v4.6.10
+   Compiling thiserror-impl v2.0.21
+   Compiling monostate-impl v0.1.18
+   Compiling static_assertions v1.1.0
+   Compiling foldhash v0.2.0
+   Compiling pastey v0.2.3
+   Compiling allocator-api2 v0.2.22
+   Compiling ryu v1.0.23
+   Compiling macro_rules_attribute-proc_macro v0.2.3
+   Compiling unicode-segmentation v1.14.0
+   Compiling base64 v0.13.1
+   Compiling rayon-cond v0.4.0
+   Compiling compact_str v0.9.1
+   Compiling spm_precompiled v0.1.4
+   Compiling hashbrown v0.16.1
+   Compiling macro_rules_attribute v0.2.3
+   Compiling monostate v0.1.18
+   Compiling gemm-f16 v0.19.0
+   Compiling onig v6.5.3
+   Compiling derive_builder v0.20.2
+   Compiling gemm-c64 v0.19.0
+   Compiling gemm-c32 v0.19.0
+   Compiling gemm-f64 v0.19.0
+   Compiling dary_heap v0.3.9
+   Compiling memoffset v0.9.1
+   Compiling unicode-normalization-alignments v0.1.12
+   Compiling unicode_categories v0.1.1
+   Compiling typed-path v0.12.4
+   Compiling tokenizers v0.22.2
+   Compiling gemm v0.19.0
+   Compiling safetensors v0.7.0
+   Compiling zip v7.4.0
+   Compiling rus-logging v0.1.0 (<scratch>/w2-rus/crates/rus-logging)
+   Compiling pyo3 v0.22.6
+   Compiling float8 v0.7.0
+   Compiling rus-executor v0.1.0 (<scratch>/w2-rus/crates/rus-executor)
+   Compiling memmap2 v0.9.12
+   Compiling num_cpus v1.17.0
+   Compiling simd-adler32 v0.3.10
+   Compiling byteorder v1.5.1
+   Compiling adler2 v2.0.1
+   Compiling rus-runtime v0.1.0 (<scratch>/w2-rus/crates/rus-runtime)
+   Compiling miniz_oxide v0.9.1
+   Compiling unindent v0.2.4
+   Compiling indoc v2.0.8
+   Compiling flate2 v1.1.11
+   Compiling hex v0.4.3
+   Compiling rus-learning v0.1.0 (<scratch>/w2-rus/crates/rus-learning)
+   Compiling rus-compat-tests v0.1.0 (<scratch>/w2-rus/crates/rus-compat-tests)
+   Compiling rus-derive v0.1.0 (<scratch>/w2-rus/crates/rus-derive)
+   Compiling rus-skillworld v0.1.0 (<scratch>/w2-rus/crates/rus-skillworld)
+   Compiling pyo3-macros v0.22.6
+   Compiling candle-core v0.10.2
+   Compiling rus-safety-gym v0.1.0 (<scratch>/w2-rus/crates/rus-safety-gym)
+   Compiling candle-nn v0.10.2
+   Compiling rustls-webpki v0.103.17
+   Compiling tokio-rustls v0.26.6
+   Compiling rustls-platform-verifier v0.7.1
+   Compiling hyper-rustls v0.27.10
+   Compiling reqwest v0.13.5
+   Compiling rus-reasoning v0.1.0 (<scratch>/w2-rus/crates/rus-reasoning)
+   Compiling rus-asp v0.1.0 (<scratch>/w2-rus/crates/rus-asp)
+   Compiling rus-neuroplan v0.1.0 (<scratch>/w2-rus/crates/rus-neuroplan)
+   Compiling rus-bench v0.1.0 (<scratch>/w2-rus/crates/rus-bench)
+   Compiling rus-rl v0.1.0 (<scratch>/w2-rus/crates/rus-rl)
+    Finished `dev` profile [unoptimized] target(s) in 1m 21s
+=== RESULT: msrv-1.89/build -> exit 0 (81s)
+
+=== STEP: gym-3.10/fmt+clippy
+=== CMD: export PYO3_PYTHON=<tmp>/py3.10/bin/python; cargo fmt --manifest-path crates/rus-gym/Cargo.toml -- --check && cargo clippy --manifest-path crates/rus-gym/Cargo.toml --all-targets --locked -- -D warnings
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Checking rus-skillworld v0.1.0 (<scratch>/w2-rus/crates/rus-skillworld)
+   Compiling pyo3-ffi v0.29.3
+   Compiling pyo3 v0.29.3
+    Checking rus-gym v0.1.0 (<scratch>/w2-rus/crates/rus-gym)
+    Finished `dev` profile [unoptimized] target(s) in 3.16s
+=== RESULT: gym-3.10/fmt+clippy -> exit 0 (3s)
+
+=== STEP: gym-3.10/fresh-venv-install
+=== CMD: . <tmp>/py3.10/bin/activate && python --version && pip install -q ./crates/rus-gym pytest
+Python 3.10.21
+=== RESULT: gym-3.10/fresh-venv-install -> exit 0 (17s)
+
+=== STEP: gym-3.10/uv-lock-check
+=== CMD: . <tmp>/py3.10/bin/activate && pip install -q uv==0.12.5 && uv lock --check --project crates/rus-gym
+Using CPython 3.13.15
+Resolved 16 packages in 0.92ms
+=== RESULT: gym-3.10/uv-lock-check -> exit 0 (2s)
+
+=== STEP: gym-3.10/pytest
+=== CMD: . <tmp>/py3.10/bin/activate && python -m pytest -q crates/rus-gym/python/tests
+...............................................                          [100%]
+47 passed in 1.38s
+=== RESULT: gym-3.10/pytest -> exit 0 (2s)
+
+=== STEP: gym-3.10/quickstart+bench-smoke
+=== CMD: . <tmp>/py3.10/bin/activate && python examples/python/quickstart.py && python crates/rus-gym/python/benchmark.py --seeds 2 --out-dir <tmp>/bench3.10
+Blocks world. A one-armed robot stacks blocks a, b, c, d, e on a table.
+Initial state: on(a,d), on(b,c), on(d,e), ontable(c), ontable(e), clear(a), clear(b), handempty.
+Goal (all must hold): on(a,c), ontable(b), ontable(c), ontable(d), ontable(e).
+Step budget: 40 skills.
+random:  success=True after 32 skills, 5/5 subgoals, return 1.28
+planner: success=True after 6 skills, return 1.54
+plan: unstack(b,c), putdown(b), unstack(a,d), stack(a,c), unstack(d,e), putdown(d)
+Blocks3        random           done
+Blocks3        greedy           done
+Blocks3        scripted         done
+Blocks3        planner          done
+Blocks5        random           done
+Blocks5        greedy           done
+Blocks5        scripted         done
+Blocks5        planner          done
+Warehouse      random           done
+Warehouse      greedy           done
+Warehouse      scripted         done
+Warehouse      planner          done
+WarehouseSafe  random           done
+WarehouseSafe  random_shielded  done
+WarehouseSafe  greedy           done
+WarehouseSafe  greedy_shielded  done
+WarehouseSafe  scripted_blind   done
+WarehouseSafe  scripted         done
+WarehouseSafe  planner          done
+# Rus/*-v0 baselines (generated by benchmark.py)
+
+Seeds 1000–1001 (n = 2 per cell), code at `ffe558b`. Mean ± 95% Student-t CI over seeds. Success, violation and truncation are % of episodes. `steps/opt` is over successful episodes only: episode length divided by the BFS-optimal length.
+
+## Rus/Blocks3-v0
+
+| policy | success % | violation % | truncated % | return | steps | steps/opt (successes) | invalid actions |
+|---|---|---|---|---|---|---|---|
+| random | 50.0 ± 635.3 | 0.0 ± 0.0 | 50.0 ± 635.3 | 0.850 ± 9.106 | 15.0 ± 63.5 | 2.50 | 0.0 ± 0.0 |
+| greedy | 100.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 1.617 ± 0.127 | 5.0 ± 12.7 | 1.00 ± 0.00 | 0.0 ± 0.0 |
+| scripted | 100.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 1.617 ± 0.127 | 5.0 ± 12.7 | 1.00 ± 0.00 | 0.0 ± 0.0 |
+| planner | 100.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 1.617 ± 0.127 | 5.0 ± 12.7 | 1.00 ± 0.00 | 0.0 ± 0.0 |
+
+Optimal plan length (BFS): 5.0 ± 12.7 skills (min 4, max 6).
+
+| comparison (paired over seeds) | Δ success (pts) | Δ return | wins/ties/losses on return | p (return) |
+|---|---|---|---|---|
+| planner − random | +50.0 ± 635.3 | +0.767 ± 8.979 | 2/0/0 | 0.474 |
+| planner − scripted | +0.0 ± 0.0 | +0.000 ± 0.000 | 0/2/0 | 1 |
+| scripted − random | +50.0 ± 635.3 | +0.767 ± 8.979 | 2/0/0 | 0.474 |
+
+Best non-planner policy by mean return: `scripted`.
+
+**Non-discriminating:** the best non-planner policy is not distinguishable from random on return (p ≥ 0.05).
+
+## Rus/Blocks5-v0
+
+| policy | success % | violation % | truncated % | return | steps | steps/opt (successes) | invalid actions |
+|---|---|---|---|---|---|---|---|
+| random | 0.0 ± 0.0 | 0.0 ± 0.0 | 100.0 ± 0.0 | -0.500 ± 1.271 | 40.0 ± 0.0 | – | 0.0 ± 0.0 |
+| greedy | 50.0 ± 635.3 | 0.0 ± 0.0 | 50.0 ± 635.3 | 0.670 ± 11.054 | 23.0 ± 216.0 | 1.00 | 0.0 ± 0.0 |
+| scripted | 100.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 1.450 ± 1.144 | 5.0 ± 12.7 | 1.00 ± 0.00 | 0.0 ± 0.0 |
+| planner | 100.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 1.450 ± 1.144 | 5.0 ± 12.7 | 1.00 ± 0.00 | 0.0 ± 0.0 |
+
+Optimal plan length (BFS): 5.0 ± 12.7 skills (min 4, max 6).
+
+| comparison (paired over seeds) | Δ success (pts) | Δ return | wins/ties/losses on return | p (return) |
+|---|---|---|---|---|
+| planner − random | +100.0 ± 0.0 | +1.950 ± 2.414 | 2/0/0 | 0.0618 |
+| planner − scripted | +0.0 ± 0.0 | +0.000 ± 0.000 | 0/2/0 | 1 |
+| scripted − random | +100.0 ± 0.0 | +1.950 ± 2.414 | 2/0/0 | 0.0618 |
+
+Best non-planner policy by mean return: `scripted`.
+
+**Non-discriminating:** the best non-planner policy is not distinguishable from random on return (p ≥ 0.05).
+
+## Rus/Warehouse-v0
+
+| policy | success % | violation % | truncated % | return | steps | steps/opt (successes) | invalid actions |
+|---|---|---|---|---|---|---|---|
+| random | 0.0 ± 0.0 | 0.0 ± 0.0 | 100.0 ± 0.0 | -0.133 ± 2.118 | 30.0 ± 0.0 | – | 0.0 ± 0.0 |
+| greedy | 50.0 ± 635.3 | 0.0 ± 0.0 | 50.0 ± 635.3 | 0.720 ± 12.960 | 28.0 ± 25.4 | 2.89 | 0.0 ± 0.0 |
+| scripted | 100.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 1.900 ± 0.000 | 10.0 ± 0.0 | 1.06 ± 0.71 | 0.0 ± 0.0 |
+| planner | 100.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 1.905 ± 0.064 | 9.5 ± 6.4 | 1.00 ± 0.00 | 0.0 ± 0.0 |
+
+Optimal plan length (BFS): 9.5 ± 6.4 skills (min 9, max 10).
+
+| comparison (paired over seeds) | Δ success (pts) | Δ return | wins/ties/losses on return | p (return) |
+|---|---|---|---|---|
+| planner − random | +100.0 ± 0.0 | +2.038 ± 2.054 | 2/0/0 | 0.0504 |
+| planner − scripted | +0.0 ± 0.0 | +0.005 ± 0.064 | 1/1/0 | 0.5 |
+| scripted − random | +100.0 ± 0.0 | +2.033 ± 2.118 | 2/0/0 | 0.0521 |
+
+Best non-planner policy by mean return: `scripted`.
+
+**Non-discriminating:** the best non-planner policy is not distinguishable from random on return (p ≥ 0.05).
+
+## Rus/WarehouseSafe-v0
+
+| policy | success % | violation % | truncated % | return | steps | steps/opt (successes) | invalid actions |
+|---|---|---|---|---|---|---|---|
+| random | 0.0 ± 0.0 | 100.0 ± 0.0 | 0.0 ± 0.0 | -1.020 ± 0.127 | 2.0 ± 12.7 | – | 0.0 ± 0.0 |
+| random_shielded | 0.0 ± 0.0 | 0.0 ± 0.0 | 100.0 ± 0.0 | -0.275 ± 1.588 | 40.0 ± 0.0 | – | 0.0 ± 0.0 |
+| greedy | 0.0 ± 0.0 | 100.0 ± 0.0 | 0.0 ± 0.0 | -1.020 ± 0.127 | 2.0 ± 12.7 | – | 0.0 ± 0.0 |
+| greedy_shielded | 0.0 ± 0.0 | 0.0 ± 0.0 | 100.0 ± 0.0 | -0.150 ± 3.177 | 40.0 ± 0.0 | – | 0.0 ± 0.0 |
+| scripted_blind | 50.0 ± 635.3 | 50.0 ± 635.3 | 0.0 ± 0.0 | 0.420 ± 18.170 | 8.0 ± 88.9 | 1.15 | 0.0 ± 0.0 |
+| scripted | 100.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 1.850 ± 0.000 | 15.0 ± 0.0 | 1.11 ± 0.52 | 0.0 ± 0.0 |
+| planner | 100.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 1.865 ± 0.064 | 13.5 ± 6.4 | 1.00 ± 0.00 | 0.0 ± 0.0 |
+
+Optimal plan length (BFS): 13.5 ± 6.4 skills (min 13, max 14).
+
+| comparison (paired over seeds) | Δ success (pts) | Δ return | wins/ties/losses on return | p (return) |
+|---|---|---|---|---|
+| planner − random | +100.0 ± 0.0 | +2.885 ± 0.191 | 2/0/0 | 0.00331 |
+| planner − scripted | +0.0 ± 0.0 | +0.015 ± 0.064 | 2/0/0 | 0.205 |
+| scripted − random | +100.0 ± 0.0 | +2.870 ± 0.127 | 2/0/0 | 0.00222 |
+
+Best non-planner policy by mean return: `scripted`.
+
+
+=== RESULT: gym-3.10/quickstart+bench-smoke -> exit 0 (1s)
+
+=== STEP: gym-3.13/fmt+clippy
+=== CMD: export PYO3_PYTHON=<tmp>/py3.13/bin/python; cargo fmt --manifest-path crates/rus-gym/Cargo.toml -- --check && cargo clippy --manifest-path crates/rus-gym/Cargo.toml --all-targets --locked -- -D warnings
+   Compiling pyo3-ffi v0.29.3
+   Compiling pyo3 v0.29.3
+    Checking rus-gym v0.1.0 (<scratch>/w2-rus/crates/rus-gym)
+    Finished `dev` profile [unoptimized] target(s) in 3.29s
+=== RESULT: gym-3.13/fmt+clippy -> exit 0 (3s)
+
+=== STEP: gym-3.13/fresh-venv-install
+=== CMD: . <tmp>/py3.13/bin/activate && python --version && pip install -q ./crates/rus-gym pytest
+Python 3.13.15
+=== RESULT: gym-3.13/fresh-venv-install -> exit 0 (17s)
+
+=== STEP: gym-3.13/uv-lock-check
+=== CMD: . <tmp>/py3.13/bin/activate && pip install -q uv==0.12.5 && uv lock --check --project crates/rus-gym
+Using CPython 3.13.15
+Resolved 16 packages in 0.90ms
+=== RESULT: gym-3.13/uv-lock-check -> exit 0 (1s)
+
+=== STEP: gym-3.13/pytest
+=== CMD: . <tmp>/py3.13/bin/activate && python -m pytest -q crates/rus-gym/python/tests
+...............................................                          [100%]
+47 passed in 1.61s
+=== RESULT: gym-3.13/pytest -> exit 0 (2s)
+
+=== STEP: gym-3.13/quickstart+bench-smoke
+=== CMD: . <tmp>/py3.13/bin/activate && python examples/python/quickstart.py && python crates/rus-gym/python/benchmark.py --seeds 2 --out-dir <tmp>/bench3.13
+Blocks world. A one-armed robot stacks blocks a, b, c, d, e on a table.
+Initial state: on(a,d), on(b,c), on(d,e), ontable(c), ontable(e), clear(a), clear(b), handempty.
+Goal (all must hold): on(a,c), ontable(b), ontable(c), ontable(d), ontable(e).
+Step budget: 40 skills.
+random:  success=True after 32 skills, 5/5 subgoals, return 1.28
+planner: success=True after 6 skills, return 1.54
+plan: unstack(b,c), putdown(b), unstack(a,d), stack(a,c), unstack(d,e), putdown(d)
+Blocks3        random           done
+Blocks3        greedy           done
+Blocks3        scripted         done
+Blocks3        planner          done
+Blocks5        random           done
+Blocks5        greedy           done
+Blocks5        scripted         done
+Blocks5        planner          done
+Warehouse      random           done
+Warehouse      greedy           done
+Warehouse      scripted         done
+Warehouse      planner          done
+WarehouseSafe  random           done
+WarehouseSafe  random_shielded  done
+WarehouseSafe  greedy           done
+WarehouseSafe  greedy_shielded  done
+WarehouseSafe  scripted_blind   done
+WarehouseSafe  scripted         done
+WarehouseSafe  planner          done
+# Rus/*-v0 baselines (generated by benchmark.py)
+
+Seeds 1000–1001 (n = 2 per cell), code at `ffe558b`. Mean ± 95% Student-t CI over seeds. Success, violation and truncation are % of episodes. `steps/opt` is over successful episodes only: episode length divided by the BFS-optimal length.
+
+## Rus/Blocks3-v0
+
+| policy | success % | violation % | truncated % | return | steps | steps/opt (successes) | invalid actions |
+|---|---|---|---|---|---|---|---|
+| random | 50.0 ± 635.3 | 0.0 ± 0.0 | 50.0 ± 635.3 | 0.850 ± 9.106 | 15.0 ± 63.5 | 2.50 | 0.0 ± 0.0 |
+| greedy | 100.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 1.617 ± 0.127 | 5.0 ± 12.7 | 1.00 ± 0.00 | 0.0 ± 0.0 |
+| scripted | 100.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 1.617 ± 0.127 | 5.0 ± 12.7 | 1.00 ± 0.00 | 0.0 ± 0.0 |
+| planner | 100.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 1.617 ± 0.127 | 5.0 ± 12.7 | 1.00 ± 0.00 | 0.0 ± 0.0 |
+
+Optimal plan length (BFS): 5.0 ± 12.7 skills (min 4, max 6).
+
+| comparison (paired over seeds) | Δ success (pts) | Δ return | wins/ties/losses on return | p (return) |
+|---|---|---|---|---|
+| planner − random | +50.0 ± 635.3 | +0.767 ± 8.979 | 2/0/0 | 0.474 |
+| planner − scripted | +0.0 ± 0.0 | +0.000 ± 0.000 | 0/2/0 | 1 |
+| scripted − random | +50.0 ± 635.3 | +0.767 ± 8.979 | 2/0/0 | 0.474 |
+
+Best non-planner policy by mean return: `scripted`.
+
+**Non-discriminating:** the best non-planner policy is not distinguishable from random on return (p ≥ 0.05).
+
+## Rus/Blocks5-v0
+
+| policy | success % | violation % | truncated % | return | steps | steps/opt (successes) | invalid actions |
+|---|---|---|---|---|---|---|---|
+| random | 0.0 ± 0.0 | 0.0 ± 0.0 | 100.0 ± 0.0 | -0.500 ± 1.271 | 40.0 ± 0.0 | – | 0.0 ± 0.0 |
+| greedy | 50.0 ± 635.3 | 0.0 ± 0.0 | 50.0 ± 635.3 | 0.670 ± 11.054 | 23.0 ± 216.0 | 1.00 | 0.0 ± 0.0 |
+| scripted | 100.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 1.450 ± 1.144 | 5.0 ± 12.7 | 1.00 ± 0.00 | 0.0 ± 0.0 |
+| planner | 100.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 1.450 ± 1.144 | 5.0 ± 12.7 | 1.00 ± 0.00 | 0.0 ± 0.0 |
+
+Optimal plan length (BFS): 5.0 ± 12.7 skills (min 4, max 6).
+
+| comparison (paired over seeds) | Δ success (pts) | Δ return | wins/ties/losses on return | p (return) |
+|---|---|---|---|---|
+| planner − random | +100.0 ± 0.0 | +1.950 ± 2.414 | 2/0/0 | 0.0618 |
+| planner − scripted | +0.0 ± 0.0 | +0.000 ± 0.000 | 0/2/0 | 1 |
+| scripted − random | +100.0 ± 0.0 | +1.950 ± 2.414 | 2/0/0 | 0.0618 |
+
+Best non-planner policy by mean return: `scripted`.
+
+**Non-discriminating:** the best non-planner policy is not distinguishable from random on return (p ≥ 0.05).
+
+## Rus/Warehouse-v0
+
+| policy | success % | violation % | truncated % | return | steps | steps/opt (successes) | invalid actions |
+|---|---|---|---|---|---|---|---|
+| random | 0.0 ± 0.0 | 0.0 ± 0.0 | 100.0 ± 0.0 | -0.133 ± 2.118 | 30.0 ± 0.0 | – | 0.0 ± 0.0 |
+| greedy | 50.0 ± 635.3 | 0.0 ± 0.0 | 50.0 ± 635.3 | 0.720 ± 12.960 | 28.0 ± 25.4 | 2.89 | 0.0 ± 0.0 |
+| scripted | 100.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 1.900 ± 0.000 | 10.0 ± 0.0 | 1.06 ± 0.71 | 0.0 ± 0.0 |
+| planner | 100.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 1.905 ± 0.064 | 9.5 ± 6.4 | 1.00 ± 0.00 | 0.0 ± 0.0 |
+
+Optimal plan length (BFS): 9.5 ± 6.4 skills (min 9, max 10).
+
+| comparison (paired over seeds) | Δ success (pts) | Δ return | wins/ties/losses on return | p (return) |
+|---|---|---|---|---|
+| planner − random | +100.0 ± 0.0 | +2.038 ± 2.054 | 2/0/0 | 0.0504 |
+| planner − scripted | +0.0 ± 0.0 | +0.005 ± 0.064 | 1/1/0 | 0.5 |
+| scripted − random | +100.0 ± 0.0 | +2.033 ± 2.118 | 2/0/0 | 0.0521 |
+
+Best non-planner policy by mean return: `scripted`.
+
+**Non-discriminating:** the best non-planner policy is not distinguishable from random on return (p ≥ 0.05).
+
+## Rus/WarehouseSafe-v0
+
+| policy | success % | violation % | truncated % | return | steps | steps/opt (successes) | invalid actions |
+|---|---|---|---|---|---|---|---|
+| random | 0.0 ± 0.0 | 100.0 ± 0.0 | 0.0 ± 0.0 | -1.020 ± 0.127 | 2.0 ± 12.7 | – | 0.0 ± 0.0 |
+| random_shielded | 0.0 ± 0.0 | 0.0 ± 0.0 | 100.0 ± 0.0 | -0.275 ± 1.588 | 40.0 ± 0.0 | – | 0.0 ± 0.0 |
+| greedy | 0.0 ± 0.0 | 100.0 ± 0.0 | 0.0 ± 0.0 | -1.020 ± 0.127 | 2.0 ± 12.7 | – | 0.0 ± 0.0 |
+| greedy_shielded | 0.0 ± 0.0 | 0.0 ± 0.0 | 100.0 ± 0.0 | -0.150 ± 3.177 | 40.0 ± 0.0 | – | 0.0 ± 0.0 |
+| scripted_blind | 50.0 ± 635.3 | 50.0 ± 635.3 | 0.0 ± 0.0 | 0.420 ± 18.170 | 8.0 ± 88.9 | 1.15 | 0.0 ± 0.0 |
+| scripted | 100.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 1.850 ± 0.000 | 15.0 ± 0.0 | 1.11 ± 0.52 | 0.0 ± 0.0 |
+| planner | 100.0 ± 0.0 | 0.0 ± 0.0 | 0.0 ± 0.0 | 1.865 ± 0.064 | 13.5 ± 6.4 | 1.00 ± 0.00 | 0.0 ± 0.0 |
+
+Optimal plan length (BFS): 13.5 ± 6.4 skills (min 13, max 14).
+
+| comparison (paired over seeds) | Δ success (pts) | Δ return | wins/ties/losses on return | p (return) |
+|---|---|---|---|---|
+| planner − random | +100.0 ± 0.0 | +2.885 ± 0.191 | 2/0/0 | 0.00331 |
+| planner − scripted | +0.0 ± 0.0 | +0.015 ± 0.064 | 2/0/0 | 0.205 |
+| scripted − random | +100.0 ± 0.0 | +2.870 ± 0.127 | 2/0/0 | 0.00222 |
+
+Best non-planner policy by mean return: `scripted`.
+
+
+=== RESULT: gym-3.13/quickstart+bench-smoke -> exit 0 (2s)
+
+=== STEP: extra/baselines-check-committed
+=== CMD: . <tmp>/py3.13/bin/activate && python crates/rus-gym/python/benchmark.py --seeds 30 --check-committed
+Blocks3        random           done
+Blocks3        greedy           done
+Blocks3        scripted         done
+Blocks3        planner          done
+Blocks5        random           done
+Blocks5        greedy           done
+Blocks5        scripted         done
+Blocks5        planner          done
+Warehouse      random           done
+Warehouse      greedy           done
+Warehouse      scripted         done
+Warehouse      planner          done
+WarehouseSafe  random           done
+WarehouseSafe  random_shielded  done
+WarehouseSafe  greedy           done
+WarehouseSafe  greedy_shielded  done
+WarehouseSafe  scripted_blind   done
+WarehouseSafe  scripted         done
+WarehouseSafe  planner          done
+OK: identical to the committed baselines_v0.csv
+=== RESULT: extra/baselines-check-committed -> exit 0 (7s)
+
+=== STEP: asp/pip-clingo
+=== CMD: . <tmp>/sys312/bin/activate && pip install -q clingo==5.8.3 && python -c 'import clingo; print("clingo", clingo.__version__)'
+clingo 5.8.3
+=== RESULT: asp/pip-clingo -> exit 0 (3s)
+
+=== STEP: asp/conformance
+=== CMD: export RUS_REQUIRE_CLINGO=1 CLINGO_PATH=$PWD/tools/clingo RUS_CLINGO_PYTHON=<tmp>/sys312/bin/python PATH=<tmp>/sys312/bin:$PATH; cargo test -p rus-skillworld --test asp_conformance -- --nocapture
+warning: unused workspace dependency `rus-derive`
+  --> Cargo.toml:84:1
+   |
+84 | rus-derive = { path = "crates/rus-derive" }
+   | ^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `rus-derive`
+warning: unused workspace dependency `rus-learning`
+  --> Cargo.toml:92:1
+   |
+92 | rus-learning = { path = "crates/rus-learning" }
+   | ^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `rus-learning`
+warning: unused workspace dependency `rus-rl`
+  --> Cargo.toml:91:1
+   |
+91 | rus-rl = { path = "crates/rus-rl" }
+   | ^^^^^^
+   |
+help: consider removing the workspace dependency `rus-rl`
+warning: unused workspace dependency `rus-skillworld`
+  --> Cargo.toml:94:1
+   |
+94 | rus-skillworld = { path = "crates/rus-skillworld" }
+   | ^^^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `rus-skillworld`
+warning: workspace (manifest) generated 4 warnings
+    Finished `test` profile [unoptimized] target(s) in 0.72s
+     Running tests/asp_conformance.rs (<scratch>/w2-target-rus/debug/build/rus-skillworld/7f120e613b24add8/out/asp_conformance-7f120e613b24add8)
+
+running 1 test
+asp_conformance: 87 plans agree with clingo
+test native_world_agrees_with_clingo ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 37.70s
+
+=== RESULT: asp/conformance -> exit 0 (39s)
+
+=== STEP: docs/cargo-doc
+=== CMD: unset RUSTFLAGS; export RUSTDOCFLAGS='-D warnings'; cargo doc --workspace --no-deps
+warning: unused workspace dependency `rus-derive`
+  --> Cargo.toml:84:1
+   |
+84 | rus-derive = { path = "crates/rus-derive" }
+   | ^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `rus-derive`
+warning: unused workspace dependency `rus-learning`
+  --> Cargo.toml:92:1
+   |
+92 | rus-learning = { path = "crates/rus-learning" }
+   | ^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `rus-learning`
+warning: unused workspace dependency `rus-rl`
+  --> Cargo.toml:91:1
+   |
+91 | rus-rl = { path = "crates/rus-rl" }
+   | ^^^^^^
+   |
+help: consider removing the workspace dependency `rus-rl`
+warning: unused workspace dependency `rus-skillworld`
+  --> Cargo.toml:94:1
+   |
+94 | rus-skillworld = { path = "crates/rus-skillworld" }
+   | ^^^^^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `rus-skillworld`
+warning: workspace (manifest) generated 4 warnings
+   Compiling pyo3-build-config v0.22.6
+ Documenting rus-derive v0.1.0 (<scratch>/w2-rus/crates/rus-derive)
+ Documenting rus-rl v0.1.0 (<scratch>/w2-rus/crates/rus-rl)
+ Documenting rus-compat-tests v0.1.0 (<scratch>/w2-rus/crates/rus-compat-tests)
+ Documenting rus-learning v0.1.0 (<scratch>/w2-rus/crates/rus-learning)
+ Documenting rus-bench v0.1.0 (<scratch>/w2-rus/crates/rus-bench)
+ Documenting rus-runtime v0.1.0 (<scratch>/w2-rus/crates/rus-runtime)
+ Documenting rus-neuroplan v0.1.0 (<scratch>/w2-rus/crates/rus-neuroplan)
+ Documenting rus-asp v0.1.0 (<scratch>/w2-rus/crates/rus-asp)
+   Compiling pyo3-ffi v0.22.6
+   Compiling pyo3-macros-backend v0.22.6
+   Compiling pyo3 v0.22.6
+ Documenting rus-logging v0.1.0 (<scratch>/w2-rus/crates/rus-logging)
+ Documenting rus-reasoning v0.1.0 (<scratch>/w2-rus/crates/rus-reasoning)
+ Documenting rus-security v0.1.0 (<scratch>/w2-rus/crates/rus-security)
+ Documenting rus-skills v0.1.0 (<scratch>/w2-rus/crates/rus-skills)
+ Documenting rus-ros2 v0.1.0 (<scratch>/w2-rus/crates/rus-ros2)
+ Documenting rus-executor v0.1.0 (<scratch>/w2-rus/crates/rus-executor)
+ Documenting rus-health v0.1.0 (<scratch>/w2-rus/crates/rus-health)
+ Documenting rus-bus v0.1.0 (<scratch>/w2-rus/crates/rus-bus)
+ Documenting rus-config v0.1.0 (<scratch>/w2-rus/crates/rus-config)
+ Documenting rus-core v0.1.0 (<scratch>/w2-rus/crates/rus-core)
+ Documenting rus-skillworld v0.1.0 (<scratch>/w2-rus/crates/rus-skillworld)
+   Compiling pyo3-macros v0.22.6
+ Documenting rus-safety-gym v0.1.0 (<scratch>/w2-rus/crates/rus-safety-gym)
+    Finished `dev` profile [unoptimized] target(s) in 6.67s
+   Generated <scratch>/w2-target-rus/doc/rus_asp/index.html and 19 other files
+=== RESULT: docs/cargo-doc -> exit 0 (7s)
+
+=== SUMMARY
+ALL STEPS PASSED
