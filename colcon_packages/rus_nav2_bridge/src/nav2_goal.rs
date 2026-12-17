@@ -6,7 +6,7 @@
 //!
 //! ```bash
 //! source /opt/ros/jazzy/setup.bash
-//! source /home/dipankar/Code/ros2_ws/install/setup.bash
+//! source ~/ros2_ws/install/setup.bash
 //! ros2 run rus_nav2_bridge nav2_goal &
 //! ros2 topic echo /goal_pose
 //! ```

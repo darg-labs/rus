@@ -74,7 +74,7 @@ assert!(step.cost >= 0.0); // CMDP cost surfaced from info["cost"]
 - **Safety-Gymnasium install requires system deps.** safety-gymnasium
   pulls in pygame which needs SDL2 development headers on Linux; we
   document this honestly in
-  [Paper 2 §Limitations](../../../rus-paper/paper2-shielded-rl/main.tex)
+  Paper 2 §Limitations (manuscript not yet public)
   and in the test guard.
 - **Discrete and continuous.** `discrete_action_count()` returns
   `Some(n)` for `Discrete(n)`; continuous spaces need a Gaussian-policy

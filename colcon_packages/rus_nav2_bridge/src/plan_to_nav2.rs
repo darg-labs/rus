@@ -9,7 +9,7 @@
 //!
 //! ```bash
 //! source /opt/ros/jazzy/setup.bash
-//! source /home/dipankar/Code/ros2_ws/install/setup.bash
+//! source ~/ros2_ws/install/setup.bash
 //! ros2 run rus_nav2_bridge plan_to_nav2 -- /tmp/plan.json
 //! ```
 

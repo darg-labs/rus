@@ -14,11 +14,12 @@ version control. It is symlinked into the user's colcon workspace at build time.
 ## Setup
 
 ```bash
-# Once: ROS 2 + ros2_rust workspace at ~/Code/ros2_ws/ (see docs/ros2-integration.md).
-ln -s /home/dipankar/Code/rus/colcon_packages/rus_nav2_bridge \
-      /home/dipankar/Code/ros2_ws/src/rus_nav2_bridge
+# Once: ROS 2 + ros2_rust workspace at ~/ros2_ws/ (see docs/ros2-integration.md).
+# Run from the root of your rus checkout.
+ln -s "$PWD/colcon_packages/rus_nav2_bridge" \
+      ~/ros2_ws/src/rus_nav2_bridge
 
-cd /home/dipankar/Code/ros2_ws
+cd ~/ros2_ws
 source /opt/ros/jazzy/setup.bash
 colcon build --packages-select rus_nav2_bridge
 source install/setup.bash

@@ -211,7 +211,7 @@ This document outlines the implementation roadmap for the RUS Runtime. Each phas
 | 10 | Neurosymbolic Planning (GROUND) | :white_check_mark: | `rus-neuroplan`: domain-checked grounding + unsat-core repair; runs live; Paper 1 drafted |
 | 11 | Shielded RL | :white_check_mark: | `rus-rl`: ASP-synthesized real-time shield; 0 hard-constraint violations during training |
 | 12 | Determinism & Certificates | :white_check_mark: | `CachingProvider` (record/replay) + self-verifying plan certificates; bit-exact RL replay |
-| 13 | ROS 2 Integration | :construction: | Jazzy + Nav2 installed and `r2r` builds; full Nav2 bidirectional demo pending [rclrs migration](docs/ros2-integration.md) |
+| 13 | ROS 2 Integration | :construction: | Jazzy + Nav2 installed and `r2r` builds; full Nav2 bidirectional demo pending [rclrs migration](ros2-integration.md) |
 
 ---
 
@@ -243,7 +243,7 @@ Phase 1 ──→ Phase 2 ──→ Phase 3 ──→ Phase 5 ──→ Phase 6
 ## Research Program
 
 Phases 10–12 form a publishable research program on top of the runtime. Code in
-this repo; paper artefacts in [`../rus-paper`](../rus-paper).
+this repo; paper artefacts in a separate, unpublished paper repository.
 
 **Paper 1 — Grounded Neurosymbolic Task Planning (GROUND).** Closed-loop LLM↔ASP
 planning with domain-checked grounding and unsat-core-guided repair, anytime
@@ -270,7 +270,7 @@ self-contained and re-verifiable by a third party.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for how to contribute to any phase.
+See [CONTRIBUTING.md](../CONTRIBUTING.md) for how to contribute to any phase.
 
 To work on a specific phase:
 1. Check the phase status above

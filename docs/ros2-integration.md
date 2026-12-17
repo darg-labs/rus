@@ -59,7 +59,7 @@ and now a real-ROS-2 path gated by `features = ["ros2"]` that pulls
 
 `r2r` is preserved for reference but the active path is
 [ros2_rust](https://github.com/ros2-rust/ros2_rust)/rclrs, built in a colcon
-workspace at `~/Code/ros2_ws/`.
+workspace at `~/ros2_ws/`.
 
 ### Setup (verified on Ubuntu 24.04 + ROS 2 Jazzy)
 
@@ -69,12 +69,13 @@ pip install --user --break-system-packages colcon-cargo colcon-ros-cargo
 cargo install cargo-ament-build
 
 # clone ros2_rust + Jazzy companion repos
-mkdir -p ~/Code/ros2_ws/src && cd ~/Code/ros2_ws
+mkdir -p ~/ros2_ws/src && cd ~/ros2_ws
 git clone --depth 1 https://github.com/ros2-rust/ros2_rust.git src/ros2_rust
 vcs import src < src/ros2_rust/ros2_rust_jazzy.repos
 
 # symlink the rus_nav2_bridge colcon package into the workspace
-ln -s /home/dipankar/Code/rus/colcon_packages/rus_nav2_bridge src/rus_nav2_bridge
+# (RUS_DIR is the root of your rus checkout)
+ln -s "$RUS_DIR/colcon_packages/rus_nav2_bridge" src/rus_nav2_bridge
 
 # build (≈7 min for ros2_rust + ≈30 s for the bridge)
 source /opt/ros/jazzy/setup.bash
@@ -87,7 +88,7 @@ This is the test r2r 0.9.5 *failed*. With Cyclone DDS:
 
 ```bash
 source /opt/ros/jazzy/setup.bash
-source ~/Code/ros2_ws/install/setup.bash
+source ~/ros2_ws/install/setup.bash
 export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
 ros2 run rus_nav2_bridge nav2_goal &
 ros2 topic echo /goal_pose --once
@@ -110,7 +111,7 @@ Once `ros-jazzy-turtlebot4-simulator`, `ros-jazzy-ros-gz`, and
 ```bash
 # Shell 1: all-in-one launch (Gazebo Harmonic + TB4 + Nav2 stack).
 source /opt/ros/jazzy/setup.bash
-source /home/dipankar/Code/ros2_ws/install/setup.bash
+source ~/ros2_ws/install/setup.bash
 export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
 ros2 launch nav2_bringup tb4_simulation_launch.py headless:=True use_rviz:=False
 
@@ -121,7 +122,7 @@ ros2 topic pub --once /initialpose geometry_msgs/msg/PoseWithCovarianceStamped \
 
 # Shell 2: drive Nav2 from a GROUND plan via the rclrs bridge.
 source /opt/ros/jazzy/setup.bash
-source /home/dipankar/Code/ros2_ws/install/setup.bash
+source ~/ros2_ws/install/setup.bash
 export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
 RUS_PER_GOAL_SECS=7 ros2 run rus_nav2_bridge plan_to_nav2 plan.json
 ```
