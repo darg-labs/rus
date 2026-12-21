@@ -2,8 +2,8 @@
 
 [![Crates.io](https://img.shields.io/crates/v/rus-neuroplan.svg)](https://crates.io/crates/rus-neuroplan)
 [![Docs.rs](https://docs.rs/rus-neuroplan/badge.svg)](https://docs.rs/rus-neuroplan)
-[![CI](https://github.com/governor-labs/rus/actions/workflows/ci.yml/badge.svg)](https://github.com/governor-labs/rus/actions/workflows/ci.yml)
-[![MSRV](https://img.shields.io/badge/MSRV-1.89-orange.svg)](https://github.com/governor-labs/rus#minimum-supported-rust-version)
+[![CI](https://github.com/darg-labs/rus/actions/workflows/ci.yml/badge.svg)](https://github.com/darg-labs/rus/actions/workflows/ci.yml)
+[![MSRV](https://img.shields.io/badge/MSRV-1.89-orange.svg)](https://github.com/darg-labs/rus#minimum-supported-rust-version)
 [![License](https://img.shields.io/badge/license-MIT%2FApache--2.0-blue.svg)](#license)
 
 > **rus-neuroplan** implements **GROUND** — *Grounded Neurosymbolic Task

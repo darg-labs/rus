@@ -20,8 +20,8 @@ classifiers = [
 test = ["pytest"]
 
 [project.urls]
-Repository = "https://github.com/governor-labs/rus"
-Documentation = "https://github.com/governor-labs/rus/blob/main/docs/environment.md"
+Repository = "https://github.com/darg-labs/rus"
+Documentation = "https://github.com/darg-labs/rus/blob/main/docs/environment.md"
 
 [tool.maturin]
 # Mixed Rust/Python package: the Python package lives in python/rus_gym and the

@@ -12,8 +12,8 @@ abstract: >-
   greedy, scripted and optimal-planner baselines over 30 seeds.
 authors:
   - name: "Skelf Labs"
-repository-code: "https://github.com/governor-labs/rus"
-url: "https://github.com/governor-labs/rus"
+repository-code: "https://github.com/darg-labs/rus"
+url: "https://github.com/darg-labs/rus"
 license:
   - MIT
   - Apache-2.0
