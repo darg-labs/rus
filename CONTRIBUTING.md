@@ -217,7 +217,7 @@ Contributors don't need to update version numbers; maintainers handle releases.
 
 - **Questions**: Open a discussion
 - **Bugs**: Open an issue
-- **Security issues**: Email security@example.com (do not open public issues)
+- **Security issues**: report privately as described in [`SECURITY.md`](SECURITY.md) (do not open public issues)
 
 ## License
 
