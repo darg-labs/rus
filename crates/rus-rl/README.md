@@ -8,15 +8,18 @@
 
 > **rus-rl** is a Rust substrate for **safe reinforcement learning** with a
 > formally synthesised **real-time safety shield**. The shield is compiled
-> once from an Answer-Set-Programming model of the environment, enforced in
-> `O(1)` at action-selection time, and guarantees **zero hard-constraint
-> violations during training and deployment** — by construction.
+> once from a model of the environment, enforced in `O(1)` at
+> action-selection time, and removes every action it marks unsafe before the
+> policy samples. In the single-agent grid-warehouse demos in this crate that
+> gives **zero hard-constraint violations during training** in every run we
+> have recorded; the guarantee holds only relative to the model the shield is
+> synthesised from, and has only been tested on these toy grid worlds.
 
-Modern RL libraries optimise reward; production robots demand safety. `rus-rl`
-closes that gap by sharing **one formal world model** between an offline ASP
-synthesiser and an online RL agent: the planner that produces guaranteed plans
-([`rus-neuroplan`](../rus-neuroplan/README.md)) and the shield that filters
-policy actions are driven from the same Clingo encoding. The crate ships
+Modern RL libraries optimise reward; a robot also has rules it must not
+break. `rus-rl` explores sharing **one formal world model** between an offline
+synthesiser and an online RL agent: the planner that produces solver-checked
+plans ([`rus-neuroplan`](../rus-neuroplan/README.md)) and the shield that
+filters policy actions are meant to be driven from the same encoding. The crate ships
 multiple agents (tabular Q-learning, DQN, PPO, PPO-Lagrangian, two CPO
 variants, IPPO, parameter-sharing MAPPO, strict CTDE MAPPO), four CMDP
 environments, and a runnable demo for every flavour.
@@ -32,26 +35,33 @@ Learning via a Shared Answer-Set World Model*** (Sarkar 2026).
 
 ## Why `rus-rl`?
 
-- **Zero training violations by construction.** The `KShield::is_safe(state, action)`
-  check is a hash lookup; disallowed actions are masked out *before* sampling, so
-  the policy distribution puts zero mass on them. Empirically verified across
-  shielded DQN, shielded PPO, shielded MAPPO, and joint-shielded multi-agent runs.
+- **Zero training violations on the single-agent demos.** The
+  `KShield::is_safe(state, action)` check is a hash lookup; disallowed actions
+  are masked out *before* sampling, so the policy puts zero mass on them.
+  Shielded DQN and shielded PPO had 0 violations in all 5 recorded runs of the
+  6×6 grid-warehouse demos ([`receipts/rl/`](../../receipts/rl/summary.md)),
+  and unit tests assert it. In the two-robot warehouse the joint shield gave
+  0 collisions in every run, but robots still broke per-robot hazard/battery
+  rules (14–120 times per run), because the per-robot shield is synthesised
+  on a single-agent abstraction of that environment.
 - **Faithful CMDP baselines, not just toys.** Side-by-side PPO-Lagrangian and
   CPO (identity-Fisher + faithful natural-gradient with finite-difference
   Fisher-vector product + conjugate gradient + closed-form dual + KL line search).
 - **Multi-agent first-class.** Independent PPO (IPPO), parameter-sharing MAPPO,
   and strict CTDE MAPPO with a separate centralised critic — all integrated
-  with a step-time joint collision shield over the multi-robot warehouse.
+  with a step-time joint collision filter over the two-robot warehouse.
 - **Natural language → shield.** Through the companion `rus-neuroplan` /
   `rus-asp` crates, a one-sentence English safety rule (*"never enter cell (3, 3)
   while carrying a package"*) round-trips into a live ASP constraint and an
   updated shield in seconds.
-- **Real-time numbers.** Shield synthesis ≤ 77 ms at `n = 12`, `k = 7`;
-  runtime lookup median 35–43 ns (≈ 28 M ops/s) on a 2026 laptop.
-  Re-measured on 2026-12-17: 68.5–71.9 ms and 27–43 ns over three runs
-  ([`benchmarks/results/`](../../benchmarks/results)).
-- **Deterministic and auditable.** SplitMix64 RNG; trajectories are
-  seed-reproducible; tests verify the safety property by construction.
+- **Latency.** Shield synthesis took 68.5–71.9 ms at `n = 12`, `k = 7` and
+  the median runtime lookup 27–43 ns, over three runs on 2026-12-17 on a
+  shared, loaded laptop ([`benchmarks/results/`](../../benchmarks/results),
+  [`receipts/shield/`](../../receipts/shield)).
+- **Seeded, not bit-reproducible.** Environments and tabular agents use the
+  SplitMix64 RNG and `shield_demo` repeats exactly; the neural-network demos
+  (DQN, PPO, CPO, IPPO) give different numbers from run to run with the same
+  seeds, so their results below are ranges over 5 runs.
 
 ## Quickstart
 
@@ -84,35 +94,52 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
-## Headline results (Paper 2)
+## Results
 
-| Setting | Baseline | Violations | Notes |
+Re-run on 2026-12-21 with
+[`benchmarks/run_rl_receipts.sh`](../../benchmarks/run_rl_receipts.sh)
+(5 independent runs, 3 seeds each, CPU, about 1 minute per run). Every CSV,
+log and the summary are in [`receipts/rl/`](../../receipts/rl/summary.md).
+Totals are summed over the 3 seeds and all training episodes; ranges are
+min–max over the 5 runs.
+
+| Setting | Baseline | Result (5 runs) | Notes |
 |---|---|---|---|
-| 6×6 hazard grid (200 ep) | unshielded DQN | 550 | exploratory + greedy violations |
-| 6×6 hazard grid (200 ep) | reward-penalty DQN | 389 | reward shaping (`-50` per violation) |
-| 6×6 hazard grid (200 ep) | **shielded DQN (k=1)** | **0** | ✅ by construction |
-| 6×6 hazard grid (200 ep) | **shielded DQN (k=3)** | **0** | + multi-step trap analysis |
-| `trap_demo` env | shield k=1 | 939 unsafe (s,a) | immediate violations only |
-| `trap_demo` env | **shield k=3** | **2,375 unsafe (s,a)** | trap fixed-point catches 1,436 more |
-| `trap_demo` env | **shield k=5** | **3,164 unsafe (s,a)** | even deeper traps |
-| PointCircle CMDP (cost budget 25) | PPO | return 14.0, cost 23.6 | no constraint awareness |
-| PointCircle CMDP | PPO-Lagrangian | return 8.2, cost 0.6 | textbook CMDP behaviour |
-| PointCircle CMDP | **CPO (faithful FVP/CG)** | return 7.6, **cost 0.38** | natural gradient earns its cost |
-| Two-robot warehouse (joint shield) | IPPO / MAPPO | **0 collisions** | per-agent shield alone does not |
+| 6×6 grid warehouse, DQN, 200 episodes × 3 seeds (`warehouse_dqn_demo`) | unshielded DQN | 484–575 violations | |
+| same | reward-penalty DQN (`-50` per violation) | 290–325 violations | |
+| same | **1-step shield DQN** | **0** in every run | |
+| same | **k-step shield DQN (k=3)** | **0** in every run | |
+| same, PPO, 150 episodes × 3 seeds (`warehouse_ppo_demo`) | PPO / reward-penalty PPO / PPO-Lagrangian | 314–448 / 166–268 / 296–440 violations | |
+| same | **1-step and k-step shield PPO** | **0** in every run | |
+| `trap_demo` env (`shield_trap_counts`) | shield k=1 | 939 unsafe (s,a) pairs | deterministic |
+| same | shield k=3 | 3,312 unsafe (s,a) pairs | 2,373 more than k=1 |
+| same | shield k=5 | 3,312 unsafe (s,a) pairs | no change from k=3 |
+| PointCircle CMDP, 80 episodes × 3 seeds, mean of last 10 episodes (`point_circle_demo`) | PPO | return 30.2–44.3, cost 3.2–36.0 | high run-to-run variance |
+| same | PPO-Lagrangian | return 2.8–42.6, cost 0.6–17.7 | |
+| same | CPO (identity Fisher) | return 9.3–33.3, cost 0–10.9 | |
+| same | CPO (faithful FVP/CG) | return −8.0 to −5.2, cost 13.5–72.6 | does not learn in this budget |
+| Two-robot warehouse, IPPO, 80 episodes × 3 seeds (`multi_warehouse_demo`) | joint shield | **0 collisions** in every run; 14–120 per-robot violations | per-robot shield alone: 153–207 collisions |
+
+The paper's own tables for these settings (different episode counts and
+runs) are not reproduced here and their run files are not public, so they
+are not quoted. The parameter-sharing and CTDE MAPPO joint-shield variants
+are covered by unit tests (`test_mappo_joint_shield_zero_collisions`,
+`test_ctde_with_joint_shield_avoids_collisions`), not by a demo run.
 
 ## Examples
 
-Every claim in the paper has a runnable demo:
+Each demo below writes a CSV that `benchmarks/run_rl_receipts.sh` collects:
 
 | Demo | Topic |
 |---|---|
-| `shield_demo` | Tabular Q-learning on the hazard grid (the canonical 98 → 0 result) |
+| `shield_demo` | Tabular Q-learning on the hazard grid (98 violations unshielded → 0 shielded; [receipt](../../receipts/shield/shield_demo-2026-12-17.log)) |
 | `warehouse_dqn_demo` | DQN × 4 shield baselines × N seeds × M episodes; writes CSV |
 | `warehouse_ppo_demo` | PPO + PPO-Lagrangian × shield variants |
 | `point_circle_demo` | PointCircle CMDP × {PPO, PPO-Lag, CPO, faithful CPO} |
 | `multi_warehouse_demo` | Two-robot warehouse × {IPPO, MAPPO} × {no, per-agent, joint} shield |
 | `nl_to_shield_demo` | NL → ASP → validate → patch → shield diff (Ollama Cloud or `MockProvider`) |
 | `shield_latency_bench` | Synthesis sweep + 10⁶ lookup latency measurement |
+| `shield_trap_counts` | Unsafe (s,a) pairs of the k-step shield on `trap_demo` for k = 1, 3, 5 |
 
 Run any of them with:
 
