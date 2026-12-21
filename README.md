@@ -245,7 +245,7 @@ cargo run --release -p rus-rl --example nl_to_shield_demo
 | [`Cargo.toml`](Cargo.toml), [`Cargo.lock`](Cargo.lock) | Workspace manifest and locked dependency versions |
 | [`CLAIMS.md`](CLAIMS.md) | Every number in the README and docs, with its evidence |
 | [`CITATION.cff`](CITATION.cff) | How to cite the software and the papers |
-| [`CONTRIBUTING.md`](CONTRIBUTING.md), [`LICENSE-MIT`](LICENSE-MIT), [`LICENSE-APACHE`](LICENSE-APACHE) | Contribution guide and the dual licence |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md), [`ROADMAP.md`](ROADMAP.md), [`SECURITY.md`](SECURITY.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md), [`LICENSE-MIT`](LICENSE-MIT), [`LICENSE-APACHE`](LICENSE-APACHE) | Contribution guide, open work, security policy, code of conduct and the dual licence |
 | [`.github/`](.github) | CI workflows (`ci.yml`, `docs.yml`), issue and PR templates |
 | `.gitignore`, `.git-blame-ignore-revs` | Git configuration |
 
@@ -380,11 +380,19 @@ component-lifecycle walkthrough.
 
 ## Contributing
 
-Pull requests and issues are welcome. See [`CONTRIBUTING.md`](CONTRIBUTING.md)
-for the workflow (branch model, commit format, review criteria) and
-[`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md) for
-the per-PR checklist. The `.github/ISSUE_TEMPLATE/` directory carries the
-bug-report and feature-request forms.
+Contributions are welcome, from a docs fix to a new baseline.
+
+- **What to work on:** [`ROADMAP.md`](ROADMAP.md) lists the open issues as
+  Now / Next / Later; the same issues are on the
+  [Darg Labs roadmap board](https://github.com/orgs/darg-labs/projects/1).
+- **First contribution:** the
+  [`good first issue`](https://github.com/darg-labs/rus/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
+  list. Comment on an issue to claim it.
+- **How:** [`CONTRIBUTING.md`](CONTRIBUTING.md) has the three-command setup,
+  the quality bar (receipts, a [`CLAIMS.md`](CLAIMS.md) row for every number,
+  sealed seeds never used for selection) and what a PR needs. Please follow
+  the [Code of Conduct](CODE_OF_CONDUCT.md); report security problems as in
+  [`SECURITY.md`](SECURITY.md).
 
 ## Reproducibility
 

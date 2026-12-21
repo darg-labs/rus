@@ -1,6 +1,11 @@
 # Roadmap
 
-This document outlines the implementation roadmap for the RUS Runtime. Each phase builds on the previous, with clear milestones and deliverables.
+> The open work, as issues grouped into Now / Next / Later, is in the
+> top-level [`ROADMAP.md`](../ROADMAP.md) and on the
+> [Darg Labs roadmap board](https://github.com/orgs/darg-labs/projects/1).
+> This page is the phase-by-phase architecture plan and its status.
+
+This document outlines the implementation roadmap for the rus runtime. Each phase builds on the previous, with clear milestones and deliverables.
 
 ## Status Legend
 

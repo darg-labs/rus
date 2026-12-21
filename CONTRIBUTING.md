@@ -1,68 +1,86 @@
-# Contributing to RUS Runtime
+# Contributing to rus
 
-Thank you for your interest in contributing to the Rust ROS-Compatible Runtime. This document provides guidelines for contributing code, documentation, and bug reports.
+Thank you for helping. rus is an open-research project of Darg Labs, a
+physical-AI lab in Scotland. It is research software: every claim it makes
+has to be backed by something you can re-run. This guide says how to get set
+up, how to pick up work, and what a pull request needs.
 
-## Code of conduct
+Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+Security problems go through [`SECURITY.md`](SECURITY.md), never a public
+issue.
 
-Be respectful, inclusive, and constructive. We're building safety-critical robotics software; precision and clarity matter more than speed.
+## Set up and run the tests (three commands)
 
-## Getting started
-
-### Prerequisites
-
-- Rust 1.89+ (install via [rustup](https://rustup.rs))
-- ROS 2 Humble or Iron
-- Git
-
-### Setup
+You need Rust (the toolchain in `rust-toolchain.toml` installs itself through
+[rustup](https://rustup.rs)) and Python 3.10–3.13. ROS 2 is not needed.
 
 ```bash
-git clone https://github.com/darg-labs/rus.git
-cd rus
-cargo build
-cargo test
+git clone https://github.com/darg-labs/rus.git && cd rus
+cargo test --workspace --lib --tests
+python3 -m venv .venv && . .venv/bin/activate && pip install ./crates/rus-gym pytest && pytest crates/rus-gym/python/tests
 ```
 
-### Running tests
+`rus-safety-gym` links libpython through PyO3 0.22, which supports Python up
+to 3.13: if your default `python3` is newer, point `PYO3_PYTHON` at a 3.10–3.13
+interpreter before the `cargo test` step (and make its `libpython` findable,
+e.g. through `LD_LIBRARY_PATH`).
 
-```bash
-# Unit tests
-cargo test
+CI runs the same plus `cargo fmt --all -- --check`, `cargo clippy --workspace
+--all-targets -- -D warnings`, an MSRV (1.89) build and the Clingo
+conformance test ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
+The ROS 2 code path needs ROS 2 Jazzy; see
+[`docs/ros2-integration.md`](docs/ros2-integration.md).
 
-# Integration tests (requires ROS 2)
-source /opt/ros/humble/setup.bash
-cargo test --features integration
+## Find and claim an issue
 
-# Specific test
-cargo test test_skill_execution
-```
+- The work we want help with is in [`ROADMAP.md`](ROADMAP.md) and on the
+  [Darg Labs roadmap board](https://github.com/orgs/darg-labs/projects/1).
+- New here? Start with
+  [`good first issue`](https://github.com/darg-labs/rus/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
+  Each issue says its size (`size: S` under two hours, `M` about a day, `L`
+  several days) and its contributor track (`track: ...`).
+- **To claim an issue, comment on it** ("I'd like to take this"). A
+  maintainer will assign it to you. If you stop, say so on the issue so
+  someone else can pick it up.
+- For something that has no issue yet, open one first and describe the
+  problem before writing code.
 
-## How to contribute
+## The quality bar
 
-### Reporting bugs
+These rules apply to every change, from a typo fix to a new environment.
 
-1. Check existing issues to avoid duplicates
-2. Use the bug report template
-3. Include:
-   - Runtime version (`rus-runtime --version`)
-   - ROS 2 distribution
-   - OS and version
-   - Minimal reproduction steps
-   - Relevant log output
+- **Receipts.** A number in the README, `docs/` or a crate README must come
+  from a committed run file (CSV, JSONL or log) with the command, the commit
+  and the hardware that produced it. Put run logs in `receipts/` and
+  benchmark tables in the results directories.
+- **A `CLAIMS.md` row for every number.** Add or update the row in
+  [`CLAIMS.md`](CLAIMS.md) in the same PR. A number you cannot back yet does
+  not go in a README; say "paper result, run file not public" or leave it
+  out. `crates/rus-gym/python/tests/test_claims.py` checks the benchmark
+  intervals mechanically.
+- **Sealed seeds are never used for selection.** Seeds 1000–1999 are
+  sealed: only `crates/rus-gym/python/benchmark.py` runs them. Train and
+  develop on 0–999 and select checkpoints, hyper-parameters and prompts on
+  2000–2999 (`rus_gym.seeds`). Held-out families (`Rus/Blocks5Hold-v0`) are
+  run only by the benchmark. `test_sealed_seeds.py` and `test_bands.py` fail
+  if development code names a sealed seed or a held-out family.
+- **Keep "What doesn't work yet" honest.** If your change fixes a limitation
+  in the README's [What doesn't work yet](README.md#what-doesnt-work-yet)
+  section, update it; if it finds a new one, add it.
+- **Say exactly what was tested.** "Tested on the stub backend", "run once on
+  one machine", "in toy grid worlds": not "production-ready" or "safe by
+  construction".
+- **Never remove a capability** to make a test pass or a claim true; fix the
+  claim instead.
 
-### Suggesting features
+## Pull requests
 
-1. Open a discussion first for major features
-2. Describe the use case, not just the solution
-3. Consider backward compatibility implications
-
-### Submitting code
-
-1. Fork the repository
-2. Create a feature branch from `main`
-3. Make your changes
-4. Ensure tests pass
-5. Submit a pull request
+- **Small PRs.** One issue, one concern. Large changes are easier to land as
+  a series.
+- **CI green.** A PR is reviewed once CI passes.
+- Link the issue (`Fixes #123`), describe what you ran, and attach or commit
+  the receipts for any new number.
+- Expect review comments; at least one maintainer approval is needed.
 
 ## Development workflow
 
@@ -96,13 +114,12 @@ docs(api): document SkillHandle cancellation behavior
 
 ### Pull request checklist
 
-- [ ] Code compiles without warnings (`cargo build`)
-- [ ] All tests pass (`cargo test`)
-- [ ] Code is formatted (`cargo fmt`)
-- [ ] Lints pass (`cargo clippy`)
+- [ ] Code is formatted (`cargo fmt --all`)
+- [ ] Lints pass (`cargo clippy --workspace --all-targets -- -D warnings`)
+- [ ] All tests pass (`cargo test --workspace --lib --tests`, and the Python tests if you touched `crates/rus-gym`)
 - [ ] New code has tests
+- [ ] Every new number has a receipt and a `CLAIMS.md` row
 - [ ] Documentation updated if needed
-- [ ] CHANGELOG.md updated for user-facing changes
 
 ## Code style
 
@@ -162,10 +179,10 @@ pub async fn invoke(&self, name: &str, input: Value) -> Result<SkillHandle, Skil
 
 Major changes should follow this process:
 
-1. Open a discussion or issue describing the problem
+1. Open an issue describing the problem
 2. Propose solutions with trade-offs
-3. Get consensus from maintainers
-4. Document the decision in `docs/decisions/` (ADR format)
+3. Get agreement from the maintainers on the issue
+4. Record the decision in the PR description and, if it changes a contract, in `docs/`
 5. Implement
 
 ## Documentation contributions
@@ -180,13 +197,11 @@ Documentation is as important as code. To contribute docs:
 ### Building docs locally
 
 ```bash
-# Generate API docs
-cargo doc --open
-
-# Preview markdown (requires mdbook)
-cd docs
-mdbook serve
+cargo doc --workspace --no-deps --open
 ```
+
+The Markdown in `docs/` is read on GitHub; there is no separate site
+generator.
 
 ## Review process
 
@@ -205,20 +220,18 @@ mdbook serve
 
 ## Release process
 
-Releases follow semantic versioning:
-
-- **Major**: Breaking API changes
-- **Minor**: New features, backward compatible
-- **Patch**: Bug fixes only
-
-Contributors don't need to update version numbers; maintainers handle releases.
+There are no releases yet. When there are, they will follow semantic
+versioning; contributors don't need to update version numbers.
 
 ## Getting help
 
-- **Questions**: Open a discussion
-- **Bugs**: Open an issue
+- **Questions**: open an issue
+- **Bugs**: open an issue (the bug template asks for the crate, the commit and a reproduction)
 - **Security issues**: report privately as described in [`SECURITY.md`](SECURITY.md) (do not open public issues)
 
-## License
+## Licence
 
-By contributing, you agree that your contributions will be licensed under the same license as the project (see LICENSE file).
+rus is dual-licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE).
+Any contribution you intentionally submit for inclusion is licensed the same
+way, without any additional terms. There is no CLA and no DCO sign-off: you
+do not need `Signed-off-by` lines.
