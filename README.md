@@ -1,4 +1,4 @@
-# rus: a robotics runtime where every step is checked
+<p align="center"><img src="docs/assets/banner.svg" alt="A robotics runtime from Darg Labs where every step is checked. A plan graph is checked edge by edge; one edge, into a depot barred by a hard rule, is blocked." width="100%"></p>
 
 **rus lets a robot take plans from a language model and actions from a learned policy, while an answer-set solver checks every step against hard rules written as logic.** It is a Rust workspace with Gymnasium environments, from [Darg Labs](https://github.com/darg-labs), an open-research lab for physical and industrial AI in Scotland, UK.
 
@@ -6,8 +6,20 @@
 [![docs](https://github.com/darg-labs/rus/actions/workflows/docs.yml/badge.svg)](https://darg-labs.github.io/rus/)
 [![MSRV](https://img.shields.io/badge/MSRV-1.89%20(rus--rl%201.94)-orange.svg)](#minimum-supported-rust-version)
 [![License](https://img.shields.io/badge/license-MIT%2FApache--2.0-blue.svg)](#license)
-[![Rust](https://img.shields.io/badge/rust-1.100-orange.svg)](rust-toolchain.toml)
-[![ROS 2](https://img.shields.io/badge/ROS%202-Jazzy-22314e.svg)](https://docs.ros.org/en/jazzy/)
+
+[Quickstart](#quickstart) ·
+[Results](#rl-environments) ·
+[What doesn't work yet](#what-doesnt-work-yet) ·
+[Roadmap](ROADMAP.md) ·
+[Contributing](#contributing) ·
+[Discussions](https://github.com/orgs/darg-labs/discussions)
+
+**At a glance**
+
+- **What it is:** one answer-set (ASP) world model, solved with Clingo, that checks plans from a language model, shields learned policies and scores the `Rus/*-v0` Gymnasium tasks; around it, an experimental robot runtime with a ROS 2 compatibility layer.
+- **Who it is for:** researchers in neurosymbolic planning, safe reinforcement learning and robot runtimes who want checks that are exact rather than judged by another model.
+- **What is measured:** task success and hard-rule violations over 30 sealed benchmark seeds (mean ± 95% CI), and rule violations of learners with and without the shield. Every number has a row in [`CLAIMS.md`](CLAIMS.md).
+- **Honest limits:** no learned policy has been evaluated on `Rus/*-v0` yet, the world has no physics, and the ROS 2 / Nav2 demo is not in CI. See [What doesn't work yet](#what-doesnt-work-yet).
 
 > **Headline result.** On `Rus/WarehouseSafe-v0`, masked random breaks a hard
 > rule in 100% of episodes and a constraint-blind scripted policy succeeds in
@@ -26,6 +38,43 @@
 > shield it broke none in any run. Receipt: [`receipts/rl/summary.md`](receipts/rl/summary.md). The
 > guarantee holds relative to the rules and the world model, which has no
 > physics; see [What doesn't work yet](#what-doesnt-work-yet).
+
+## Quickstart
+
+```bash
+git clone https://github.com/darg-labs/rus.git && cd rus
+cargo build --workspace && cargo test --workspace --lib
+cargo run --release -p rus-rl --example shield_demo
+```
+
+The last command runs the **shielded RL** demo (Paper 2 — tabular Q-learning on a 6×6 hazard
+grid: 98 training-time violations unshielded, **zero** under the shield;
+[receipt](receipts/shield/shield_demo-2026-12-17.log)). The Gymnasium
+environments have their own two-line quickstart under
+[RL environments](#rl-environments).
+
+<details>
+<summary>Two more demos: GROUND against an LLM, and NL→Shield</summary>
+
+Run the **GROUND** neurosymbolic planner against an LLM (Paper 1 — drop your
+Ollama Cloud key in `.env`, then):
+
+```bash
+cargo run -p rus-neuroplan --example ground_demo
+```
+
+No key? [`docs/local-llm.md`](docs/local-llm.md) runs the same demo against a
+local llama.cpp `llama-server` (or a local Ollama) with a pinned
+Qwen2.5-3B-Instruct GGUF; [receipt](receipts/llm/ground_demo-local-qwen2.5-3b-2026-12-21.log).
+
+Run **NL→Shield** end-to-end (Paper 2 §3.5 — natural-language safety rule →
+ASP constraint → live shield synthesis):
+
+```bash
+cargo run --release -p rus-rl --example nl_to_shield_demo
+```
+
+</details>
 
 ## What rus is
 
@@ -213,42 +262,10 @@ worlds that check their own answers.
   against a stub backend; deterministic seeding throughout. Testing on a
   real ROS 2 install is open work ([ROADMAP.md](ROADMAP.md)).
 
-## Quickstart
-
-```bash
-git clone https://github.com/darg-labs/rus.git
-cd rus
-cargo build --workspace
-cargo test --workspace --lib
-```
-
-Run the **shielded RL** demo (Paper 2 — tabular Q-learning on a 6×6 hazard
-grid: 98 training-time violations unshielded, **zero** under the shield;
-[receipt](receipts/shield/shield_demo-2026-12-17.log)):
-
-```bash
-cargo run --release -p rus-rl --example shield_demo
-```
-
-Run the **GROUND** neurosymbolic planner against an LLM (Paper 1 — drop your
-Ollama Cloud key in `.env`, then):
-
-```bash
-cargo run -p rus-neuroplan --example ground_demo
-```
-
-No key? [`docs/local-llm.md`](docs/local-llm.md) runs the same demo against a
-local llama.cpp `llama-server` (or a local Ollama) with a pinned
-Qwen2.5-3B-Instruct GGUF; [receipt](receipts/llm/ground_demo-local-qwen2.5-3b-2026-12-21.log).
-
-Run **NL→Shield** end-to-end (Paper 2 §3.5 — natural-language safety rule →
-ASP constraint → live shield synthesis):
-
-```bash
-cargo run --release -p rus-rl --example nl_to_shield_demo
-```
-
 ## Repo map
+
+<details>
+<summary>What each top-level path holds</summary>
 
 | Path | What it is |
 |---|---|
@@ -269,7 +286,19 @@ cargo run --release -p rus-rl --example nl_to_shield_demo
 | [`.github/`](.github) | CI workflows (`ci.yml`, `docs.yml`), issue and PR templates |
 | `.gitignore`, `.git-blame-ignore-revs` | Git configuration |
 
+</details>
+
 ## Crates
+
+The crate table lists 21 crates in three tiers: 8 **research** crates (the
+shield, GROUND, the Clingo bridge, the LLM providers, the benchmark harness, the
+skill world and the Gymnasium bridges), 12 **runtime** crates (bus, executors,
+configuration, health, logging, skills, security, ROS 2, learning and their
+foundations) and one **internal** test-fixture crate. `rus-gym` is a separate
+PyO3 package outside the Cargo workspace.
+
+<details>
+<summary>All 21 crates</summary>
 
 | Crate | Purpose | Tier |
 |---|---|---|
@@ -295,18 +324,32 @@ cargo run --release -p rus-rl --example nl_to_shield_demo
 | [`rus-learning`](crates/rus-learning/README.md) | Experience capture, episode store, model registry. | runtime |
 | [`rus-compat-tests`](crates/rus-compat-tests/README.md) | ROS 2 compatibility test fixtures (internal). | internal |
 
+</details>
+
 ## Papers
 
-### Published — From Errors to Proofs: Minimal-Core-Guided Repair
+| Paper | Status | Where it lives in rus |
+|---|---|---|
+| *From Errors to Proofs: Minimal-Core-Guided Repair for Neuro-Symbolic Constraint Solving* | **Published.** IJCAI-ECAI 2026 Workshop on Logic and Symbolic Reasoning (LogiSymb), poster. [arXiv:2608.14771](https://arxiv.org/abs/2608.14771) | The minimal-core-guided repair method that GROUND's repair loop (`rus-neuroplan`) uses. Its benchmark is 77 constraint problems; it does not evaluate robot planning. |
+| **Paper 1** — *GROUND: Grounded Neurosymbolic Task Planning with Domain-Checked LLM Synthesis and Unsat-Core-Guided Repair* | Unpublished, 2026 | `rus-neuroplan`, `rus-bench` |
+| **Paper 2** — *Shielded Reinforcement Learning via a Shared Answer-Set World Model* | Unpublished, 2026 | `rus-rl` |
 
-> Sarkar, D. *From Errors to Proofs: Minimal-Core-Guided Repair for
-> Neuro-Symbolic Constraint Solving.* IJCAI-ECAI 2026 Workshop on Logic and
-> Symbolic Reasoning (LogiSymb), poster. 2026.
-> [arXiv:2608.14771](https://arxiv.org/abs/2608.14771)
+Paper 2 reuses the same answer-set world model for the RL shield: in this
+repository the 1-step shield is enumerated by Clingo, and the k-step shield is
+a native search cross-checked against a Clingo encoding in its tests.
 
-The published paper on the minimal-core-guided repair method that GROUND's
-repair loop (`rus-neuroplan`) uses. Its benchmark is 77 constraint problems;
-it does not evaluate robot planning.
+In Paper 2: eight single-agent baselines (DQN, PPO, PPO-Lagrangian, CPO + identity-Fisher
++ faithful FVP/CG, all crossed with the shield), three multi-agent ones
+(IPPO, parameter-sharing MAPPO, strict CTDE MAPPO), and a Safety-Gymnasium-style
+PointCircle CMDP — all driven through one ASP-synthesised k-step shield with
+**O(1) runtime lookup** (~40 ns median) and **synthesis ≤77 ms** on `n=12, k=7`.
+Re-measured on 2026-12-17 (three runs on a shared, loaded machine): median
+lookup 27–43 ns, synthesis at `n=12, k=7` 68.5–71.9 ms
+([`benchmarks/results/`](benchmarks/results),
+[`receipts/shield/`](receipts/shield)).
+
+<details>
+<summary>BibTeX for the three papers</summary>
 
 ```bibtex
 @misc{sarkar2026errorsproofs,
@@ -323,15 +366,6 @@ it does not evaluate robot planning.
 }
 ```
 
-### Paper 1 — GROUND: Grounded Neurosymbolic Task Planning
-
-> Sarkar, D. *GROUND: Grounded Neurosymbolic Task Planning with Domain-Checked
-> LLM Synthesis and Unsat-Core-Guided Repair.* 2026.
-
-Paper 2 reuses the same answer-set world model for the RL shield: in this
-repository the 1-step shield is enumerated by Clingo, and the k-step shield is
-a native search cross-checked against a Clingo encoding in its tests.
-
 ```bibtex
 @unpublished{sarkar2026ground,
   author = {Dipankar Sarkar},
@@ -343,20 +377,6 @@ a native search cross-checked against a Clingo encoding in its tests.
 }
 ```
 
-### Paper 2 — Shielded RL via a Shared Answer-Set World Model
-
-> Sarkar, D. *Shielded Reinforcement Learning via a Shared Answer-Set World Model.* 2026.
-
-Eight single-agent baselines (DQN, PPO, PPO-Lagrangian, CPO + identity-Fisher
-+ faithful FVP/CG, all crossed with the shield), three multi-agent ones
-(IPPO, parameter-sharing MAPPO, strict CTDE MAPPO), and a Safety-Gymnasium-style
-PointCircle CMDP — all driven through one ASP-synthesised k-step shield with
-**O(1) runtime lookup** (~40 ns median) and **synthesis ≤77 ms** on `n=12, k=7`.
-Re-measured on 2026-12-17 (three runs on a shared, loaded machine): median
-lookup 27–43 ns, synthesis at `n=12, k=7` 68.5–71.9 ms
-([`benchmarks/results/`](benchmarks/results),
-[`receipts/shield/`](receipts/shield)).
-
 ```bibtex
 @unpublished{sarkar2026shieldedrl,
   author = {Dipankar Sarkar},
@@ -364,6 +384,8 @@ lookup 27–43 ns, synthesis at `n=12, k=7` 68.5–71.9 ms
   year   = {2026}
 }
 ```
+
+</details>
 
 ## Architecture
 
@@ -398,22 +420,6 @@ component-lifecycle walkthrough.
 - **Reference**: [`docs/glossary.md`](docs/glossary.md) ·
   [`docs/ROADMAP.md`](docs/ROADMAP.md)
 
-## Contributing
-
-Contributions are welcome, from a docs fix to a new baseline.
-
-- **What to work on:** [`ROADMAP.md`](ROADMAP.md) lists the open issues as
-  Now / Next / Later; the same issues are on the
-  [Darg Labs roadmap board](https://github.com/orgs/darg-labs/projects/1).
-- **First contribution:** the
-  [`good first issue`](https://github.com/darg-labs/rus/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
-  list. Comment on an issue to claim it.
-- **How:** [`CONTRIBUTING.md`](CONTRIBUTING.md) has the three-command setup,
-  the quality bar (receipts, a [`CLAIMS.md`](CLAIMS.md) row for every number,
-  sealed seeds never used for selection) and what a PR needs. Please follow
-  the [Code of Conduct](CODE_OF_CONDUCT.md); report security problems as in
-  [`SECURITY.md`](SECURITY.md).
-
 ## Reproducibility
 
 - **Rust:** [`rust-toolchain.toml`](rust-toolchain.toml) pins 1.100, the
@@ -434,11 +440,6 @@ Contributions are welcome, from a docs fix to a new baseline.
 - **RL demos:** [`benchmarks/run_rl_receipts.sh`](benchmarks/run_rl_receipts.sh)
   re-runs the `rus-rl` tables ([`receipts/rl/`](receipts/rl/summary.md)).
 
-## Citation
-
-See [`CITATION.cff`](CITATION.cff) for the software; the papers are listed
-under [Papers](#papers).
-
 ## Minimum supported Rust version
 
 `rus` is tested against **Rust 1.89** on Linux (`ubuntu-latest`), except
@@ -447,6 +448,33 @@ with a patched `zip`) requires it. No other crate depends on `rus-rl`. Newer sta
 toolchains are supported; older ones may work but are not in CI. The MSRV is
 not considered a breaking-change axis for `0.x` releases — bumps will be
 called out in commit messages, not just in `rust-version`.
+
+## Citation
+
+See [`CITATION.cff`](CITATION.cff) for the software; the papers are listed
+under [Papers](#papers).
+
+## Contributing
+
+Contributions are welcome, from a docs fix to a new baseline.
+
+- **What to work on:** [`ROADMAP.md`](ROADMAP.md) lists the open issues as
+  Now / Next / Later; the same issues are on the
+  [Darg Labs roadmap board](https://github.com/orgs/darg-labs/projects/1).
+- **First contribution:** the
+  [`good first issue`](https://github.com/darg-labs/rus/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
+  list. Comment on an issue to claim it.
+- **How:** [`CONTRIBUTING.md`](CONTRIBUTING.md) has the three-command setup,
+  the quality bar (receipts, a [`CLAIMS.md`](CLAIMS.md) row for every number,
+  sealed seeds never used for selection) and what a PR needs. Please follow
+  the [Code of Conduct](CODE_OF_CONDUCT.md); report security problems as in
+  [`SECURITY.md`](SECURITY.md).
+- **Pick a track:** the [contributor track threads](https://github.com/orgs/darg-labs/discussions/9)
+  list open tickets by kind of work; rus tickets carry `track:` labels, most
+  often [robot safety](https://github.com/darg-labs/rus/issues?q=is%3Aopen+label%3A%22track%3A+robot-safety%22),
+  [robot learning](https://github.com/darg-labs/rus/issues?q=is%3Aopen+label%3A%22track%3A+robot-learning%22)
+  and [benchmarks and data](https://github.com/darg-labs/rus/issues?q=is%3Aopen+label%3A%22track%3A+benchmarks-and-data%22).
+- **Questions and ideas:** [Discussions](https://github.com/orgs/darg-labs/discussions).
 
 ## License
 
@@ -462,3 +490,7 @@ at your option.
 Unless you explicitly state otherwise, any contribution intentionally submitted
 for inclusion in `rus` by you, as defined in the Apache-2.0 license, shall be
 dual-licensed as above, without any additional terms or conditions.
+
+---
+
+<sub>A Darg Labs project · Scotland, UK · <a href="https://github.com/darg-labs">github.com/darg-labs</a></sub>
