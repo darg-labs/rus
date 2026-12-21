@@ -25,6 +25,8 @@ def development_files():
     """Every Python file that builds, tunes, tests or demonstrates the envs."""
     files = set(PKG_DIR.rglob("*.py")) | set(HERE.parent.rglob("*.py"))
     files |= set((ROOT / "examples").rglob("*.py"))
+    # Scripts beside benchmark.py, e.g. train_ppo.py (training and selection).
+    files |= set(HERE.parents[1].glob("*.py"))
     return sorted(f.resolve() for f in files if f.resolve() not in ALLOWED)
 
 
@@ -98,6 +100,10 @@ def test_no_development_code_names_a_sealed_seed():
         "sealed seeds (1000-1999) are only for benchmark.py; use seeds.dev_seeds() or "
         "seeds.selection_seeds() instead:\n  " + "\n  ".join(found)
     )
+
+
+def test_training_script_is_scanned():
+    assert (HERE.parents[1] / "train_ppo.py").resolve() in development_files()
 
 
 def test_the_scan_catches_a_sealed_seed(tmp_path):

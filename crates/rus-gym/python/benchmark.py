@@ -14,11 +14,15 @@ Suites (--suite) and their result stems:
   -> baselines_hard_v0
 - heldout: the held-out families (Blocks5Hold), which only generate tasks
   for sealed seeds -> baselines_heldout_v0
+- ppo: the v0 tasks with the MaskablePPO models trained and selected by
+  train_ppo.py (results/ppo_v0/<Task>.zip) next to the v0 baselines
+  -> ppo_v0. Needs sb3-contrib and torch (see train_ppo.py).
 
     pip install ./crates/rus-gym
     python crates/rus-gym/python/benchmark.py --seeds 30
     python crates/rus-gym/python/benchmark.py --suite hard --seeds 30
     python crates/rus-gym/python/benchmark.py --suite heldout --seeds 30
+    python crates/rus-gym/python/benchmark.py --suite ppo --seeds 30
     python crates/rus-gym/python/benchmark.py --seeds 30 --check-committed
 
 --check-committed re-runs and requires the CSV to match the committed one
@@ -74,11 +78,15 @@ SUITES = {
     "v0": (list(rus_gym.TASKS), "baselines_v0"),
     "hard": (list(rus_gym.HARD_TASKS), "baselines_hard_v0"),
     "heldout": (list(rus_gym.HELDOUT_TASKS), "baselines_heldout_v0"),
+    "ppo": (list(rus_gym.TASKS), "ppo_v0"),
 }
+# Suites that add policies to every task's default set.
+EXTRA_POLICIES = {"ppo": ["ppo"]}
 TITLES = {
     "v0": "Rus/*-v0 baselines",
     "hard": "Hard band baselines",
     "heldout": "Held-out baselines (sealed seeds only)",
+    "ppo": "MaskablePPO on Rus/*-v0, with the v0 baselines",
 }
 
 FIELDS = ["task", "env_id", "policy", "seed", "success", "violation", "truncated",
@@ -86,7 +94,7 @@ FIELDS = ["task", "env_id", "policy", "seed", "success", "violation", "truncated
           "optimal_len"]
 
 
-def run_episode(task: str, policy_name: str, seed: int, optimal: dict) -> dict:
+def run_episode(task: str, policy_name: str, seed: int, optimal: dict, **policy_kw) -> dict:
     env = gym.make(rus_gym.env_id(task))
     obs, info = env.reset(seed=seed)
     base = env.unwrapped
@@ -94,7 +102,7 @@ def run_episode(task: str, policy_name: str, seed: int, optimal: dict) -> dict:
     if key not in optimal:
         plan = base.world.shortest_plan()
         optimal[key] = len(plan) if plan is not None else -1
-    policy = make_policy(policy_name)
+    policy = make_policy(policy_name, **policy_kw)
     policy.reset(base, seed)
     ret, invalid = 0.0, 0
     terminated = truncated = False
@@ -155,6 +163,14 @@ def summarize(rows: list[dict], seeds: list[int], suite: str = "v0") -> str:
         "the BFS-optimal length.",
         "",
     ]
+    if suite == "ppo":
+        out += [
+            "`ppo`: sb3-contrib MaskablePPO under the executable-skill mask (not the shield), "
+            "trained on development seeds 0–999 and selected (configuration and checkpoint) on "
+            "selection seeds 2000–2999 by `train_ppo.py`; deterministic actions. Models, "
+            "selection curve and training configuration: `results/ppo_v0/`.",
+            "",
+        ]
     for task in tasks:
         pols = [p for p in dict.fromkeys(r["policy"] for r in rows if r["task"] == task)]
         out += [f"## {rus_gym.env_id(task)}", "",
@@ -188,6 +204,11 @@ def summarize(rows: list[dict], seeds: list[int], suite: str = "v0") -> str:
             pairs = [("planner", "random"), ("planner", best)]
             if best != "random":
                 pairs.append((best, "random"))
+            if "ppo" in pols:
+                for other in ("random", "greedy", "scripted"):
+                    pair = (other, "ppo") if other == "scripted" else ("ppo", other)
+                    if other in pols and pair not in pairs and pair[::-1] not in pairs:
+                        pairs.append(pair)
             for a, b in pairs:
                 ds = paired_test(series(a, "success", int), series(b, "success", int))
                 dr = paired_test(series(a, "return"), series(b, "return"))
@@ -222,6 +243,8 @@ def main() -> int:
     ap.add_argument("--policies", default=None,
                     help="comma-separated; default: the per-task sets in DEFAULT_POLICIES")
     ap.add_argument("--out-dir", type=Path, default=RESULTS)
+    ap.add_argument("--ppo-dir", type=Path, default=RESULTS / "ppo_v0",
+                    help="directory of <Task>.zip models for the ppo policy")
     ap.add_argument("--check-committed", action="store_true",
                     help="fail unless the CSV equals the committed results/<stem>.csv")
     args = ap.parse_args()
@@ -231,10 +254,12 @@ def main() -> int:
     seeds = list(range(args.first_seed, args.first_seed + args.seeds))
     rows, optimal = [], {}
     for task in tasks:
-        pols = args.policies.split(",") if args.policies else DEFAULT_POLICIES[task]
+        pols = (args.policies.split(",") if args.policies
+                else DEFAULT_POLICIES[task] + EXTRA_POLICIES.get(args.suite, []))
         for p in pols:
+            kw = {"model_dir": args.ppo_dir} if p == "ppo" else {}
             for s in seeds:
-                rows.append(run_episode(task, p, s, optimal))
+                rows.append(run_episode(task, p, s, optimal, **kw))
             print(f"{task:14s} {p:16s} done", file=sys.stderr)
 
     text = to_csv(rows)

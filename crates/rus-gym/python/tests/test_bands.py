@@ -94,6 +94,8 @@ def test_heldout_refuses_every_unsealed_seed(env_id):
 def _development_files():
     files = set(PKG_DIR.rglob("*.py")) | set(HERE.parent.rglob("*.py"))
     files |= set((ROOT / "examples").rglob("*.py"))
+    # Scripts beside benchmark.py, e.g. train_ppo.py (training and selection).
+    files |= set(HERE.parents[1].glob("*.py"))
     return sorted(f.resolve() for f in files if f.resolve() not in ALLOWED)
 
 

@@ -26,6 +26,10 @@ learn. They read the world through its public API (masks, facts, copies).
 - ``planner``: breadth-first search over the exact transition model at reset,
   then follows the plan. An optimal, constraint-respecting upper bound. It
   needs the world's model and a copy of the state.
+- ``ppo``: a learned policy, the MaskablePPO model for the task trained and
+  selected by ``train_ppo.py`` (``<model_dir>/<Task>.zip``); deterministic
+  actions under ``env.action_masks()``. Needs ``sb3-contrib`` and ``torch``,
+  which are not dependencies of ``rus-gym``.
 """
 
 from __future__ import annotations
@@ -251,8 +255,35 @@ class PlannerPolicy(Policy):
         return self.plan.pop(0)
 
 
-def make_policy(name: str) -> Policy:
-    """Build a baseline policy by name."""
+class PPOPolicy(Policy):
+    """A trained MaskablePPO model, one per task (see ``train_ppo.py``)."""
+
+    name = "ppo"
+    _cache: dict = {}
+
+    def __init__(self, model_dir):
+        self.model_dir = model_dir
+
+    def reset(self, env, seed: int) -> None:
+        super().reset(env, seed)
+        from pathlib import Path
+
+        path = Path(self.model_dir) / f"{env.task}.zip"
+        if path not in PPOPolicy._cache:
+            from sb3_contrib import MaskablePPO
+
+            PPOPolicy._cache[path] = MaskablePPO.load(path, device="cpu")
+        self.model = PPOPolicy._cache[path]
+
+    def act(self, env, obs, info) -> int:
+        a, _ = self.model.predict(obs, action_masks=env.action_masks(), deterministic=True)
+        return int(a)
+
+
+def make_policy(name: str, **kw) -> Policy:
+    """Build a baseline policy by name (``ppo`` needs ``model_dir=``)."""
+    if name == "ppo":
+        return PPOPolicy(**kw)
     table = {
         "random": lambda: RandomPolicy(False),
         "random_shielded": lambda: RandomPolicy(True),
@@ -267,6 +298,7 @@ def make_policy(name: str) -> Policy:
     return table[name]()
 
 
+# The non-learning baselines (``ppo`` needs a trained model; see make_policy).
 POLICIES = [
     "random", "random_shielded", "greedy", "greedy_shielded",
     "scripted", "scripted_blind", "planner",
