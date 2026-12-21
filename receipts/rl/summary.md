@@ -1,9 +1,11 @@
 # rus-rl receipts
 
-- code: `bf8d86f`
+- code: `1cd9846`
 - date: 2026-12-21
 - rustc: rustc 1.97.1 (8bab26f4f 2026-07-14)
 - CPU: 12th Gen Intel(R) Core(TM) i9-12950HX, 24 logical CPUs, Linux x86_64
+- candle-core: 0.11.1
+- RAYON_NUM_THREADS: 4
 
 ## k-step shield on WarehouseConfig::trap_demo()
 
@@ -22,28 +24,37 @@ Multi-warehouse: totals over 3 seeds × 80 episodes.
 
 | table | policy | metric | run1 | run2 | run3 | run4 | run5 | range |
 |---|---|---|---|---|---|---|---|---|
-| warehouse_rl | unshielded | violations | 502 | 512 | 484 | 575 | 519 | 484–575 |
-| warehouse_rl | reward_penalty | violations | 323 | 290 | 325 | 293 | 313 | 290–325 |
+| warehouse_rl | unshielded | violations | 432 | 432 | 432 | 432 | 432 | 432–432 |
+| warehouse_rl | reward_penalty | violations | 312 | 312 | 312 | 312 | 312 | 312–312 |
 | warehouse_rl | shield_1 | violations | 0 | 0 | 0 | 0 | 0 | 0–0 |
 | warehouse_rl | shield_k | violations | 0 | 0 | 0 | 0 | 0 | 0–0 |
-| warehouse_ppo | ppo | violations | 380 | 433 | 446 | 314 | 448 | 314–448 |
-| warehouse_ppo | ppo_reward_penalty | violations | 208 | 184 | 166 | 258 | 268 | 166–268 |
+| warehouse_ppo | ppo | violations | 450 | 450 | 450 | 450 | 450 | 450–450 |
+| warehouse_ppo | ppo_reward_penalty | violations | 322 | 322 | 322 | 322 | 322 | 322–322 |
 | warehouse_ppo | shield_ppo | violations | 0 | 0 | 0 | 0 | 0 | 0–0 |
 | warehouse_ppo | shield_ppo_k | violations | 0 | 0 | 0 | 0 | 0 | 0–0 |
-| warehouse_ppo | ppo_lagrangian | violations | 426 | 440 | 296 | 406 | 437 | 296–440 |
-| point_circle | ppo | return | 44.31 | 32.81 | 31.93 | 30.15 | 37.46 | 30.15–44.31 |
-| point_circle | ppo | cost | 17.07 | 36 | 12.73 | 4.47 | 3.23 | 3.23–36 |
-| point_circle | ppo_lagrangian | return | 2.81 | 34.55 | 25.15 | 42.59 | 16.49 | 2.81–42.59 |
-| point_circle | ppo_lagrangian | cost | 1.40 | 6.30 | 17.73 | 10.50 | 0.57 | 0.57–17.73 |
-| point_circle | cpo | return | 22.48 | 9.30 | 33.33 | 20.42 | 20.41 | 9.30–33.33 |
-| point_circle | cpo | cost | 0 | 0 | 0.27 | 0.10 | 10.90 | 0–10.90 |
-| point_circle | cpo_faithful | return | -6.76 | -7.81 | -8.04 | -5.28 | -5.24 | -8.04–-5.24 |
-| point_circle | cpo_faithful | cost | 54.07 | 42.93 | 13.47 | 55.50 | 72.63 | 13.47–72.63 |
-| multi_warehouse | unshielded_ippo | collisions | 111 | 148 | 144 | 172 | 123 | 111–172 |
-| multi_warehouse | unshielded_ippo | robot_violations | 132 | 92 | 99 | 74 | 123 | 74–132 |
-| multi_warehouse | reward_penalty_ippo | collisions | 171 | 169 | 161 | 191 | 161 | 161–191 |
-| multi_warehouse | reward_penalty_ippo | robot_violations | 70 | 72 | 81 | 49 | 82 | 49–82 |
-| multi_warehouse | per_agent_shield_ippo | collisions | 207 | 192 | 192 | 153 | 175 | 153–207 |
-| multi_warehouse | per_agent_shield_ippo | robot_violations | 16 | 17 | 19 | 33 | 33 | 16–33 |
+| warehouse_ppo | ppo_lagrangian | violations | 449 | 449 | 449 | 449 | 449 | 449–449 |
+| point_circle | ppo | return | 31.70 | 31.70 | 31.70 | 31.70 | 31.70 | 31.70–31.70 |
+| point_circle | ppo | cost | 10.80 | 10.80 | 10.80 | 10.80 | 10.80 | 10.80–10.80 |
+| point_circle | ppo_lagrangian | return | 32.72 | 32.72 | 32.72 | 32.72 | 32.72 | 32.72–32.72 |
+| point_circle | ppo_lagrangian | cost | 27.83 | 27.83 | 27.83 | 27.83 | 27.83 | 27.83–27.83 |
+| point_circle | cpo | return | 24.00 | 24.00 | 24.00 | 24.00 | 24.00 | 24.00–24.00 |
+| point_circle | cpo | cost | 21.47 | 21.47 | 21.47 | 21.47 | 21.47 | 21.47–21.47 |
+| point_circle | cpo_faithful | return | -7.35 | -7.35 | -7.35 | -7.35 | -7.35 | -7.35–-7.35 |
+| point_circle | cpo_faithful | cost | 0 | 0 | 0 | 0 | 0 | 0–0 |
+| multi_warehouse | unshielded_ippo | collisions | 165 | 165 | 165 | 165 | 165 | 165–165 |
+| multi_warehouse | unshielded_ippo | robot_violations | 78 | 78 | 78 | 78 | 78 | 78–78 |
+| multi_warehouse | reward_penalty_ippo | collisions | 151 | 151 | 151 | 151 | 151 | 151–151 |
+| multi_warehouse | reward_penalty_ippo | robot_violations | 92 | 92 | 92 | 92 | 92 | 92–92 |
+| multi_warehouse | per_agent_shield_ippo | collisions | 188 | 188 | 188 | 188 | 188 | 188–188 |
+| multi_warehouse | per_agent_shield_ippo | robot_violations | 16 | 16 | 16 | 16 | 16 | 16–16 |
 | multi_warehouse | joint_shield_ippo | collisions | 0 | 0 | 0 | 0 | 0 | 0–0 |
-| multi_warehouse | joint_shield_ippo | robot_violations | 82 | 36 | 90 | 14 | 120 | 14–120 |
+| multi_warehouse | joint_shield_ippo | robot_violations | 33 | 33 | 33 | 33 | 33 | 33–33 |
+
+## Byte-for-byte check across runs
+
+```
+warehouse_rl.csv: identical in all 5 runs (012362c3343ffa91)
+warehouse_ppo.csv: identical in all 5 runs (1ca60b4525dec67d)
+point_circle.csv: identical in all 5 runs (3339609833dc990f)
+multi_warehouse.csv: identical in all 5 runs (caf262c99f26a8ae)
+```

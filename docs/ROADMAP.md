@@ -270,7 +270,8 @@ Demonstration: unshielded tabular Q-learning incurs 98 hard-constraint
 violations during training on a 6×6 hazard grid; the ASP-shielded learner incurs
 **zero**, and the run replays exactly
 ([receipt](../receipts/shield/shield_demo-2026-12-17.log)). The neural-network
-demos are seeded but not bit-reproducible ([`receipts/rl/`](../receipts/rl/summary.md)).
+demos replay bit for bit for a fixed seed too
+([`receipts/rl/`](../receipts/rl/summary.md), `crates/rus-rl/tests/determinism.rs`).
 
 **Determinism & certificates** (Phase 12) underpin both papers: a record/replay
 `CachingProvider` makes LLM-driven runs reproducible; plan certificates are

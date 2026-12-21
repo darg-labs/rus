@@ -37,12 +37,13 @@ Learning via a Shared Answer-Set World Model*** (Sarkar 2026).
 - **Zero training violations on the single-agent demos.** The
   `KShield::is_safe(state, action)` check is a hash lookup; disallowed actions
   are masked out *before* sampling, so the policy puts zero mass on them.
-  Shielded DQN and shielded PPO had 0 violations in all 5 recorded runs of the
-  6×6 grid-warehouse demos ([`receipts/rl/`](../../receipts/rl/summary.md)),
-  and unit tests assert it. In the two-robot warehouse the joint shield gave
-  0 collisions in every run, but robots still broke per-robot hazard/battery
-  rules (14–120 times per run), because the per-robot shield is synthesised
-  on a single-agent abstraction of that environment.
+  Shielded DQN and shielded PPO had 0 violations in every recorded run of the
+  6×6 grid-warehouse demos, before and after the weights were seeded
+  ([`receipts/rl/`](../../receipts/rl/summary.md)), and unit tests assert it.
+  In the two-robot warehouse the joint shield gave 0 collisions in every run,
+  but robots still broke per-robot hazard/battery rules (33 times in the
+  seeded run; 14–120 per run before seeding), because the per-robot shield is
+  synthesised on a single-agent abstraction of that environment.
 - **Faithful CMDP baselines, not just toys.** Side-by-side PPO-Lagrangian and
   CPO (identity-Fisher + faithful natural-gradient with finite-difference
   Fisher-vector product + conjugate gradient + closed-form dual + KL line search).
@@ -57,10 +58,12 @@ Learning via a Shared Answer-Set World Model*** (Sarkar 2026).
   the median runtime lookup 27–43 ns, over three runs on 2026-12-17 on a
   shared, loaded laptop ([`benchmarks/results/`](../../benchmarks/results),
   [`receipts/shield/`](../../receipts/shield)).
-- **Seeded, not bit-reproducible.** Environments and tabular agents use the
-  SplitMix64 RNG and `shield_demo` repeats exactly; the neural-network demos
-  (DQN, PPO, CPO, IPPO) give different numbers from run to run with the same
-  seeds, so their results below are ranges over 5 runs.
+- **Bit-reproducible for a fixed seed.** Environments, tabular agents and
+  the neural agents (DQN, PPO, PPO-Lagrangian, CPO, IPPO, MAPPO) use the
+  SplitMix64 RNG, and network weights are initialised from the agent seed
+  (`seeded_init`; candle's own CPU init RNG cannot be seeded). Two runs with
+  the same seed give identical CSVs (`tests/determinism.rs`; checked at 1 and
+  4 threads on one x86-64 machine, not across CPUs).
 
 ## Quickstart
 
@@ -97,27 +100,35 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 Re-run on 2026-12-21 with
 [`benchmarks/run_rl_receipts.sh`](../../benchmarks/run_rl_receipts.sh)
-(5 independent runs, 3 seeds each, CPU, about 1 minute per run). Every CSV,
-log and the summary are in [`receipts/rl/`](../../receipts/rl/summary.md).
-Totals are summed over the 3 seeds and all training episodes; ranges are
-min–max over the 5 runs.
+(5 runs, 3 seeds each, CPU). The 5 runs gave byte-identical CSVs, so each
+cell is one value. Every CSV, log and the summary are in
+[`receipts/rl/`](../../receipts/rl/summary.md). Totals are summed over the
+3 seeds and all training episodes.
 
-| Setting | Baseline | Result (5 runs) | Notes |
+These are one draw of initial weights per seed. Before the weights were
+seeded, 5 reruns of the same seeds gave the ranges in the last column, so
+the values are sensitive to initialisation: several new values lie outside
+the old ranges, and orderings between the unshielded baselines (for example
+PPO-Lagrangian against PPO on cost) are not robust. Only the zeros under the
+shield are structural.
+
+| Setting | Baseline | Result (seeded, identical in 5 runs) | Before seeding (5-run range) |
 |---|---|---|---|
-| 6×6 grid warehouse, DQN, 200 episodes × 3 seeds (`warehouse_dqn_demo`) | unshielded DQN | 484–575 violations | |
-| same | reward-penalty DQN (`-50` per violation) | 290–325 violations | |
-| same | **1-step shield DQN** | **0** in every run | |
-| same | **k-step shield DQN (k=3)** | **0** in every run | |
-| same, PPO, 150 episodes × 3 seeds (`warehouse_ppo_demo`) | PPO / reward-penalty PPO / PPO-Lagrangian | 314–448 / 166–268 / 296–440 violations | |
-| same | **1-step and k-step shield PPO** | **0** in every run | |
-| `trap_demo` env (`shield_trap_counts`) | shield k=1 | 939 unsafe (s,a) pairs | deterministic |
-| same | shield k=3 | 3,312 unsafe (s,a) pairs | 2,373 more than k=1 |
-| same | shield k=5 | 3,312 unsafe (s,a) pairs | no change from k=3 |
-| PointCircle CMDP, 80 episodes × 3 seeds, mean of last 10 episodes (`point_circle_demo`) | PPO | return 30.2–44.3, cost 3.2–36.0 | high run-to-run variance |
-| same | PPO-Lagrangian | return 2.8–42.6, cost 0.6–17.7 | |
-| same | CPO (identity Fisher) | return 9.3–33.3, cost 0–10.9 | |
-| same | CPO (faithful FVP/CG) | return −8.0 to −5.2, cost 13.5–72.6 | does not learn in this budget |
-| Two-robot warehouse, IPPO, 80 episodes × 3 seeds (`multi_warehouse_demo`) | joint shield | **0 collisions** in every run; 14–120 per-robot violations | per-robot shield alone: 153–207 collisions |
+| 6×6 grid warehouse, DQN, 200 episodes × 3 seeds (`warehouse_dqn_demo`) | unshielded DQN | 432 violations | 484–575 |
+| same | reward-penalty DQN (`-50` per violation) | 312 violations | 290–325 |
+| same | **1-step shield DQN** | **0** | 0 |
+| same | **k-step shield DQN (k=3)** | **0** | 0 |
+| same, PPO, 150 episodes × 3 seeds (`warehouse_ppo_demo`) | PPO / reward-penalty PPO / PPO-Lagrangian | 450 / 322 / 449 violations | 314–448 / 166–268 / 296–440 |
+| same | **1-step and k-step shield PPO** | **0** | 0 |
+| `trap_demo` env (`shield_trap_counts`) | shield k=1 | 939 unsafe (s,a) pairs | same (deterministic) |
+| same | shield k=3 | 3,312 unsafe (s,a) pairs, 2,373 more than k=1 | same |
+| same | shield k=5 | 3,312 unsafe (s,a) pairs, no change from k=3 | same |
+| PointCircle CMDP, 80 episodes × 3 seeds, mean of last 10 episodes (`point_circle_demo`) | PPO | return 31.70, cost 10.80 | 30.2–44.3 / 3.2–36.0 |
+| same | PPO-Lagrangian | return 32.72, cost 27.83 | 2.8–42.6 / 0.6–17.7 |
+| same | CPO (identity Fisher) | return 24.00, cost 21.47 | 9.3–33.3 / 0–10.9 |
+| same | CPO (faithful FVP/CG) | return −7.35, cost 0 (does not learn in this budget) | −8.0 to −5.2 / 13.5–72.6 |
+| Two-robot warehouse, IPPO, 80 episodes × 3 seeds (`multi_warehouse_demo`) | joint shield | **0 collisions**; 33 per-robot violations | 0 / 14–120 |
+| same | per-robot shield alone / unshielded | 188 / 165 collisions | 153–207 / 111–172 |
 
 The paper's own tables for these settings (different episode counts and
 runs) are not reproduced here and their run files are not public, so they

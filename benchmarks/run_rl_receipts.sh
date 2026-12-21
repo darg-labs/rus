@@ -23,7 +23,7 @@ mkdir -p "$out"
   echo "- code: \`$(git rev-parse --short HEAD)$(git diff --quiet HEAD -- crates || echo +dirty)\`"
   echo "- date: $(date -u +%Y-%m-%d)"
   echo "- rustc: $(rustc --version)"
-  echo "- CPU: $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2- | sed 's/^ //'), $(nproc) logical CPUs, $(uname -s) $(uname -m)"
+  echo "- CPU: $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2- | sed 's/^ //'), $(nproc --all) logical CPUs, $(uname -s) $(uname -m)"
   echo "- candle-core: $(grep -A1 '^name = "candle-core"' Cargo.lock | sed -n 's/^version = "\(.*\)"/\1/p')"
   echo "- RAYON_NUM_THREADS: ${RAYON_NUM_THREADS:-unset}"
   echo

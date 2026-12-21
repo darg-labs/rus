@@ -32,10 +32,10 @@
 > CI logs are in [`receipts/ci/`](receipts/ci).
 
 > **Shield result.** In a 6×6 grid warehouse, a DQN learner without a shield
-> broke a hard rule 484–575 times per 200 training episodes across 5 recorded
-> reruns of 3 seeds each (the neural demos are not bit-reproducible, so other
-> runs can fall outside that range); with the 1-step or k-step answer-set
-> shield it broke none in any run. Receipt: [`receipts/rl/summary.md`](receipts/rl/summary.md). The
+> broke a hard rule 432 times in 200 training episodes on each of 3 seeds
+> (the demos are bit-reproducible: 5 reruns gave identical CSVs; before the
+> network weights were seeded, 5 reruns ranged 484–575); with the 1-step or
+> k-step answer-set shield it broke none. Receipt: [`receipts/rl/summary.md`](receipts/rl/summary.md). The
 > guarantee holds relative to the rules and the world model, which has no
 > physics; see [What doesn't work yet](#what-doesnt-work-yet).
 
@@ -222,8 +222,15 @@ worlds that check their own answers.
   [`rus-rl`](crates/rus-rl/README.md) were re-run on CPU and now quote only
   those runs ([`receipts/rl/`](receipts/rl/summary.md)); several old paper
   values did not reproduce and were removed ([`CLAIMS.md`](CLAIMS.md)).
-- **The neural RL demos are not bit-reproducible.** Same seeds, different
-  numbers from run to run, so `rus-rl` reports ranges over 5 runs.
+- **The neural RL tables are one fixed set of 3 seeds.** The demos are now
+  bit-reproducible (same seed, same CSV, at 1 and 4 threads on this machine;
+  [#31](https://github.com/darg-labs/rus/issues/31)), so a rerun no longer
+  shows spread. Before the weights were seeded, 5 reruns of the same seeds
+  spread widely (e.g. PointCircle PPO-Lagrangian cost 0.6–17.7, now 27.8 for
+  the fixed seeds; [`CLAIMS.md`](CLAIMS.md)), so the single values are
+  sensitive to initialisation and the orderings between unshielded baselines
+  are not robust. Bit-equality across different CPUs or BLAS paths is not
+  tested.
 - **Hosted models cannot be pinned.** The GROUND runs used Ollama Cloud tags
   (`gpt-oss:120b`, `gemma3:*`), which the provider can change. The registry
   digests of those tags are recorded in
