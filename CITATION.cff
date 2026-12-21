@@ -1,0 +1,55 @@
+cff-version: 1.2.0
+message: "If you use rus or its Rus/*-v0 environments, please cite the software as below. If you use the GROUND planner or the shielded-RL substrate, please also cite the corresponding paper."
+type: software
+title: "rus: a neurosymbolic robotics runtime in Rust, with Gymnasium skill-world environments"
+abstract: >-
+  rus is a ROS 2-compatible robotics runtime in Rust. An Answer-Set
+  Programming world model drives an LLM-as-formalizer planner (GROUND) and
+  synthesises a runtime shield over reinforcement-learning policies, so plans
+  from a language model and actions from a learned policy are checked against
+  hard rules before they run. It ships the Rus/*-v0 Gymnasium environments,
+  whose rewards come from exact checks in the world model, with masked-random,
+  greedy, scripted and optimal-planner baselines over 30 seeds.
+authors:
+  - name: "the Darg Labs contributors"
+repository-code: "https://github.com/darg-labs/rus"
+url: "https://github.com/darg-labs/rus"
+license:
+  - MIT
+  - Apache-2.0
+keywords:
+  - robotics
+  - ROS 2
+  - answer set programming
+  - neurosymbolic planning
+  - safe reinforcement learning
+  - shielding
+  - gymnasium
+  - benchmark
+references:
+  - type: conference-paper
+    title: "From Errors to Proofs: Minimal-Core-Guided Repair for Neuro-Symbolic Constraint Solving"
+    authors:
+      - family-names: Sarkar
+        given-names: Dipankar
+    year: 2026
+    collection-title: "IJCAI-ECAI 2026 Workshop on Logic and Symbolic Reasoning (LogiSymb)"
+    identifiers:
+      - type: other
+        value: "arXiv:2608.14771"
+    url: "https://arxiv.org/abs/2608.14771"
+    notes: "Poster. The minimal-core-guided repair method used by GROUND's repair loop; evaluated on 77 constraint problems, not on robot planning."
+  - type: unpublished
+    title: "Grounded Neurosymbolic Task Planning: Domain-Checked LLM Synthesis with Unsat-Core-Guided Repair"
+    authors:
+      - family-names: Sarkar
+        given-names: Dipankar
+    year: 2026
+    notes: "Paper 1 (GROUND). Companion to the shielded-RL paper; the same answer-set world model is reused as the shield."
+  - type: unpublished
+    title: "Shielded Reinforcement Learning via a Shared Answer-Set World Model"
+    authors:
+      - family-names: Sarkar
+        given-names: Dipankar
+    year: 2026
+    notes: "Paper 2 (shielded RL)."

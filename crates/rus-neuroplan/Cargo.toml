@@ -1,0 +1,26 @@
+[package]
+name = "rus-neuroplan"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "GROUND: grounded neurosymbolic planner — LLM synthesis + grounded ASP + repair"
+keywords = ["neurosymbolic", "llm", "planning", "asp", "grounded"]
+categories = ["algorithms", "science", "parsing"]
+readme = "README.md"
+
+[dependencies]
+rus-asp.workspace = true
+rus-reasoning.workspace = true
+rus-skills.workspace = true
+tokio.workspace = true
+async-trait.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+tracing-subscriber = { workspace = true }

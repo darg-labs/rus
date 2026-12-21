@@ -1,0 +1,22 @@
+[package]
+name = "rus-bus"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Zero-copy typed pub/sub internal message bus for the rus runtime"
+keywords = ["pub-sub", "message-bus", "zero-copy", "robotics", "broadcast"]
+categories = ["concurrency", "embedded"]
+readme = "README.md"
+
+[dependencies]
+rus-core.workspace = true
+tokio.workspace = true
+parking_lot.workspace = true
+dashmap.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util", "macros"] }
+serde.workspace = true

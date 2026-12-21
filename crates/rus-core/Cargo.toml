@@ -1,0 +1,22 @@
+[package]
+name = "rus-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Core types, traits, and errors for the rus robotics runtime"
+keywords = ["robotics", "components", "traits", "framework", "runtime"]
+categories = ["embedded"]
+readme = "README.md"
+
+[dependencies]
+async-trait.workspace = true
+thiserror.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio-util.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util", "macros"] }

@@ -1,0 +1,28 @@
+[package]
+name = "rus-bench"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Benchmark harness for GROUND: B0-B5 baselines x tasks x models x seeds"
+keywords = ["benchmark", "planning", "llm", "neurosymbolic", "evaluation"]
+categories = ["command-line-utilities", "science"]
+readme = "README.md"
+
+[[bin]]
+name = "rus-bench"
+path = "src/main.rs"
+
+[dependencies]
+rus-asp.workspace = true
+rus-reasoning.workspace = true
+rus-neuroplan.workspace = true
+rus-skills.workspace = true
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+clap.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+chrono.workspace = true

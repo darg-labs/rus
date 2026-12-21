@@ -1,0 +1,48 @@
+[package]
+name = "rus-ros2"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "ROS 2 compatibility layer for the rus runtime via rclrs"
+keywords = ["ros2", "rclrs", "bridge", "robotics", "compatibility"]
+categories = ["api-bindings", "embedded"]
+readme = "README.md"
+
+[features]
+default = ["stub"]
+# Stub mode for development without ROS 2 installed
+stub = []
+# Real ROS 2 integration via r2r (requires ROS 2 to be sourced before `cargo build`).
+ros2 = ["dep:r2r"]
+
+[[example]]
+name = "nav2_goal"
+required-features = ["ros2"]
+
+[dependencies]
+rus-core.workspace = true
+rus-bus.workspace = true
+rus-config.workspace = true
+rus-health.workspace = true
+
+tokio.workspace = true
+tokio-util.workspace = true
+async-trait.workspace = true
+thiserror.workspace = true
+anyhow.workspace = true
+tracing.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+parking_lot.workspace = true
+dashmap.workspace = true
+uuid.workspace = true
+
+# Rust ROS 2 bindings (real ROS 2 integration). r2r generates FFI bindings
+# against the installed ROS 2 at build time, so `source /opt/ros/<distro>/setup.bash`
+# is required before `cargo build --features ros2`.
+r2r = { version = "0.9", optional = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util", "macros"] }

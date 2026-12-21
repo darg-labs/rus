@@ -1,0 +1,7 @@
+# The toolchain the committed CI log was produced with (receipts/ci/).
+# The MSRV (rust-version = 1.89 in Cargo.toml) is checked separately: the CI
+# msrv job sets RUSTUP_TOOLCHAIN=1.89, which overrides this file.
+[toolchain]
+channel = "1.100"
+components = ["rustfmt", "clippy"]
+profile = "minimal"

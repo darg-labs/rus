@@ -1,0 +1,24 @@
+# RUS Runtime Configuration
+# Example robot manifest
+
+[runtime]
+name = "example_robot"
+ros_domain_id = 0
+log_level = "info"
+structured_logs = false
+
+[executors]
+control_threads = 2
+perception_threads = 4
+cognitive_threads = 2
+learning_threads = 1
+enable_deadlines = true
+control_deadline_us = 1000
+perception_deadline_us = 10000
+
+[health]
+enabled = true
+watchdog_timeout_ms = 5000
+max_deadline_misses = 3
+failure_action = "restart"
+max_restart_attempts = 3

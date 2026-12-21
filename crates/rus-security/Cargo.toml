@@ -1,0 +1,40 @@
+[package]
+name = "rus-security"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "SROS2 hooks, secrets vault, audit logging, dual-authorization for rus"
+keywords = ["sros2", "audit", "secrets", "authorization", "robotics"]
+categories = ["cryptography"]
+readme = "README.md"
+
+[dependencies]
+rus-core.workspace = true
+rus-skills.workspace = true
+tokio.workspace = true
+async-trait.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+parking_lot.workspace = true
+dashmap.workspace = true
+uuid.workspace = true
+chrono.workspace = true
+
+# Security-specific
+ring = "0.17"
+zeroize = { version = "1.7", features = ["derive"] }
+secrecy = { version = "0.8", features = ["serde"] }
+base64 = "0.21"
+sha2 = "0.10"
+hmac = "0.12"
+
+# File handling
+toml.workspace = true
+
+[dev-dependencies]
+tempfile = "3.10"
+tokio = { workspace = true, features = ["test-util"] }

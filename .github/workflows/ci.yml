@@ -1,0 +1,134 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: "-D warnings"
+
+jobs:
+  stable:
+    name: stable (fmt + clippy + test)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      # rus-safety-gym builds against the runner's system Python (3.12 on
+      # ubuntu-24.04).
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+
+      - name: cargo fmt --check
+        run: cargo fmt --all -- --check
+
+      - name: cargo clippy --workspace
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: cargo test --workspace --lib --tests
+        run: cargo test --workspace --lib --tests
+
+  msrv:
+    name: MSRV (1.89)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.89"
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: msrv
+
+      # rust-toolchain.toml pins the stable jobs to the tested toolchain;
+      # RUSTUP_TOOLCHAIN overrides it here.
+      # rus-rl has its own MSRV, 1.94 (candle-core 0.11 needs it), and no
+      # workspace crate depends on it, so it is built separately below.
+      - name: cargo build --workspace --exclude rus-rl
+        env:
+          RUSTUP_TOOLCHAIN: "1.89"
+        run: cargo build --workspace --exclude rus-rl
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.94"
+      - name: cargo build -p rus-rl (MSRV 1.94)
+        env:
+          RUSTUP_TOOLCHAIN: "1.94"
+        run: cargo build -p rus-rl
+
+  # The Gymnasium package (crates/rus-gym) is outside the Cargo workspace, so
+  # it gets its own fmt/clippy here, and is installed the way users install it.
+  gym:
+    name: Gymnasium env (Python ${{ matrix.python }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: echo "PYO3_PYTHON=$(which python)" >> "$GITHUB_ENV"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: crates/rus-gym -> target
+      - name: fmt + clippy (rus-gym)
+        run: |
+          cargo fmt --manifest-path crates/rus-gym/Cargo.toml -- --check
+          cargo clippy --manifest-path crates/rus-gym/Cargo.toml --all-targets --locked -- -D warnings
+      - name: pip install ./crates/rus-gym (fresh venv)
+        run: |
+          python -m venv .venv
+          . .venv/bin/activate
+          pip install ./crates/rus-gym pytest
+      - name: crates/rus-gym/uv.lock is current
+        run: |
+          . .venv/bin/activate
+          pip install uv==0.12.5
+          uv lock --check --project crates/rus-gym
+      - name: check_env, determinism, golden trajectories, README quickstart
+        run: |
+          . .venv/bin/activate
+          python -m pytest -q crates/rus-gym/python/tests
+      - name: quickstart and benchmark smoke run
+        run: |
+          . .venv/bin/activate
+          python examples/python/quickstart.py
+          python crates/rus-gym/python/benchmark.py --seeds 2 --out-dir "$RUNNER_TEMP/bench"
+          python crates/rus-gym/python/benchmark.py --suite hard --seeds 2 --out-dir "$RUNNER_TEMP/bench"
+          python crates/rus-gym/python/benchmark.py --suite heldout --seeds 2 --out-dir "$RUNNER_TEMP/bench"
+
+  # The native step function must agree with the GROUND answer-set domains.
+  skillworld-asp:
+    name: skill world vs Clingo (ASP conformance)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install clingo==5.8.3  # pinned; the version in receipts/ci/
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: asp
+      - name: cargo test -p rus-skillworld --test asp_conformance
+        env:
+          RUS_REQUIRE_CLINGO: "1"
+          CLINGO_PATH: ${{ github.workspace }}/tools/clingo
+          RUS_CLINGO_PYTHON: python
+        run: cargo test -p rus-skillworld --test asp_conformance -- --nocapture

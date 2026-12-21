@@ -1,0 +1,96 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/rus-runtime",
+    "crates/rus-core",
+    "crates/rus-bus",
+    "crates/rus-executor",
+    "crates/rus-config",
+    "crates/rus-health",
+    "crates/rus-logging",
+    "crates/rus-derive",
+    "crates/rus-ros2",
+    "crates/rus-skills",
+    "crates/rus-security",
+    "crates/rus-reasoning",
+    "crates/rus-asp",
+    "crates/rus-neuroplan",
+    "crates/rus-bench",
+    "crates/rus-rl",
+    "crates/rus-safety-gym",
+    "crates/rus-learning",
+    "crates/rus-compat-tests",
+    "crates/rus-skillworld",
+]
+# The Python extension has its own lockfile and PyO3 features: rus-safety-gym
+# embeds Python (`auto-initialize`), rus-gym is an abi3 extension module, and
+# Cargo would unify the two feature sets in one dependency graph.
+exclude = ["crates/rus-gym"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.89"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/darg-labs/rus"
+
+[workspace.dependencies]
+# Async runtime
+tokio = { version = "1.35", features = ["full", "rt-multi-thread", "sync", "time", "signal"] }
+tokio-util = { version = "0.7", features = ["rt"] }
+async-trait = "0.1"
+futures = "0.3"
+
+# Serialization
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+toml = "1.2"
+
+# Error handling
+thiserror = "1.0"
+anyhow = "1.0"
+
+# Logging
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["json", "env-filter"] }
+
+# Time
+chrono = { version = "0.4", features = ["serde"] }
+
+# Utilities
+parking_lot = "0.12"
+dashmap = "6.1"
+uuid = { version = "1.6", features = ["v4", "serde"] }
+regex = "1.10"
+once_cell = "1.19"
+
+# CLI
+clap = { version = "4.4", features = ["derive"] }
+
+# Platform-specific
+libc = "0.2"
+
+# Proc macros
+syn = { version = "2.0", features = ["full"] }
+quote = "1.0"
+proc-macro2 = "1.0"
+
+# Internal crates
+rus-core = { path = "crates/rus-core" }
+rus-bus = { path = "crates/rus-bus" }
+rus-executor = { path = "crates/rus-executor" }
+rus-config = { path = "crates/rus-config" }
+rus-health = { path = "crates/rus-health" }
+rus-logging = { path = "crates/rus-logging" }
+rus-derive = { path = "crates/rus-derive" }
+rus-ros2 = { path = "crates/rus-ros2" }
+rus-skills = { path = "crates/rus-skills" }
+rus-security = { path = "crates/rus-security" }
+rus-reasoning = { path = "crates/rus-reasoning" }
+rus-asp = { path = "crates/rus-asp" }
+rus-neuroplan = { path = "crates/rus-neuroplan" }
+rus-rl = { path = "crates/rus-rl" }
+rus-learning = { path = "crates/rus-learning" }
+rus-runtime = { path = "crates/rus-runtime" }
+rus-skillworld = { path = "crates/rus-skillworld" }
+

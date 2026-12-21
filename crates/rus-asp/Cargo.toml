@@ -1,0 +1,42 @@
+[package]
+name = "rus-asp"
+description = "Answer Set Programming via Clingo: domain model, anytime solver, grounding checks"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+keywords = ["asp", "clingo", "planning", "constraint", "neurosymbolic"]
+categories = ["algorithms", "science", "parsing"]
+readme = "README.md"
+
+[dependencies]
+# Async runtime
+tokio = { workspace = true, features = ["process", "time", "sync", "fs"] }
+async-trait.workspace = true
+futures.workspace = true
+
+# Serialization
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true
+
+# Error handling
+thiserror.workspace = true
+
+# Logging
+tracing.workspace = true
+
+# Utilities
+uuid.workspace = true
+chrono.workspace = true
+regex.workspace = true
+parking_lot.workspace = true
+
+# Internal crates
+rus-skills = { workspace = true }
+rus-reasoning = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util", "macros"] }
+tempfile = "3.10"

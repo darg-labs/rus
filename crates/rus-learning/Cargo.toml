@@ -1,0 +1,47 @@
+[package]
+name = "rus-learning"
+description = "Experience capture, episode storage, and model registry for rus"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+keywords = ["experience", "replay", "model-registry", "episodes", "ml-ops"]
+categories = ["science"]
+readme = "README.md"
+
+[dependencies]
+# Async runtime
+tokio = { workspace = true, features = ["sync", "time", "fs", "io-util"] }
+async-trait.workspace = true
+futures.workspace = true
+
+# Serialization
+serde.workspace = true
+serde_json.workspace = true
+
+# Error handling
+thiserror.workspace = true
+
+# Logging
+tracing.workspace = true
+
+# Utilities
+uuid.workspace = true
+chrono.workspace = true
+parking_lot.workspace = true
+
+# Compression
+flate2 = "1.0"
+
+# Hashing for checksums
+sha2 = "0.10"
+hex = "0.4"
+
+# Internal crates
+rus-skills = { workspace = true }
+rus-bus = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util", "macros"] }
+tempfile = "3.10"
