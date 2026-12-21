@@ -46,7 +46,7 @@ The cognitive layer can call multiple reasoning backends: large language models,
   3. Escalate to an operator for manual intervention.
 - Every failure includes diagnostic artifacts (problem dump, solver logs) to aid debugging.
 
-This framework ensures ASP augments LLM reasoning with hard guarantees while remaining maintainable and observable.
+In this framework ASP checks what the LLM proposes: a plan is accepted only if the solver validates it against the encoded domain rules. That check is only as good as the encoding, and it has been evaluated on symbolic benchmark tasks, not on robots.
 
 ## Implementation Details
 

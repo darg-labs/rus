@@ -34,7 +34,8 @@ front-end for Rust services that need constraint-satisfying planning.
   LLM-emitted safety rules.
 - **Independent plan validator.** Re-runs the produced plan against the
   solver to verify it is executable, achieves the goals, and respects the
-  hard constraints — a "trust but verify" hook for safety-critical use.
+  hard constraints — a "trust but verify" hook. It checks plans against
+  the encoded rules only; it is not a safety certification.
 
 ## Quickstart
 

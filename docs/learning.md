@@ -53,7 +53,7 @@ The runtime collects experience data and deploys updated models without jeopardi
 - Disk budgets are enforced; when storage exceeds thresholds, the logger starts dropping least-recent episodes while emitting warnings.
 - All heavy analytics (dataset building, model training) happens offline; on-robot components only perform lightweight feature extraction.
 
-This approach keeps the "continuous learning" promise without risking missed deadlines or runaway storage usage on production robots.
+This approach keeps the "continuous learning" promise while bounding the risk of missed deadlines and runaway storage use on the robot (the bounds are configuration limits; they have not been measured on hardware).
 
 ## Implementation Details
 

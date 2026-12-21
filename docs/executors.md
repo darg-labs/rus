@@ -1,6 +1,6 @@
 # Executor Model
 
-The runtime uses a multi-executor architecture to isolate workloads by priority and ensure real-time guarantees for critical control loops. This document explains the executor hierarchy, scheduling semantics, and deadline monitoring.
+The runtime uses a multi-executor architecture to isolate workloads by priority and to detect deadline misses in critical control loops. It runs on a general-purpose OS and makes no hard real-time guarantee. This document explains the executor hierarchy, scheduling semantics, and deadline monitoring.
 
 ## Executor hierarchy
 

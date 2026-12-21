@@ -7,8 +7,11 @@
 [![License](https://img.shields.io/badge/license-MIT%2FApache--2.0-blue.svg)](#license)
 
 > **rus-ros2** exposes a `rus` runtime as a normal ROS 2 participant.
-> Lifecycle, actions, services, parameters, TF2, QoS, and rosbag all
-> behave as stock ROS 2 nodes expect; internal pub/sub stays zero-copy
+> Lifecycle, actions, services, parameters, TF2 and QoS are implemented
+> to ROS 2 semantics and unit-tested on the `stub` backend
+> ([`rus-compat-tests`](../rus-compat-tests/README.md), 99 tests, no ROS 2
+> graph); against real ROS 2 (Jazzy, `r2r`) only the Nav2 goal path has
+> been run, on one development machine, not in CI. Internal pub/sub stays zero-copy
 > on the [`rus-bus`](../rus-bus/README.md) side, and only the topics you
 > mark for export are bridged.
 
@@ -16,8 +19,8 @@
 
 - `Ros2Bridge` selectively maps internal `rus-bus` topics to ROS 2.
 - `LifecycleNode` mirrors the standard ROS 2 lifecycle state machine.
-- `ActionServer` + service hooks; the verified end-to-end Nav2 +
-  TurtleBot 4 Gazebo demo lives in
+- `ActionServer` + service hooks; the end-to-end Nav2 + TurtleBot 4
+  Gazebo demo (run once on one development machine, not in CI) lives in
   [`docs/ros2-integration.md`](../../docs/ros2-integration.md).
 - Two backends, both available via Cargo features:
   - `stub` (default) — compiles without ROS 2 installed; useful for

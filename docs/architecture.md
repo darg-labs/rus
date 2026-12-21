@@ -134,9 +134,20 @@ The cognitive layer provides high-level reasoning and learning capabilities:
 5. Experience logger captures all events for continuous learning
 6. Model registry manages versioned models with shadow mode testing
 
-## Compatibility guarantee
+## Compatibility testing
 
-ROS 2 compatibility is not aspirational—it is enforced through an **automated compatibility test suite** that validates:
+ROS 2 compatibility is a design goal. What is tested today:
+
+- **In CI:** [`rus-compat-tests`](../crates/rus-compat-tests/README.md), 99
+  unit tests on the `stub` backend of `rus-ros2` (no ROS 2 installation, no
+  DDS graph). They check the bridge's lifecycle, action, service, parameter,
+  TF2 and QoS logic against ROS 2 semantics as written in the tests.
+- **By hand, on one development machine (ROS 2 Jazzy):** the Nav2 +
+  Gazebo TurtleBot 4 demo in [`ros2-integration.md`](ros2-integration.md).
+
+Not tested yet: discovery by stock tools against a live graph, rosbag
+record/playback, rviz/rqt, and comparison with reference ROS 2 nodes. The
+target test plan covers:
 
 - Graph discovery (nodes, topics, services, actions visible via standard tools)
 - Lifecycle transitions (all states and transitions work with `ros2 lifecycle`)
@@ -147,4 +158,4 @@ ROS 2 compatibility is not aspirational—it is enforced through an **automated 
 - Rosbag compatibility (record and playback work unchanged)
 - Tooling compatibility (rviz, rqt, and CLI tools work without modification)
 
-All compatibility tests must pass before any release. See [`docs/testing.md`](testing.md) for the complete test specification.
+See [`docs/testing.md`](testing.md) for the test plan.

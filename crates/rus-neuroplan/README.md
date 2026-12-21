@@ -15,10 +15,13 @@
 
 `rus-neuroplan` is the implementation substrate of **Paper 1 — *Grounded
 Neurosymbolic Task Planning: Domain-Checked LLM Synthesis with
-Unsat-Core-Guided Repair*** (Sarkar 2026). The same answer-set world model
-that the planner targets is reused as the runtime shield in
-[`rus-rl`](../rus-rl/README.md) — the "shared world model" claim of the
-companion Paper 2 is empirical, not asserted.
+Unsat-Core-Guided Repair*** (Sarkar 2026). The repair method is published
+as *From Errors to Proofs* ([arXiv:2608.14771](https://arxiv.org/abs/2608.14771)),
+evaluated there on 77 constraint problems. The companion Paper 2 reuses the
+answer-set world model for the RL shield in [`rus-rl`](../rus-rl/README.md);
+in this repository the 1-step shield is enumerated by Clingo, and the
+k-step shield is a native Rust search cross-checked against a Clingo
+encoding in its tests.
 
 ## Why `rus-neuroplan`?
 
@@ -102,10 +105,14 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         └─────────────────┘
 ```
 
-## Headline results (Paper 1)
+## Headline results (Paper 1) — paper result, run file not public
 
 Baselines on the bench harness ([`rus-bench`](../rus-bench/README.md)),
-gpt-oss:120b on Ollama Cloud, multi-task suite:
+gpt-oss:120b on Ollama Cloud, multi-task suite. The JSONL from that run is
+not in this repository and the hosted model cannot be pinned, so the
+ordering below is the paper's qualitative result, not reproduced here
+([`CLAIMS.md`](../../CLAIMS.md)). A local, pinned model path is in
+[`docs/local-llm.md`](../../docs/local-llm.md):
 
 | Baseline | What it does | Plan-validity rate |
 |---|---|---|
@@ -125,6 +132,9 @@ set -a; . ./.env; set +a   # OLLAMA_API_KEY
 export CLINGO_PATH="$PWD/tools/clingo"
 cargo run -p rus-neuroplan --example ground_demo
 ```
+
+No key? Run it against a local llama.cpp server and a pinned GGUF instead:
+[`docs/local-llm.md`](../../docs/local-llm.md).
 
 This walks a Blocksworld problem from English through the full GROUND
 loop and prints the trace, the certificate, and the plan.

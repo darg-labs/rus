@@ -252,17 +252,20 @@ planning with domain-checked grounding and unsat-core-guided repair, anytime
 under deadlines, certificate-carrying. Implemented in `rus-neuroplan`; evaluated
 against a 2025 LLM-as-formalizer SOTA baseline by `rus-bench` across blocksworld
 and a multi-robot warehouse with five open-weight models (gemma3:4b/12b/27b,
-gpt-oss:20b/120b). Headline: solver-grounding lifts plan validity dramatically on
-weaker models (e.g.\ `gemma3:4b` blocksworld 0%→40%) while strong models saturate;
-GROUND doubles the generic-repair SOTA in the close-but-wrong-synthesis regime
-and matches it elsewhere with fewer LLM calls.
+gpt-oss:20b/120b). The paper reports that solver grounding raises plan
+validity most on weaker models while strong models saturate, and that GROUND
+beats generic re-prompting when the first synthesis is close but wrong (paper
+result; the run file is not public, so no figures are quoted here; see
+[`CLAIMS.md`](../CLAIMS.md)).
 
 **Paper 2 — Shielded RL with Answer-Set Constraints.** The same ASP world model
 is reused as a runtime shield over an RL policy. Implemented in `rus-rl`:
 deterministic gridworld + tabular Q-learner + ASP-synthesized real-time shield.
-Demonstration: unshielded RL incurs 98 hard-constraint violations during training
-on a hazard grid; ASP-shielded RL incurs **zero**, with comparable return and
-bit-exact deterministic replay.
+Demonstration: unshielded tabular Q-learning incurs 98 hard-constraint
+violations during training on a 6×6 hazard grid; the ASP-shielded learner incurs
+**zero**, and the run replays exactly
+([receipt](../receipts/shield/shield_demo-2026-12-17.log)). The neural-network
+demos are seeded but not bit-reproducible ([`receipts/rl/`](../receipts/rl/summary.md)).
 
 **Determinism & certificates** (Phase 12) underpin both papers: a record/replay
 `CachingProvider` makes LLM-driven runs reproducible; plan certificates are

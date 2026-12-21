@@ -70,11 +70,15 @@ Each JSONL row is one cell of the matrix:
 }
 ```
 
-## Headline (Paper 1)
+## Headline (Paper 1) — paper result, run file not public
 
-The Paper 1 results table is built from the matrix above. The headline
-ordering for plan-validity is consistently **B4 > B3 > B2 > B0** across
-non-trivial tasks, with B5 as the upper bound — see the paper's §4.
+The paper reports the plan-validity ordering **B4 > B3 > B2 > B0** on
+non-trivial tasks, with B5 as the upper bound (§4), from a 5-model ×
+11-task run on hosted Ollama Cloud models. That run's JSONL is not in this
+repository and hosted tags cannot be pinned, so the ordering is not
+reproduced here. To run the matrix on a local, pinned model, see
+[`docs/local-llm.md`](../../docs/local-llm.md) (set `OLLAMA_BASE_URL` to the
+local server and pass its model name to `--models`).
 
 ## Related crates
 
