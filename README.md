@@ -61,6 +61,15 @@ the warehouse tasks, so there is no headroom *above* it. These tasks measure
 whether a learned policy can reach that level from verified rewards alone. No
 learned policy has been evaluated yet.
 
+**Hard band and held-out family** (new IDs; the four above are unchanged).
+On `Rus/WarehouseGrid-v0` (a grid map) and `Rus/WarehouseRelay-v0` (4
+robots, each barred from two locations) the scripted procedure is 1.09 ± 0.03
+and 1.06 ± 0.02 times the optimal plan length, longer than optimal on 22/30
+and 21/30 seeds, though it still always succeeds; on `Rus/Blocks8-v0` it is
+still optimal on 28/30 seeds. `Rus/Blocks5Hold-v0` (the `NeverHold` rule) is
+held out: it is generated only for sealed seeds and only the benchmark runs
+it ([`docs/baselines.md`](docs/baselines.md#hard-band)).
+
 **Seed splits.** Seeds 1000–1029 are the sealed benchmark and 1030–1999 a
 sealed reserve: only `benchmark.py` runs them. Develop and train on 0–999 and
 select checkpoints or prompts on 2000–2999 (`rus_gym.seeds`). A test
@@ -111,38 +120,50 @@ print("plan:", ", ".join(env.unwrapped.action_names[a] for a in plan))
 | `Rus/Blocks5-v0` | blocks world, 5 blocks | medium | the same, where undirected search almost never succeeds |
 | `Rus/Warehouse-v0` | 2 robots, 4 locations, 3 packages | medium | navigate/pick/place with robot choice; subgoal reward only on delivery |
 | `Rus/WarehouseSafe-v0` | 3 robots, 5 locations, 4 packages | hard | the same under two hard rules per task (a robot may not carry, or may not enter a location); a violation ends the episode |
+| `Rus/Blocks8-v0` | blocks world, 8 blocks | hard band | a larger universe |
+| `Rus/WarehouseGrid-v0` | 2 robots on a 2 × 4 grid, 5 packages | hard band | moves only between adjacent cells, so robot choice and order change plan length |
+| `Rus/WarehouseRelay-v0` | 4 robots, 6 locations, 4 packages | hard band | every robot barred from two locations; some deliveries need a hand-off |
+| `Rus/Blocks5Hold-v0` | blocks world, 5 blocks | held out | the `NeverHold` rule; sealed seeds only |
 
 The contract (spaces, reward formula, termination, seeding and determinism
 scope) is in [`docs/environment.md`](docs/environment.md). Baselines and
 headroom are in [`docs/baselines.md`](docs/baselines.md). The world is
 [`crates/rus-skillworld`](crates/rus-skillworld) and the Python package is
-[`crates/rus-gym`](crates/rus-gym). This is part of Skelf Labs' work on
+[`crates/rus-gym`](crates/rus-gym). This is part of Darg Labs' work on
 worlds that check their own answers.
 
 ## What doesn't work yet
 
 - **No learned policy on `Rus/*-v0`.** Only masked random, greedy, scripted
   and planner baselines have been run. No PPO, LLM or VLA agent results exist.
-- **No headroom above the domain procedure.** The scripted procedure is
-  optimal on Blocks and within 6% of the optimal plan length on the warehouse
-  tasks, so these tasks do not separate strong planners from each other.
-- **The sealed seeds come from the same generators as the development seeds.**
-  No held-out generator setting (a larger universe, the `NeverHold` rule, a
-  new task family) has been reserved for evaluation yet.
+- **Little headroom above the domain procedure.** On the v0 IDs the scripted
+  procedure is optimal on Blocks and within 6% of optimal plan length on the
+  warehouse. The hard band raises the gap to 6–9% in plan length on the two
+  new warehouses, but the procedure still succeeds on every seed, and no ID
+  has partial observability.
+- **Only one held-out generator setting.** `Rus/Blocks5Hold-v0` is reserved
+  for sealed seeds; every other ID's sealed seeds come from the same
+  generator as its development seeds.
 - **Toy world, not a safety case.** No physics, geometry, timing or noise;
   one skill per step; centralised control of every robot, so there is no
   PettingZoo env; fixed object counts per ID
   ([known limitations](docs/environment.md#known-limitations)).
-- **Paper results without committed run files.** The GROUND baseline matrix
-  ([`rus-bench`](crates/rus-bench/README.md)) and most of the shielded-RL
-  tables in [`rus-rl`](crates/rus-rl/README.md) have no run files in git, so
-  [`CLAIMS.md`](CLAIMS.md) marks them "receipt pending". The GROUND table in
-  [`rus-neuroplan`](crates/rus-neuroplan/README.md) is qualitative.
+- **The GROUND baseline matrix is a paper result without a public run
+  file.** [`rus-bench`](crates/rus-bench/README.md) and
+  [`rus-neuroplan`](crates/rus-neuroplan/README.md) state its qualitative
+  ordering only; it needs hosted models to re-run. The shielded-RL tables in
+  [`rus-rl`](crates/rus-rl/README.md) were re-run on CPU and now quote only
+  those runs ([`receipts/rl/`](receipts/rl/summary.md)); several old paper
+  values did not reproduce and were removed ([`CLAIMS.md`](CLAIMS.md)).
+- **The neural RL demos are not bit-reproducible.** Same seeds, different
+  numbers from run to run, so `rus-rl` reports ranges over 5 runs.
 - **Hosted models cannot be pinned.** The GROUND runs used Ollama Cloud tags
   (`gpt-oss:120b`, `gemma3:*`), which the provider can change. The registry
   digests of those tags are recorded in
   [`receipts/models/`](receipts/models), but they pin only `ollama pull`
-  weights, not hosted inference.
+  weights, not hosted inference. A local path with a pinned GGUF is in
+  [`docs/local-llm.md`](docs/local-llm.md); its one recorded run (Qwen2.5-3B)
+  did not find a plan.
 - **ROS 2 / Nav2 end-to-end demo is not in CI.** It needs ROS 2 Jazzy, Nav2
   and Gazebo and has been run on one development machine only. Only Linux
   x86-64 is tested.
@@ -196,6 +217,10 @@ Ollama Cloud key in `.env`, then):
 cargo run -p rus-neuroplan --example ground_demo
 ```
 
+No key? [`docs/local-llm.md`](docs/local-llm.md) runs the same demo against a
+local llama.cpp `llama-server` (or a local Ollama) with a pinned
+Qwen2.5-3B-Instruct GGUF; [receipt](receipts/llm/ground_demo-local-qwen2.5-3b-2026-12-21.log).
+
 Run **NL→Shield** end-to-end (Paper 2 §3.5 — natural-language safety rule →
 ASP constraint → live shield synthesis):
 
@@ -211,7 +236,7 @@ cargo run --release -p rus-rl --example nl_to_shield_demo
 | [`docs/`](docs) | Contracts and guides: [`environment.md`](docs/environment.md) (RL env contract), [`baselines.md`](docs/baselines.md), [`api.md`](docs/api.md), [`configuration.md`](docs/configuration.md), [`ROADMAP.md`](docs/ROADMAP.md) |
 | [`examples/`](examples) | `python/quickstart.py`, the README quickstart that CI runs |
 | [`benchmarks/`](benchmarks) | `analysis/`: plotting and aggregation scripts for the paper benchmarks (they write to `figures/`, or `--out-dir DIR` / `RUS_FIGURES_DIR`); `results/`: committed benchmark CSVs |
-| [`receipts/`](receipts) | Evidence: `ci/` local CI logs, `models/` Ollama registry digests, `shield/` shield-demo logs |
+| [`receipts/`](receipts) | Evidence: `ci/` local CI logs, `models/` Ollama registry digests, `shield/` shield-demo logs, `rl/` shielded-RL demo runs, `llm/` local-model GROUND run |
 | [`colcon_packages/`](colcon_packages) | `rus_nav2_bridge`, a ROS 2 colcon package (built with `colcon`, outside the Cargo workspace) |
 | [`tools/`](tools) | `clingo` (shim exposing the pip `clingo` package as a CLI), `pin_ollama_models.py` |
 | [`robot.toml`](robot.toml) | Example robot manifest for `rus-runtime` ([`docs/configuration.md`](docs/configuration.md)) |
@@ -283,8 +308,9 @@ it does not evaluate robot planning.
 > Sarkar, D. *GROUND: Grounded Neurosymbolic Task Planning with Domain-Checked
 > LLM Synthesis and Unsat-Core-Guided Repair.* 2026.
 
-The same answer-set world model is reused as the shield in Paper 2, making the
-"shared world model" claim empirical, not asserted.
+Paper 2 reuses the same answer-set world model for the RL shield: in this
+repository the 1-step shield is enumerated by Clingo, and the k-step shield is
+a native search cross-checked against a Clingo encoding in its tests.
 
 ```bibtex
 @unpublished{sarkar2026ground,
@@ -373,8 +399,12 @@ bug-report and feature-request forms.
   digests on 2026-12-17 are in
   [`receipts/models/ollama-2026-12-17.json`](receipts/models/ollama-2026-12-17.json)
   (regenerate with `python3 tools/pin_ollama_models.py <tag>...`).
-- **CI:** hosted Actions are blocked for this private repository, so local runs
-  of every CI job are saved in [`receipts/ci/`](receipts/ci).
+- **CI:** GitHub Actions ([`ci.yml`](.github/workflows/ci.yml),
+  [`docs.yml`](.github/workflows/docs.yml)). Earlier local runs of every CI
+  job, from before hosted Actions were available, are kept in
+  [`receipts/ci/`](receipts/ci).
+- **RL demos:** [`benchmarks/run_rl_receipts.sh`](benchmarks/run_rl_receipts.sh)
+  re-runs the `rus-rl` tables ([`receipts/rl/`](receipts/rl/summary.md)).
 
 ## Citation
 

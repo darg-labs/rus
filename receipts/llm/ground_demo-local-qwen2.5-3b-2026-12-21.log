@@ -1,0 +1,43 @@
+# GROUND demo on a local model (receipt)
+# date (UTC):   2026-12-21T21:51:51Z
+# code:         79e6de1 (crates/rus-neuroplan/examples/ground_demo.rs, unchanged)
+# model:        Qwen2.5-3B-Instruct Q4_K_M GGUF, Qwen/Qwen2.5-3B-Instruct-GGUF
+#               revision 7dabda4d13d513e3e842b20f0d435c732f172cbe
+#               sha256 626b4a6678b86442240e33df819e00132d3ba7dddfe1cdc4fbb18e0a9615c62d
+# server:       llama.cpp llama-server build 13171 (commit 88405c1af), CPU, prebuilt Ubuntu x64
+#               llama-server -m qwen2.5-3b-instruct-q4_k_m.gguf --host 127.0.0.1 --port 8093 -t 8 -c 8192 -np 1 --jinja --seed 0 --temp 0
+# solver:       clingo 5.8.3 (pip), via tools/clingo
+# env:          OLLAMA_BASE_URL=http://127.0.0.1:8093 OLLAMA_API_KEY= OLLAMA_MODEL=qwen2.5-3b-instruct-q4_k_m CLINGO_PATH=$PWD/tools/clingo
+# command:      cargo run --release -p rus-neuroplan --example ground_demo
+# host:         12th Gen Intel(R) Core(TM) i9-12950HX, 24 logical CPUs, Linux x86_64, shared machine
+# result:       the pipeline ran end to end with no network and no key; the 3B model
+#               emitted contradictory goals on every attempt (on(a,b) with ontable(a)),
+#               Clingo returned UNSAT each time, and GROUND stopped after 4 repairs
+#               without a plan. No invalid plan was returned.
+# wall clock:   wall 147.38 s
+
+GOAL: Blocks a, b and c all start on the table. Stack them into a single tower with a on top of b, and b on top of c.
+
+2026-12-21T21:52:16.904701Z DEBUG rus_neuroplan: emit_problem tool args args={"constraints":[],"goals":["on(a,b)","on(b,c)","ontable(a)","ontable(b)","ontable(c)","holding(a)","clear(a)","clear(b)","clear(c)"],"initial_state":["ontable(a)","ontable(b)","ontable(c)","clear(a)","clear(b)","clear(c)","holding(b)","holding(c)","handempty"],"name":"block_tower","objects":{"block":["a","b","c"]}}
+2026-12-21T21:52:39.308476Z DEBUG rus_neuroplan: emit_problem tool args args={"constraints":[],"goals":["on(a,b)","on(b,c)","ontable(a)","ontable(b)","ontable(c)","clear(a)","clear(b)","clear(c)","holding(b)","holding(c)","handempty"],"initial_state":["ontable(a)","ontable(b)","ontable(c)","clear(a)","clear(b)","clear(c)","holding(b)","holding(c)","handempty"],"name":"block_tower","objects":{"block":["a","b","c"]}}
+2026-12-21T21:53:08.412666Z DEBUG rus_neuroplan: emit_problem tool args args={"constraints":[],"goals":["on(a,b)","on(b,c)","ontable(a)","ontable(b)","ontable(c)","clear(a)","clear(b)","clear(c)","holding(b)","holding(c)","handempty"],"initial_state":["ontable(a)","ontable(b)","ontable(c)","clear(a)","clear(b)","clear(c)","holding(b)","holding(c)","handempty"],"name":"block_tower","objects":{"block":["a","b","c"]}}
+2026-12-21T21:53:47.413165Z DEBUG rus_neuroplan: emit_problem tool args args={"constraints":[],"goals":["on(a,b)","on(b,c)","ontable(a)","ontable(b)","ontable(c)","clear(a)","clear(b)","clear(c)","holding(b)","holding(c)","handempty"],"initial_state":["ontable(a)","ontable(b)","ontable(c)","clear(a)","clear(b)","clear(c)","holding(b)","holding(c)","handempty"],"name":"block_tower","objects":{"block":["a","b","c"]}}
+2026-12-21T21:54:17.752051Z DEBUG rus_neuroplan: emit_problem tool args args={"constraints":[],"goals":["on(a,b)","on(b,c)","ontable(a)","ontable(b)","ontable(c)","clear(a)","clear(b)","clear(c)","holding(b)","holding(c)","handempty"],"initial_state":["ontable(a)","ontable(b)","ontable(c)","clear(a)","clear(b)","clear(c)","holding(b)","holding(c)","handempty"],"name":"block_tower","objects":{"block":["a","b","c"]}}
+2026-12-21T21:54:19.303677Z  WARN rus_neuroplan: GROUND failed to produce a plan outcome=UnsolvedUnsat
+OUTCOME: UnsolvedUnsat  success=false
+
+TRACE:
+  1. synthesized problem 'block_tower'
+  2. UNSAT: conflicting_goals
+  3. re-synthesized after conflict feedback
+  4. UNSAT: conflicting_goals
+  5. re-synthesized after conflict feedback
+  6. UNSAT: conflicting_goals
+  7. re-synthesized after conflict feedback
+  8. UNSAT: conflicting_goals
+  9. re-synthesized after conflict feedback
+  10. UNSAT: conflicting_goals
+
+PLAN STEPS:
+
+METRICS: llm_calls=5 grounding_repairs=0 conflict_repairs=4 horizon_bumps=0 solver_calls=6 tokens(in/out)=6573/683 total_ms=147378

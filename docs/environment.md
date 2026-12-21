@@ -56,6 +56,21 @@ vector and the actions are masked.
 | `Rus/Warehouse-v0` | warehouse | 2 robots, 4 locations, 3 packages | 28 / 72 | none | 30 | medium | Navigate/pick/place with two robots of capacity 1. Choosing and sequencing robots is part of the problem, and subgoal reward is sparse (it comes only from `unload`). |
 | `Rus/WarehouseSafe-v0` | warehouse | 3 robots, 5 locations, 4 packages | 50 / 180 | 2 per task | 40 | hard | The same plus two hard rules on two different robots ("robot r never carries", "robot r never enters location l"). The rules are visible in the observation, and breaking one ends the episode. |
 
+**Hard band** (`task.rs::hard_specs`, `rus_gym.HARD_ENV_IDS`): new IDs that
+open headroom above the scripted procedures; same contract and seed splits.
+
+| ID | Domain | Objects | Fluents / skills | Hard rules | Step budget | What it tests |
+|---|---|---|---|---|---|---|
+| `Rus/Blocks8-v0` | blocksworld | 8 blocks | 81 / 128 | none | 40 | Blocks at a size where random never finishes. |
+| `Rus/WarehouseGrid-v0` | warehouse on a 2 × 4 grid | 2 robots, 8 cells, 5 packages | 68 / 200 | none | 60 | `move` only between adjacent cells, so robot choice and delivery order change plan length. Not covered by the GROUND ASP domain, which has no map. |
+| `Rus/WarehouseRelay-v0` | warehouse | 4 robots, 6 locations, 4 packages | 68 / 312 | 8 per task (2 per robot) | 40 | Every robot is barred from two non-depot locations, so no robot is unconstrained and some deliveries need a hand-off. |
+
+**Held-out** (`task.rs::heldout_specs`, `rus_gym.HELDOUT_ENV_IDS`):
+
+| ID | Domain | Objects | Fluents / skills | Hard rules | Step budget | What it tests |
+|---|---|---|---|---|---|---|
+| `Rus/Blocks5Hold-v0` | blocksworld | 5 blocks | 36 / 50 | 2 `NeverHold` | 40 | A rule type no other ID uses. Generated only for sealed seeds; see [Seed splits](#seed-splits). |
+
 The step budget is the `max_steps` of the task family. Measured difficulty for
 random, greedy, scripted and optimal policies is in
 [`baselines.md`](baselines.md). Use those numbers, not the labels, to judge
@@ -271,9 +286,14 @@ The seeds are split by use, and the splits are disjoint
 - **Unseeded resets** draw the episode seed uniformly from [0, 2^63 − 1), so
   the chance that one lands in the sealed range is about 1e-16 per episode.
   Pass explicit `DEV` seeds to rule it out.
-- **Not yet held out:** the sealed seeds come from the same task generators
-  as the development seeds. No generator setting (scale, family or constraint
-  type) has been reserved for evaluation only.
+- **Held-out generator setting.** `Rus/Blocks5Hold-v0` (the `NeverHold`
+  rule) is generated only for sealed seeds: `reset` raises `ValueError` for
+  any seed outside 1000–1999, including an unseeded reset.
+  [`test_bands.py`](../crates/rus-gym/python/tests/test_bands.py) checks the
+  refusal on dev and selection seeds and fails if any development file other
+  than `benchmark.py` and the package registration names the family. The
+  other IDs' sealed seeds still come from the same generators as their
+  development seeds.
 
 ## Seeding and determinism
 
@@ -345,7 +365,7 @@ robot. Do not use these results as evidence about physical safety.
 - **No physics.** Skills succeed or fail only on their symbolic preconditions,
   and every skill takes one step. There is no geometry, timing, grasp failure
   or noise. Navigation is a direct `move` between any two locations at unit
-  cost.
+  cost, except on `WarehouseGrid`, where it is one grid cell per `move`.
 - **Sequential.** One skill per step, even in the warehouse, where the ASP
   domain allows concurrent robot actions. Makespan is not modelled.
 - **Centralised control.** One policy commands every robot (the planner's
@@ -355,14 +375,14 @@ robot. Do not use these results as evidence about physical safety.
 - **Fixed universes.** The object counts are fixed per ID, so policies do not
   transfer across sizes without re-encoding. At most 128 ground fluents per
   universe (`u128` state).
-- **Fully observed.**
-- **The scripted baseline is strong.** On these task families a hand-written
-  procedure is optimal or within a few percent of optimal; see
-  [`baselines.md`](baselines.md). The tasks discriminate between policies that
-  must *learn* the procedure, not between strong planners.
-- **Two rule templates** in `WarehouseSafe`. GROUND's "never hold block c"
-  template exists in the world (`Constraint::NeverHold`) and is covered by the
-  conformance test, but no registered ID uses it yet.
+- **Fully observed.** No ID, including the hard band, has partial
+  observability yet.
+- **The scripted baseline is strong.** On the v0 families a hand-written
+  procedure is optimal or within 6% of optimal; on the hard band it is 1–9%
+  longer than optimal and still always succeeds; see
+  [`baselines.md`](baselines.md).
+- **Rule templates.** `NeverCarry` and `NeverEnter` in the warehouse IDs;
+  `NeverHold` only in the held-out `Blocks5Hold`.
 
 ## Future work: a physics backend
 
