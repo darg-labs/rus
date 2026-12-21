@@ -2,8 +2,8 @@
 
 [![Crates.io](https://img.shields.io/crates/v/rus-ros2.svg)](https://crates.io/crates/rus-ros2)
 [![Docs.rs](https://docs.rs/rus-ros2/badge.svg)](https://docs.rs/rus-ros2)
-[![CI](https://github.com/skelf-labs/rus/actions/workflows/ci.yml/badge.svg)](https://github.com/skelf-labs/rus/actions/workflows/ci.yml)
-[![MSRV](https://img.shields.io/badge/MSRV-1.89-orange.svg)](https://github.com/skelf-labs/rus#minimum-supported-rust-version)
+[![CI](https://github.com/governor-labs/rus/actions/workflows/ci.yml/badge.svg)](https://github.com/governor-labs/rus/actions/workflows/ci.yml)
+[![MSRV](https://img.shields.io/badge/MSRV-1.89-orange.svg)](https://github.com/governor-labs/rus#minimum-supported-rust-version)
 [![License](https://img.shields.io/badge/license-MIT%2FApache--2.0-blue.svg)](#license)
 
 > **rus-ros2** exposes a `rus` runtime as a normal ROS 2 participant.
