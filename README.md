@@ -1,6 +1,6 @@
-# rus — neurosymbolic robotics runtime in Rust
+# rus: a robotics runtime where every step is checked
 
-**rus lets a robot take plans from a language model and actions from a learning policy while a solver checks every step against hard safety rules.**
+**rus lets a robot take plans from a language model and actions from a learned policy, while an answer-set solver checks every step against hard rules written as logic.** It is a Rust workspace with Gymnasium environments, from [Darg Labs](https://github.com/darg-labs), an open-research lab for physical and industrial AI in Scotland, UK.
 
 [![CI](https://github.com/darg-labs/rus/actions/workflows/ci.yml/badge.svg)](https://github.com/darg-labs/rus/actions/workflows/ci.yml)
 [![docs](https://github.com/darg-labs/rus/actions/workflows/docs.yml/badge.svg)](https://darg-labs.github.io/rus/)
@@ -19,19 +19,36 @@
 > Every number in this README has a row in [`CLAIMS.md`](CLAIMS.md); the local
 > CI logs are in [`receipts/ci/`](receipts/ci).
 
-Under the hood, rus is a ROS 2-compatible robotics runtime in Rust that unifies
-a real-time internal component bus, an Answer-Set-Programming (ASP) planner
-driven by an LLM, and a constructively safe reinforcement-learning substrate,
-all in one Cargo workspace.
+> **Shield result.** In a 6×6 grid warehouse, a DQN learner without a shield
+> breaks a hard rule 484–575 times in 200 training episodes; with the 1-step
+> or k-step answer-set shield it breaks none, in every one of 5 reruns of 3
+> seeds each. Receipt: [`receipts/rl/summary.md`](receipts/rl/summary.md). The
+> guarantee holds relative to the rules and the world model, which has no
+> physics; see [What doesn't work yet](#what-doesnt-work-yet).
 
-`rus` exists to let robotics teams use **modern AI capabilities (LLMs, neurosymbolic
-planning, safe RL) without giving up the safety, determinism, and ROS 2 interoperability**
-that production robots need. Every cognitive subsystem is grounded in a shared
-formal world model: the same Answer-Set Program that drives the planner
-(`rus-neuroplan`) also synthesises the runtime safety shield over RL policies
-(`rus-rl`). The runtime side is a zero-copy internal bus, priority-aware executors,
-SROS2-compatible security, and a transparent compatibility layer that exposes
-internal topics / services / actions to stock ROS 2 nodes.
+## What rus is
+
+One formal world model, written in Answer Set Programming (ASP) and solved
+with Clingo, does three jobs:
+
+- **It checks plans.** `rus-neuroplan` (GROUND) has a language model write the
+  task as ASP, checks it against the domain, and repairs it using the
+  solver's unsatisfiable cores (the repair method is published:
+  [arXiv:2608.14771](https://arxiv.org/abs/2608.14771)).
+- **It shields learners.** `rus-rl` synthesises a k-step shield from the same
+  rules and removes unsafe actions before the policy picks one (lookup 27–43 ns,
+  synthesis 68–72 ms at `n=12, k=7`, on a loaded machine). The shield is also
+  published on its own as [haud](https://github.com/darg-labs/haud), for any
+  Gymnasium env or planner.
+- **It scores environments.** `rus-skillworld` compiles the domains into an
+  exact step function, and `rus-gym` exposes them as `Rus/*-v0` Gymnasium
+  tasks whose rewards come only from those checks.
+
+Around this sits an **experimental runtime**: an internal message bus,
+priority executors, a ROS 2 compatibility layer (tested against a stub
+backend in CI; the Nav2 + Gazebo demo has run on one development machine)
+and security hooks. For fleet-scale warehouse simulation, see the sibling
+project [waremax](https://github.com/darg-labs/waremax).
 
 ## RL environments
 
@@ -176,22 +193,24 @@ worlds that check their own answers.
 
 ## Why rus?
 
-- **Real-time and deterministic.** Multi-priority executor pools, SplitMix64-seeded
-  exploration, deadline-tracked watchdogs, and a zero-copy internal bus. Safe-by-construction
-  shielding means policies hit zero hard-constraint violations during training, every run
-  (asserted by tests in `rus-rl`; see [`CLAIMS.md`](CLAIMS.md)).
-- **Neurosymbolic, not just LLM-wrapped.** `rus-neuroplan` runs an LLM-as-formalizer
-  loop with domain-checked grounding and unsat-core-guided repair against the Clingo
-  ASP solver — natural language in, certified plans out. Same world model carries
-  natural-language safety rules into the RL shield.
-- **ROS 2 native, not bolted-on.** ROS 2-compatible nodes via `rclrs`; lifecycle,
-  actions, services, parameters, TF2, rosbag, and QoS all behave as expected.
-  End-to-end Nav2 + Gazebo TurtleBot 4 demo, run on one development machine
-  (not in CI).
-- **Research-grade evaluation.** Two papers (GROUND and Shielded RL) with
-  benchmark harnesses, baseline matrices, and headline numbers in the crate
-  READMEs. Not every paper number has a committed run file yet; see
-  [What doesn't work yet](#what-doesnt-work-yet).
+- **Checks that are exact, not judged.** Every subgoal and hard rule is
+  decided by the solver or the compiled step function, so a reward or a
+  blocked action can be traced to a rule. Nothing is scored by another model.
+- **Shielded learning with receipts.** DQN, PPO, PPO-Lagrangian and CPO are
+  implemented with and without the shield. Shielded DQN and PPO break no
+  stated rule in any recorded run, and the unshielded and penalty baselines
+  show what the shield prevents ([`receipts/rl/`](receipts/rl/summary.md)). Multi-robot runs
+  under the joint shield avoid collisions but still show per-robot rule
+  violations ([#32](https://github.com/darg-labs/rus/issues/32)).
+- **Language in, checked plans out.** GROUND turns instructions into ASP and
+  repairs it from unsatisfiable cores, so a plan is only accepted when the
+  solver can verify it. A local, pinned-model path is documented in
+  [`docs/local-llm.md`](docs/local-llm.md); its first small-model run found no
+  plan ([#41](https://github.com/darg-labs/rus/issues/41)).
+- **Built to grow toward real robots.** ROS 2 nodes via `rclrs` with
+  lifecycle, actions, services, parameters, TF2 and QoS bindings, tested
+  against a stub backend; deterministic seeding throughout. Testing on a
+  real ROS 2 install is open work ([ROADMAP.md](ROADMAP.md)).
 
 ## Quickstart
 
