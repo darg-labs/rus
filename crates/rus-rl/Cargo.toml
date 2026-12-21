@@ -2,7 +2,9 @@
 name = "rus-rl"
 version.workspace = true
 edition.workspace = true
-rust-version.workspace = true
+# candle-core 0.11.1 (the first release on a patched zip) needs Rust 1.94
+# (safe `__cpuid_count`); the rest of the workspace keeps MSRV 1.89.
+rust-version = "1.94"
 license.workspace = true
 repository.workspace = true
 description = "Safe RL substrate: DQN/PPO/PPO-Lagrangian/CPO with ASP-synthesized k-step shield"
@@ -24,7 +26,8 @@ tracing.workspace = true
 regex.workspace = true
 
 # Small-MLP DQN for the Paper 2 warehouse experiments. CPU only; candle's CPU
-# kernels are sufficient for a 2-layer MLP at this scale.
+# kernels are sufficient for a 2-layer MLP at this scale. 0.11.1 is the
+# first candle on zip >= 9.0.5 (security fixes).
 candle-core = "0.11"
 candle-nn = "0.11"
 

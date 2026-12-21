@@ -50,10 +50,20 @@ jobs:
 
       # rust-toolchain.toml pins the stable jobs to the tested toolchain;
       # RUSTUP_TOOLCHAIN overrides it here.
-      - name: cargo build --workspace
+      # rus-rl has its own MSRV, 1.94 (candle-core 0.11 needs it), and no
+      # workspace crate depends on it, so it is built separately below.
+      - name: cargo build --workspace --exclude rus-rl
         env:
           RUSTUP_TOOLCHAIN: "1.89"
-        run: cargo build --workspace
+        run: cargo build --workspace --exclude rus-rl
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.94"
+      - name: cargo build -p rus-rl (MSRV 1.94)
+        env:
+          RUSTUP_TOOLCHAIN: "1.94"
+        run: cargo build -p rus-rl
 
   # The Gymnasium package (crates/rus-gym) is outside the Cargo workspace, so
   # it gets its own fmt/clippy here, and is installed the way users install it.
