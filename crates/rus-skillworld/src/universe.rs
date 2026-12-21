@@ -155,6 +155,34 @@ impl Universe {
     /// Fluent order: `at(r,l)`, `pkgat(p,l)`, `carrying(r,p)`, `free(r)`.
     /// Skill order: `move(r,x,y)` (x != y), `load(r,p,x)`, `unload(r,p,x)`.
     pub fn warehouse(robots: &[&str], locations: &[&str], packages: &[&str]) -> Self {
+        Self::warehouse_on_graph(robots, locations, packages, None)
+    }
+
+    /// Warehouse whose robots may only move along the undirected `edges`
+    /// (pairs of location indices), e.g. a grid of aisles. Fluents are those of
+    /// [`Universe::warehouse`]; `move(r,x,y)` exists only for adjacent `x`, `y`,
+    /// so the GROUND ASP warehouse domain (which has no map) does not cover it.
+    pub fn warehouse_grid(
+        robots: &[&str],
+        locations: &[&str],
+        packages: &[&str],
+        edges: &[(u8, u8)],
+    ) -> Self {
+        Self::warehouse_on_graph(robots, locations, packages, Some(edges))
+    }
+
+    fn warehouse_on_graph(
+        robots: &[&str],
+        locations: &[&str],
+        packages: &[&str],
+        edges: Option<&[(u8, u8)]>,
+    ) -> Self {
+        let adjacent = |x: u8, y: u8| match edges {
+            None => x != y,
+            Some(es) => es
+                .iter()
+                .any(|&(a, b)| (a, b) == (x, y) || (b, a) == (x, y)),
+        };
         let (nr, nl, np) = (
             robots.len() as u8,
             locations.len() as u8,
@@ -182,7 +210,7 @@ impl Universe {
         for r in 0..nr {
             for x in 0..nl {
                 for y in 0..nl {
-                    if x != y {
+                    if adjacent(x, y) {
                         skills.push(Skill::Move(r, x, y));
                     }
                 }

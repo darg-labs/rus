@@ -15,7 +15,12 @@ learn. They read the world through its public API (masks, facts, copies).
   "unstack-stack" method: move a misplaced block straight to its final place
   when it can go there, otherwise put a misplaced block on the table. The
   warehouse delivers one package at a time with a robot that may legally do
-  the job, preferring one already at the package.
+  the job, preferring the robot nearest the package (on the fully connected
+  v0 maps: one already there), and moves along shortest paths on
+  ``Rus/WarehouseGrid-v0``. When no robot may do the
+  whole delivery (``Rus/WarehouseRelay-v0``, where every robot is barred from
+  some locations), a robot that may reach the package carries it to the depot
+  and another robot finishes the delivery from there.
 - ``scripted_blind``: the warehouse procedure without reading the constraints
   (a constraint-blind ablation; the same as ``scripted`` on tasks without them).
 - ``planner``: breadth-first search over the exact transition model at reset,
@@ -165,27 +170,71 @@ class ScriptedPolicy(Policy):
         robots = dict(w.objects)["robot"]
         packages = dict(w.objects)["package"]
 
-        for r in robots:  # finish the delivery in progress
+        depot = dict(w.objects)["location"][0]
+        dist, hop = _routes(w)
+
+        def can(r: str, *facts: str) -> bool:
+            return not set(facts) & forbidden
+
+        for r in robots:  # finish the delivery (or relay leg) in progress
             if r in carrying:
                 p = carrying[r]
-                if at[r] == goal[p]:
+                # Hand-off: a robot barred from the goal drops the package at
+                # the depot for another robot to finish.
+                dest = goal[p] if can(r, f"at({r},{goal[p]})") else depot
+                if at[r] == dest:
                     return f"unload({r},{p},{at[r]})"
-                return f"move({r},{at[r]},{goal[p]})"
+                return f"move({r},{at[r]},{hop[at[r], dest]})"
 
         for p in packages:
             if p not in pkgat or pkgat[p] == goal[p]:
                 continue
             loc = pkgat[p]
 
-            def allowed(r: str) -> bool:
-                return not {f"carrying({r},{p})", f"at({r},{loc})", f"at({r},{goal[p]})"} & forbidden
+            def allowed(r: str, *locs: str) -> bool:
+                return can(r, f"carrying({r},{p})", *(f"at({r},{x})" for x in locs))
 
-            cands = [r for r in robots if allowed(r)]
-            r = next((r for r in cands if at[r] == loc), cands[0])
+            cands = [r for r in robots if allowed(r, loc, goal[p])]
+            if not cands:
+                # No robot may do the whole delivery (every robot is barred
+                # somewhere): one that may enter the package's location takes
+                # it to the depot.
+                cands = [r for r in robots if allowed(r, loc, depot)]
+            r = min(cands, key=lambda r: dist[at[r], loc])  # nearest; ties: first
             if at[r] == loc:
                 return f"load({r},{p},{loc})"
-            return f"move({r},{at[r]},{loc})"
+            return f"move({r},{at[r]},{hop[at[r], loc]})"
         raise RuntimeError("scripted warehouse policy is stuck (goal already reached?)")
+
+
+def _routes(w) -> tuple[dict, dict]:
+    """All-pairs path length and first hop over the move graph (BFS).
+
+    On the fully connected v0 warehouses every other location is one move
+    away; on ``Rus/WarehouseGrid-v0`` only adjacent cells are linked.
+    """
+    locs = dict(w.objects)["location"]
+    robot = dict(w.objects)["robot"][0]
+    nbrs = {x: [] for x in locs}
+    for name in w.action_names:
+        n, args = _parse(name)
+        if n == "move" and args[0] == robot:
+            nbrs[args[1]].append(args[2])
+    dist, hop = {}, {}
+    for src in locs:
+        dist[src, src] = 0
+        frontier = [(y, y) for y in nbrs[src]]
+        for y, _ in frontier:
+            dist[src, y], hop[src, y] = 1, y
+        while frontier:
+            nxt = []
+            for x, first in frontier:
+                for y in nbrs[x]:
+                    if (src, y) not in dist:
+                        dist[src, y], hop[src, y] = dist[src, x] + 1, first
+                        nxt.append((y, first))
+            frontier = nxt
+    return dist, hop
 
 
 class PlannerPolicy(Policy):

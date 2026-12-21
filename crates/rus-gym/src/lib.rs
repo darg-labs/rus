@@ -5,8 +5,8 @@
 use pyo3::exceptions::{PyRuntimeError, PyValueError};
 use pyo3::prelude::*;
 use rus_skillworld::{
-    registered_specs, spec_by_name, StateBits, TaskSpec, Universe, World, STEP_COST, SUCCESS_BONUS,
-    VIOLATION_PENALTY,
+    all_specs, hard_specs, heldout_specs, is_heldout, registered_specs, spec_by_name, StateBits,
+    TaskSpec, Universe, World, SEALED_SEEDS, STEP_COST, SUCCESS_BONUS, VIOLATION_PENALTY,
 };
 use std::sync::Arc;
 
@@ -50,7 +50,7 @@ impl SkillWorld {
     #[new]
     fn new(task: &str) -> PyResult<Self> {
         let spec = spec_by_name(task).ok_or_else(|| {
-            let names: Vec<&str> = registered_specs().iter().map(|(n, _)| *n).collect();
+            let names: Vec<&str> = all_specs().iter().map(|(n, _)| *n).collect();
             PyValueError::new_err(format!("unknown task {task:?}; known: {names:?}"))
         })?;
         let universe = Arc::new(spec.universe());
@@ -64,10 +64,24 @@ impl SkillWorld {
     }
 
     /// Start the episode for task `seed` of this family.
-    fn reset(&mut self, seed: u64) {
+    ///
+    /// Held-out families (`HELDOUT_TASKS`) are only generated for sealed seeds
+    /// (`SEALED_SEEDS`, 1000-1999); any other seed raises `ValueError`, so
+    /// development, training and selection code cannot instantiate them.
+    fn reset(&mut self, seed: u64) -> PyResult<()> {
+        if is_heldout(&self.name) && !SEALED_SEEDS.contains(&seed) {
+            return Err(PyValueError::new_err(format!(
+                "{:?} is a held-out task family: it is only generated for sealed seeds \
+                 {}-{} (the benchmark run), not for seed {seed}",
+                self.name,
+                SEALED_SEEDS.start,
+                SEALED_SEEDS.end - 1
+            )));
+        }
         let task = self.spec.generate(self.universe.clone(), seed);
         self.world = Some(World::new(task));
         self.episode_seed = Some(seed);
+        Ok(())
     }
 
     /// Apply ground skill `action`. Returns `(reward, terminated, truncated,
@@ -271,6 +285,11 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
             .map(|(n, _)| n.to_string())
             .collect::<Vec<_>>(),
     )?;
+    let names =
+        |v: Vec<(&'static str, TaskSpec)>| v.iter().map(|(n, _)| n.to_string()).collect::<Vec<_>>();
+    m.add("HARD_TASKS", names(hard_specs()))?;
+    m.add("HELDOUT_TASKS", names(heldout_specs()))?;
+    m.add("SEALED_SEEDS", (SEALED_SEEDS.start, SEALED_SEEDS.end))?;
     m.add("STEP_COST", STEP_COST)?;
     m.add("SUCCESS_BONUS", SUCCESS_BONUS)?;
     m.add("VIOLATION_PENALTY", VIOLATION_PENALTY)?;

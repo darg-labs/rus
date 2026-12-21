@@ -21,7 +21,9 @@ class SkillWorldEnv(gym.Env):
     """Pick one ground skill per step; the symbolic layer verifies the result.
 
     ``task`` names a task family (``"Blocks3"``, ``"Blocks5"``, ``"Warehouse"``,
-    ``"WarehouseSafe"``); ``reset(seed=s)`` generates instance ``s`` of it.
+    ``"WarehouseSafe"``, or one of the hard-band families); ``reset(seed=s)``
+    generates instance ``s`` of it. Held-out families raise ``ValueError`` on
+    any seed outside the sealed range.
     The contract (spaces, reward, termination, determinism) is documented in
     ``docs/environment.md``.
     """

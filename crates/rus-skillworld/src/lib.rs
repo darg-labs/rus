@@ -37,6 +37,9 @@ pub mod universe;
 pub mod world;
 
 pub use plan::shortest_plan;
-pub use task::{registered_specs, spec_by_name, Constraint, SplitMix64, Task, TaskSpec};
+pub use task::{
+    all_specs, hard_specs, heldout_specs, is_heldout, registered_specs, spec_by_name, Constraint,
+    SplitMix64, Task, TaskSpec, SEALED_SEEDS,
+};
 pub use universe::{DomainKind, Fluent, Skill, StateBits, Universe, MAX_FLUENTS};
 pub use world::{StepOutcome, World, STEP_COST, SUCCESS_BONUS, VIOLATION_PENALTY};

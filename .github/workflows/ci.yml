@@ -99,6 +99,8 @@ jobs:
           . .venv/bin/activate
           python examples/python/quickstart.py
           python crates/rus-gym/python/benchmark.py --seeds 2 --out-dir "$RUNNER_TEMP/bench"
+          python crates/rus-gym/python/benchmark.py --suite hard --seeds 2 --out-dir "$RUNNER_TEMP/bench"
+          python crates/rus-gym/python/benchmark.py --suite heldout --seeds 2 --out-dir "$RUNNER_TEMP/bench"
 
   # The native step function must agree with the GROUND answer-set domains.
   skillworld-asp:

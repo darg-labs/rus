@@ -1,4 +1,4 @@
-"""Sealed seeds (Skelf Labs RL standard, section 4b).
+"""Sealed seeds (the lab's RL benchmark standard).
 
 The benchmark seeds (1000-1029) and the reserve (1030-1999) are sealed: only
 benchmark.py may run them. This test fails if any other module, example or
@@ -56,6 +56,13 @@ def test_splits_are_disjoint_and_ordered():
         assert a.stop == b.start
     assert set(seeds.SEALED) == set(seeds.BENCHMARK) | set(seeds.RESERVED)
     assert not set(seeds.SEALED) & (set(seeds.DEV) | set(seeds.SELECTION))
+
+
+def test_native_sealed_range_matches():
+    # The native world refuses held-out families outside this range.
+    from rus_gym._native import SEALED_SEEDS
+
+    assert range(*SEALED_SEEDS) == seeds.SEALED
 
 
 def test_benchmark_defaults_are_the_benchmark_split():

@@ -10,7 +10,11 @@ Importing this package registers the Gymnasium IDs ``Rus/<Task>-v0``::
 Contents:
 
 - :class:`SkillWorldEnv`: the Gymnasium environment (one step per ground skill).
-- :data:`TASKS` / :data:`ENV_IDS`: the task families and their IDs.
+- :data:`TASKS` / :data:`ENV_IDS`: the v0 task families and their IDs.
+- :data:`HARD_TASKS` / :data:`HARD_ENV_IDS`: the hard band (larger universes,
+  interacting rules), ordinary seed splits.
+- :data:`HELDOUT_TASKS` / :data:`HELDOUT_ENV_IDS`: held-out families, which
+  only generate tasks for sealed seeds; only ``benchmark.py`` runs them.
 - :class:`SkillWorld`: the native world (reset, step, masks, facts, copy,
   optimal planner).
 - :mod:`rus_gym.policies`: the baseline policies used in ``docs/baselines.md``.
@@ -20,7 +24,15 @@ from importlib.metadata import PackageNotFoundError, version
 
 import gymnasium as gym
 
-from rus_gym._native import STEP_COST, SUCCESS_BONUS, TASKS, VIOLATION_PENALTY, SkillWorld
+from rus_gym._native import (
+    HARD_TASKS,
+    HELDOUT_TASKS,
+    STEP_COST,
+    SUCCESS_BONUS,
+    TASKS,
+    VIOLATION_PENALTY,
+    SkillWorld,
+)
 from rus_gym.env import SkillWorldEnv
 
 ENV_VERSION = 0
@@ -32,11 +44,13 @@ def env_id(task: str) -> str:
 
 
 ENV_IDS = [env_id(t) for t in TASKS]
+HARD_ENV_IDS = [env_id(t) for t in HARD_TASKS]
+HELDOUT_ENV_IDS = [env_id(t) for t in HELDOUT_TASKS]
 
 
 def register_envs() -> None:
     """Register every ``Rus/<Task>-v0`` ID (idempotent)."""
-    for task in TASKS:
+    for task in [*TASKS, *HARD_TASKS, *HELDOUT_TASKS]:
         if env_id(task) not in gym.registry:
             gym.register(
                 id=env_id(task),
@@ -55,6 +69,10 @@ register_envs()
 __all__ = [
     "ENV_IDS",
     "ENV_VERSION",
+    "HARD_ENV_IDS",
+    "HARD_TASKS",
+    "HELDOUT_ENV_IDS",
+    "HELDOUT_TASKS",
     "STEP_COST",
     "SUCCESS_BONUS",
     "SkillWorld",
