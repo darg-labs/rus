@@ -36,7 +36,7 @@ pub struct CmdpStep {
 /// Boxed handle to a Python `gymnasium.Env`. Keeps the env alive across
 /// steps. Use [`GymnasiumEnv::make`] for the common case (env id string).
 pub struct GymnasiumEnv {
-    env: PyObject,
+    env: Py<PyAny>,
     obs_dim: usize,
 }
 
@@ -45,8 +45,8 @@ impl GymnasiumEnv {
     /// `"SafetyPointCircle1-v0"`). Returns the env handle and the
     /// observation dimensionality (flattened).
     pub fn make(env_id: &str) -> PyResult<Self> {
-        Python::with_gil(|py| {
-            let gymnasium = py.import_bound("gymnasium")?;
+        Python::attach(|py| {
+            let gymnasium = py.import("gymnasium")?;
             let env = gymnasium.call_method1("make", (env_id,))?;
             // Probe the observation-space shape to record obs_dim.
             let obs_space = env.getattr("observation_space")?;
@@ -56,7 +56,7 @@ impl GymnasiumEnv {
                 .unwrap_or_else(|_| vec![1]);
             let obs_dim = shape.iter().product();
             Ok(Self {
-                env: env.into(),
+                env: env.unbind(),
                 obs_dim,
             })
         })
@@ -67,8 +67,8 @@ impl GymnasiumEnv {
     /// records the source and so we can switch to safety_gymnasium.make
     /// (a different module) at a future date.
     pub fn make_safety(env_id: &str) -> PyResult<Self> {
-        Python::with_gil(|py| {
-            let sg = py.import_bound("safety_gymnasium")?;
+        Python::attach(|py| {
+            let sg = py.import("safety_gymnasium")?;
             let env = sg.call_method1("make", (env_id,))?;
             let obs_space = env.getattr("observation_space")?;
             let shape: Vec<usize> = obs_space
@@ -77,7 +77,7 @@ impl GymnasiumEnv {
                 .unwrap_or_else(|_| vec![1]);
             let obs_dim = shape.iter().product();
             Ok(Self {
-                env: env.into(),
+                env: env.unbind(),
                 obs_dim,
             })
         })
@@ -89,11 +89,11 @@ impl GymnasiumEnv {
 
     /// Reset the env. Returns the initial observation.
     pub fn reset(&self) -> PyResult<Vec<f32>> {
-        Python::with_gil(|py| {
+        Python::attach(|py| {
             let env = self.env.bind(py);
             let out = env.call_method0("reset")?;
             // `reset()` returns (obs, info) in Gymnasium >= 0.26.
-            let tuple = out.downcast_into::<pyo3::types::PyTuple>()?;
+            let tuple = out.cast_into::<pyo3::types::PyTuple>()?;
             let obs_any = tuple.get_item(0)?;
             extract_obs_vec(&obs_any)
         })
@@ -101,10 +101,10 @@ impl GymnasiumEnv {
 
     /// Step the env with a discrete action index.
     pub fn step(&self, action: usize) -> PyResult<CmdpStep> {
-        Python::with_gil(|py| {
+        Python::attach(|py| {
             let env = self.env.bind(py);
             let out = env.call_method1("step", (action,))?;
-            let tuple = out.downcast_into::<pyo3::types::PyTuple>()?;
+            let tuple = out.cast_into::<pyo3::types::PyTuple>()?;
             // Gymnasium 5-tuple: (obs, reward, terminated, truncated, info)
             let obs_any = tuple.get_item(0)?;
             let obs = extract_obs_vec(&obs_any)?;
@@ -113,7 +113,7 @@ impl GymnasiumEnv {
             let truncated: bool = tuple.get_item(3)?.extract()?;
             // info may carry `cost` for Safety-Gymnasium envs.
             let info_any = tuple.get_item(4)?;
-            let cost = if let Ok(info) = info_any.downcast::<PyDict>() {
+            let cost = if let Ok(info) = info_any.cast::<PyDict>() {
                 info.get_item("cost")
                     .ok()
                     .flatten()
@@ -136,7 +136,7 @@ impl GymnasiumEnv {
     /// `None` for continuous spaces (which require a Gaussian-policy
     /// adapter, future work).
     pub fn discrete_action_count(&self) -> PyResult<Option<usize>> {
-        Python::with_gil(|py| {
+        Python::attach(|py| {
             let env = self.env.bind(py);
             let space = env.getattr("action_space")?;
             let cls = space.getattr("__class__")?;

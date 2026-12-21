@@ -20,10 +20,10 @@ cargo test --workspace --lib --tests
 python3 -m venv .venv && . .venv/bin/activate && pip install ./crates/rus-gym pytest && pytest crates/rus-gym/python/tests
 ```
 
-`rus-safety-gym` links libpython through PyO3 0.22, which supports Python up
-to 3.13: if your default `python3` is newer, point `PYO3_PYTHON` at a 3.10–3.13
-interpreter before the `cargo test` step (and make its `libpython` findable,
-e.g. through `LD_LIBRARY_PATH`).
+`rus-safety-gym` links libpython through PyO3 0.29 (CPython 3.8–3.15): the
+`cargo test` step needs the shared `libpython` of the interpreter it builds
+against. Point `PYO3_PYTHON` at another interpreter if your default `python3`
+has none, and make its `libpython` findable, e.g. through `LD_LIBRARY_PATH`.
 
 CI runs the same plus `cargo fmt --all -- --check`, `cargo clippy --workspace
 --all-targets -- -D warnings`, an MSRV (1.89) build and the Clingo

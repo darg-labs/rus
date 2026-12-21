@@ -28,7 +28,7 @@ are installed.
 - **First-class cost signal.** `CmdpStep { obs, reward, cost, terminated,
   truncated }` — `cost` is read from `info["cost"]` when present
   (Safety-Gymnasium) and defaults to `0.0` otherwise.
-- **Zero Python boilerplate at the call site.** `pyo3 = "0.22"` with
+- **Zero Python boilerplate at the call site.** `pyo3 = "0.29"` with
   `auto-initialize`: the Python interpreter starts on first use, no
   explicit GIL juggling in user code.
 - **Tested out of the box.** A CartPole-v1 round-trip is part of the

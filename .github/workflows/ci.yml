@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       # rus-safety-gym builds against the runner's system Python (3.12 on
-      # ubuntu-24.04); pyo3 0.22 does not support Python >= 3.14.
+      # ubuntu-24.04).
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy

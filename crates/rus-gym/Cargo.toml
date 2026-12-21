@@ -9,8 +9,9 @@ description = "Python (PyO3) bindings exposing the rus symbolic skill world as G
 publish = false
 
 # Not a member of the rus workspace (see `exclude` in the root Cargo.toml):
-# rus-safety-gym pins PyO3 0.22 with `auto-initialize`, and only one PyO3 can
-# link libpython in a dependency graph. This crate has its own Cargo.lock.
+# rus-safety-gym uses PyO3 with `auto-initialize` (it embeds Python), this
+# crate is an abi3 extension module, and Cargo unifies PyO3 features across a
+# dependency graph. This crate has its own Cargo.lock.
 [workspace]
 
 [lib]
