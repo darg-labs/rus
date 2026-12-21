@@ -1,4 +1,4 @@
-//! Small-MLP PPO (candle 0.10) for the warehouse env (Paper 2).
+//! Small-MLP PPO (candle 0.11) for the warehouse env (Paper 2).
 //!
 //! Design mirrors [`crate::agent_dqn::Dqn`]:
 //!   * Same SplitMix64 RNG for shield-aware action sampling.

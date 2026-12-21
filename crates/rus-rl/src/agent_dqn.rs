@@ -1,4 +1,4 @@
-//! Small-MLP DQN (CPU, candle 0.10) for the warehouse env (Paper 2).
+//! Small-MLP DQN (CPU, candle 0.11) for the warehouse env (Paper 2).
 //!
 //! The agent is shield-aware in the same sense as the tabular learner: both
 //! action selection (epsilon-greedy) and the bootstrap target are restricted to
