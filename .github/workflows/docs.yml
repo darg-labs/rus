@@ -10,17 +10,19 @@ on:
 permissions:
   contents: read
 
+# One Pages deployment at a time; never cancel one that is in progress.
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
 env:
   CARGO_TERM_COLOR: always
   RUSTDOCFLAGS: "-D warnings"
 
 jobs:
-  # Build-only. The previous GitHub Pages deploy step was removed because this
-  # repository is private and the skelf-labs org is on the GitHub Free plan,
-  # which does not support Pages for private repositories. The rendered docs
-  # are uploaded as a workflow artifact instead. If the repo becomes public
-  # (or the org upgrades), add `pages: write` + `id-token: write` here and
-  # deploy with actions/upload-pages-artifact + actions/deploy-pages.
+  # Builds the rustdoc site on every push and PR. On pushes to main it is also
+  # uploaded as the GitHub Pages artifact that the `deploy` job publishes to
+  # https://darg-labs.github.io/rus/.
   docs:
     name: cargo doc --workspace --no-deps
     runs-on: ubuntu-24.04
@@ -34,10 +36,46 @@ jobs:
       - name: cargo doc --workspace --no-deps
         run: cargo doc --workspace --no-deps
 
-      - name: upload docs artifact
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-        uses: actions/upload-artifact@v7
+      # rustdoc writes one directory per crate and no top-level page; add an
+      # index that lists the crates so the Pages root is not a 404.
+      - name: write index.html
+        run: |
+          {
+            echo '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
+            echo '<title>rus API documentation</title></head><body>'
+            echo '<h1>rus API documentation</h1><ul>'
+            for d in target/doc/*/index.html; do
+              c=$(basename "$(dirname "$d")")
+              echo "<li><a href=\"$c/index.html\">$c</a></li>"
+            done
+            echo '</ul><p>Source: <a href="https://github.com/darg-labs/rus">github.com/darg-labs/rus</a></p>'
+            echo '</body></html>'
+          } > target/doc/index.html
+          rm -f target/doc/.lock
+
+      - name: upload Pages artifact
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
         with:
-          name: rustdoc
           path: target/doc
-          retention-days: 14
+
+  # Publishes to GitHub Pages. It runs only from main and only while the
+  # repository is public: GitHub Pages is not available for private
+  # repositories on the organisation's plan. Pages must also be enabled once
+  # by an admin (Settings -> Pages -> Source: GitHub Actions).
+  deploy:
+    name: deploy to GitHub Pages
+    needs: docs
+    if: >-
+      github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+      && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

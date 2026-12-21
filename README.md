@@ -3,7 +3,7 @@
 **rus lets a robot take plans from a language model and actions from a learning policy while a solver checks every step against hard safety rules.**
 
 [![CI](https://github.com/darg-labs/rus/actions/workflows/ci.yml/badge.svg)](https://github.com/darg-labs/rus/actions/workflows/ci.yml)
-[![docs](https://github.com/darg-labs/rus/actions/workflows/docs.yml/badge.svg)](https://skelf-labs.github.io/rus/)
+[![docs](https://github.com/darg-labs/rus/actions/workflows/docs.yml/badge.svg)](https://darg-labs.github.io/rus/)
 [![MSRV](https://img.shields.io/badge/MSRV-1.89-orange.svg)](#minimum-supported-rust-version)
 [![License](https://img.shields.io/badge/license-MIT%2FApache--2.0-blue.svg)](#license)
 [![Rust](https://img.shields.io/badge/rust-1.100-orange.svg)](rust-toolchain.toml)
