@@ -7,10 +7,11 @@
 //! reward to the agent for the violated step), or shielded (allowed = the
 //! shield's safe-actions set).
 //!
-//! Determinism: replay sampling uses our SplitMix64 RNG so the *trajectory* is
-//! seed-deterministic; candle's weight initialization is left to its default
-//! and is not bit-exactly reproducible — replays are stable in distribution
-//! but not in float-level equality. This is documented in Paper 2.
+//! Determinism: replay sampling and exploration use our SplitMix64 RNG, and
+//! the initial weights are drawn from the same seed by
+//! [`crate::seeded_init::seed_varmap`] (candle's own CPU init RNG cannot be
+//! seeded), so a run is bit-reproducible for a fixed seed
+//! (`tests/determinism.rs`).
 
 use crate::env::Rng;
 use candle_core::{DType, Device, Tensor};
@@ -154,6 +155,9 @@ impl Dqn {
         let tmap = VarMap::new();
         let tvb = VarBuilder::from_varmap(&tmap, DType::F32, &device);
         let target = QNet::new(obs_dim, cfg.hidden, n_actions, tvb)?;
+        // candle's CPU init RNG cannot be seeded: re-draw the weights from
+        // `seed` (the target is then synced from the online net below).
+        crate::seeded_init::seed_varmap(&qmap, seed ^ 0x5EED_0A11_C0DE_0002)?;
 
         let opt_params = ParamsAdamW {
             lr: cfg.lr,

@@ -32,6 +32,7 @@ pub mod multi_warehouse;
 pub mod nl_shield;
 pub mod point_circle;
 pub mod rollout;
+pub mod seeded_init;
 pub mod shield;
 pub mod shield_k;
 pub mod train;

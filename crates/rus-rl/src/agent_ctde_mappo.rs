@@ -53,7 +53,7 @@ struct CentralCritic {
 }
 
 impl CentralCritic {
-    fn new(joint_obs_dim: usize, hidden: usize, lr: f64) -> candle_core::Result<Self> {
+    fn new(joint_obs_dim: usize, hidden: usize, lr: f64, seed: u64) -> candle_core::Result<Self> {
         let device = Device::Cpu;
         let vmap = VarMap::new();
         let vb = VarBuilder::from_varmap(&vmap, DType::F32, &device);
@@ -61,6 +61,8 @@ impl CentralCritic {
         let l2 = linear(hidden, hidden, vb.pp("l2"))?;
         let value_head = linear(hidden, 1, vb.pp("value_head"))?;
         let cost_head = linear(hidden, 1, vb.pp("cost_head"))?;
+        // candle's CPU init RNG cannot be seeded: re-draw the weights from `seed`.
+        crate::seeded_init::seed_varmap(&vmap, seed ^ 0x5EED_0A11_C0DE_0003)?;
         let optimizer = AdamW::new(
             vmap.all_vars(),
             ParamsAdamW {
@@ -149,7 +151,7 @@ impl CtdeMaPpo {
             actors.push(Ppo::new(local_obs_dim, n_actions, ppo_cfg.clone(), s)?);
         }
         let joint_obs_dim = local_obs_dim * n_robots;
-        let central = CentralCritic::new(joint_obs_dim, ppo_cfg.hidden, ppo_cfg.lr)?;
+        let central = CentralCritic::new(joint_obs_dim, ppo_cfg.hidden, ppo_cfg.lr, seed)?;
         Ok(Self {
             actors,
             central,
@@ -363,7 +365,7 @@ mod tests {
     /// returns batch reduces its loss across calls.
     #[test]
     fn test_central_critic_learns_on_constant_target() {
-        let mut central = CentralCritic::new(4, 16, 1e-3).unwrap();
+        let mut central = CentralCritic::new(4, 16, 1e-3, 1).unwrap();
         let obs = vec![vec![0.1, 0.2, 0.3, 0.4]; 16];
         let returns = vec![1.0_f32; 16];
         let cost_returns = vec![0.0_f32; 16];

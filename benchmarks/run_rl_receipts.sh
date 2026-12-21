@@ -6,8 +6,9 @@
 #   bash benchmarks/run_rl_receipts.sh [N_RUNS]   # default 5; ~1 min per run on a laptop CPU
 #
 # The DQN demo runs 200 episodes per seed (RUS_RL_EPISODES=200); the others
-# use their defaults (3 seeds each). The neural demos are not bit-reproducible
-# run to run, which is why there are several runs.
+# use their defaults (3 seeds each). The demos are bit-reproducible for a
+# fixed seed (crates/rus-rl/tests/determinism.rs); the runs are repeated to
+# show it, and the summary records whether every run's CSVs are identical.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 root=$PWD
@@ -23,6 +24,8 @@ mkdir -p "$out"
   echo "- date: $(date -u +%Y-%m-%d)"
   echo "- rustc: $(rustc --version)"
   echo "- CPU: $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2- | sed 's/^ //'), $(nproc) logical CPUs, $(uname -s) $(uname -m)"
+  echo "- candle-core: $(grep -A1 '^name = "candle-core"' Cargo.lock | sed -n 's/^version = "\(.*\)"/\1/p')"
+  echo "- RAYON_NUM_THREADS: ${RAYON_NUM_THREADS:-unset}"
   echo
   echo "## k-step shield on WarehouseConfig::trap_demo()"
   echo
@@ -51,6 +54,16 @@ done
   echo "Multi-warehouse: totals over 3 seeds × 80 episodes."
   echo
   python3 benchmarks/analysis/rl_receipts.py $(for i in $(seq 1 "$runs"); do echo "$out/run$i"; done)
+  echo
+  echo "## Byte-for-byte check across runs"
+  echo
+  echo '```'
+  for f in warehouse_rl warehouse_ppo point_circle multi_warehouse; do
+    n=$(for i in $(seq 1 "$runs"); do sha256sum < "$out/run$i/$f.csv"; done | sort -u | wc -l)
+    if [ "$n" = 1 ]; then echo "$f.csv: identical in all $runs runs ($(sha256sum < "$out/run1/$f.csv" | cut -c1-16))"
+    else echo "$f.csv: $n different versions across $runs runs"; fi
+  done
+  echo '```'
 } > "$out/summary.md"
 rm "$out/header.tmp"
 cat "$out/summary.md"

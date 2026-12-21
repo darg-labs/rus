@@ -119,6 +119,8 @@ impl Ppo {
         let vmap = VarMap::new();
         let vb = VarBuilder::from_varmap(&vmap, DType::F32, &device);
         let net = ActorCritic::new(obs_dim, cfg.hidden, n_actions, vb)?;
+        // candle's CPU init RNG cannot be seeded: re-draw the weights from `seed`.
+        crate::seeded_init::seed_varmap(&vmap, seed ^ 0x5EED_0A11_C0DE_0001)?;
         let opt_params = ParamsAdamW {
             lr: cfg.lr,
             ..Default::default()

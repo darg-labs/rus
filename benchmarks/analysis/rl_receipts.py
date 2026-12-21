@@ -16,9 +16,11 @@ Each RUN_DIR holds the CSVs one invocation of the demos wrote
 - two-robot warehouse: total collisions and total per-robot violations
   (hazard or battery) per baseline, summed over seeds and episodes.
 
-With several runs it also prints the min-max range across runs. The neural
-demos are not bit-reproducible run to run, so the range is the honest
-summary; see crates/rus-rl/README.md.
+With several runs it also prints the min-max range across runs. Since the
+networks are initialised from the demo seed (rus-rl `seeded_init`), the demos
+are bit-reproducible and every run should give the same numbers; the range
+then collapses to one value, and run_rl_receipts.sh also compares the CSVs
+byte for byte. See crates/rus-rl/README.md.
 """
 
 from __future__ import annotations
