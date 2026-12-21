@@ -11,7 +11,7 @@ abstract: >-
   whose rewards come from exact checks in the world model, with masked-random,
   greedy, scripted and optimal-planner baselines over 30 seeds.
 authors:
-  - name: "Skelf Labs"
+  - name: "the Darg Labs contributors"
 repository-code: "https://github.com/darg-labs/rus"
 url: "https://github.com/darg-labs/rus"
 license:

@@ -2,7 +2,7 @@
 name = "rus_nav2_bridge"
 version = "0.1.0"
 edition = "2021"
-authors = ["Dipankar Sarkar <me@dipankar.name>"]
+authors = ["the Darg Labs contributors"]
 license = "MIT OR Apache-2.0"
 description = "Bridge GROUND plans to Nav2 goal poses via rclrs."
 
