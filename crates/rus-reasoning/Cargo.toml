@@ -39,4 +39,4 @@ backoff = { version = "0.4", features = ["tokio"] }
 [dev-dependencies]
 tempfile = "3.10"
 tokio = { workspace = true, features = ["test-util"] }
-wiremock = "0.5"
+wiremock = "0.6"
