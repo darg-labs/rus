@@ -30,8 +30,7 @@ Learning via a Shared Answer-Set World Model*** (Sarkar 2026).
 > **Standalone shield.** The safety shield is also published on its own as
 > [haud](https://github.com/darg-labs/haud) (shield synthesis from answer-set
 > rules, O(1) lookup, action masking, a Gymnasium wrapper and an LLM-planner
-> adapter). rus will switch to depending on haud once both repositories are
-> public; until then the shield code here is unchanged.
+> adapter). The shield code in rus is unchanged; rus keeps its own copy for now.
 
 ## Why `rus-rl`?
 
