@@ -47,7 +47,8 @@ quoted as a result until its run files are committed.
 | Shield lookup ~40 ns median; synthesis ≤77 ms at `n=12, k=7` (Paper 2) | [`benchmarks/results/shield_latency_{synthesis,lookup}.csv`](benchmarks/results) and three runs in [`receipts/shield/shield_latency-2026-12-17.log`](receipts/shield/shield_latency-2026-12-17.log): median lookup 27–43 ns across k; synthesis at n=12, k=7 68.5–71.9 ms | `cargo run --release -p rus-rl --example shield_latency_bench` | code at `9f3baa9`, committed in `06c4333` | i9-12950HX, Linux x86-64, shared and loaded |
 | Eight single-agent and three multi-agent baselines (Paper 2) | Implementations in `crates/rus-rl/src`: DQN, PPO, PPO-Lagrangian and CPO, each with and without the shield (8); IPPO, parameter-sharing MAPPO and CTDE MAPPO (3). A count of implementations, not a result | read the code | `06c4333` | — |
 | MSRV 1.89; tested toolchain 1.100 | `rust-version` in `Cargo.toml`; `msrv-1.89/build` step and header of the CI log; `rust-toolchain.toml` | CI | `06c4333` | CI log host |
-| Two papers | BibTeX entries in the README; manuscripts not public | — | — | — |
+| Two papers (GROUND, shielded RL) | BibTeX entries in the README; manuscripts not public | — | — | — |
+| Minimal-core-guided repair paper (IJCAI-ECAI 2026 LogiSymb workshop, poster) | [arXiv:2608.14771](https://arxiv.org/abs/2608.14771); its benchmark is 77 constraint problems, not robot planning | — | — | — |
 
 ## docs/
 

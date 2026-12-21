@@ -27,6 +27,18 @@ keywords:
   - gymnasium
   - benchmark
 references:
+  - type: conference-paper
+    title: "From Errors to Proofs: Minimal-Core-Guided Repair for Neuro-Symbolic Constraint Solving"
+    authors:
+      - family-names: Sarkar
+        given-names: Dipankar
+    year: 2026
+    collection-title: "IJCAI-ECAI 2026 Workshop on Logic and Symbolic Reasoning (LogiSymb)"
+    identifiers:
+      - type: other
+        value: "arXiv:2608.14771"
+    url: "https://arxiv.org/abs/2608.14771"
+    notes: "Poster. The minimal-core-guided repair method used by GROUND's repair loop; evaluated on 77 constraint problems, not on robot planning."
   - type: unpublished
     title: "Grounded Neurosymbolic Task Planning: Domain-Checked LLM Synthesis with Unsat-Core-Guided Repair"
     authors:

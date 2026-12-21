@@ -146,8 +146,9 @@ worlds that check their own answers.
 - **ROS 2 / Nav2 end-to-end demo is not in CI.** It needs ROS 2 Jazzy, Nav2
   and Gazebo and has been run on one development machine only. Only Linux
   x86-64 is tested.
-- **Paper manuscripts are not public yet.** The BibTeX entries below are
-  unpublished.
+- **The GROUND and shielded-RL manuscripts are not public yet.** Their
+  BibTeX entries below are unpublished; only the minimal-core repair paper
+  is on arXiv.
 - **Shield latency was measured on a shared, loaded machine**
   ([`benchmarks/results/`](benchmarks/results)); treat the timings as
   indicative. The paper's figure script writes to the unpublished paper
@@ -219,7 +220,7 @@ cargo run --release -p rus-rl --example nl_to_shield_demo
 | [`rust-toolchain.toml`](rust-toolchain.toml) | Pins the tested Rust toolchain (1.100) |
 | [`Cargo.toml`](Cargo.toml), [`Cargo.lock`](Cargo.lock) | Workspace manifest and locked dependency versions |
 | [`CLAIMS.md`](CLAIMS.md) | Every number in the README and docs, with its evidence |
-| [`CITATION.cff`](CITATION.cff) | How to cite the software and the two papers |
+| [`CITATION.cff`](CITATION.cff) | How to cite the software and the papers |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md), [`LICENSE-MIT`](LICENSE-MIT), [`LICENSE-APACHE`](LICENSE-APACHE) | Contribution guide and the dual licence |
 | [`.github/`](.github) | CI workflows (`ci.yml`, `docs.yml`), issue and PR templates |
 | `.gitignore`, `.git-blame-ignore-revs` | Git configuration |
@@ -251,6 +252,32 @@ cargo run --release -p rus-rl --example nl_to_shield_demo
 | [`rus-compat-tests`](crates/rus-compat-tests/README.md) | ROS 2 compatibility test fixtures (internal). | internal |
 
 ## Papers
+
+### Published — From Errors to Proofs: Minimal-Core-Guided Repair
+
+> Sarkar, D. *From Errors to Proofs: Minimal-Core-Guided Repair for
+> Neuro-Symbolic Constraint Solving.* IJCAI-ECAI 2026 Workshop on Logic and
+> Symbolic Reasoning (LogiSymb), poster. 2026.
+> [arXiv:2608.14771](https://arxiv.org/abs/2608.14771)
+
+The published paper on the minimal-core-guided repair method that GROUND's
+repair loop (`rus-neuroplan`) uses. Its benchmark is 77 constraint problems;
+it does not evaluate robot planning.
+
+```bibtex
+@misc{sarkar2026errorsproofs,
+  author        = {Dipankar Sarkar},
+  title         = {From Errors to Proofs: Minimal-Core-Guided Repair for
+                   Neuro-Symbolic Constraint Solving},
+  year          = {2026},
+  eprint        = {2608.14771},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.AI},
+  url           = {https://arxiv.org/abs/2608.14771},
+  note          = {IJCAI-ECAI 2026 Workshop on Logic and Symbolic
+                   Reasoning (LogiSymb), poster}
+}
+```
 
 ### Paper 1 — GROUND: Grounded Neurosymbolic Task Planning
 
@@ -352,7 +379,7 @@ bug-report and feature-request forms.
 
 ## Citation
 
-See [`CITATION.cff`](CITATION.cff) for the software; the two papers are listed
+See [`CITATION.cff`](CITATION.cff) for the software; the papers are listed
 under [Papers](#papers).
 
 ## Minimum supported Rust version
