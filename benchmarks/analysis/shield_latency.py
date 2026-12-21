@@ -6,7 +6,8 @@ Reads:
     benchmarks/results/shield_latency_lookup.csv    (k, reachable, unsafe_pairs, n_lookups, mean_ns, median_ns, p99_ns)
 
 Writes:
-    ../rus-paper/paper2-shielded-rl/figures/shield_latency.pdf
+    figures/paper2-shielded-rl/figures/shield_latency.pdf
+    (Writes to `figures/` at the repository root by default; override with `--out-dir DIR` or `RUS_FIGURES_DIR` (see `_outdir.py`).)
 
 Two-panel figure:
   (left)  Synthesis wall-clock vs grid size n for each k ∈ {1, 3, 5, 7}.
@@ -30,7 +31,10 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 RESULTS = ROOT / "benchmarks" / "results"
 SYNTH = RESULTS / "shield_latency_synthesis.csv"
 LOOKUP = RESULTS / "shield_latency_lookup.csv"
-OUT = ROOT.parent / "rus-paper" / "paper2-shielded-rl" / "figures" / "shield_latency.pdf"
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from _outdir import out_dir  # noqa: E402
+
+OUT = out_dir() / "paper2-shielded-rl" / "figures" / "shield_latency.pdf"
 
 
 def _read(path: pathlib.Path) -> list[dict[str, str]]:

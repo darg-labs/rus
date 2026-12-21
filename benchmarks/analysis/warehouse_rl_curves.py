@@ -3,11 +3,15 @@
 
 Reads benchmarks/results/warehouse_rl.csv (produced by
 `cargo run --example warehouse_dqn_demo`) and writes
-../rus-paper/paper2-shielded-rl/figures/warehouse_curves.pdf with three panels:
+figures/paper2-shielded-rl/figures/warehouse_curves.pdf with three panels:
   (a) cumulative violations during training (flat at 0 for both shielded baselines).
   (b) per-episode return (rolling mean across seeds with shading).
   (c) shield intervention rate over training (only for the shielded baselines).
+
+Writes to `figures/` at the repository root by default; override with
+`--out-dir DIR` or `RUS_FIGURES_DIR` (see `_outdir.py`).
 """
+import sys
 from pathlib import Path
 
 import pandas as pd
@@ -17,8 +21,10 @@ import matplotlib.pyplot as plt
 
 RUS_ROOT = Path(__file__).resolve().parents[2]
 CSV = RUS_ROOT / "benchmarks" / "results" / "warehouse_rl.csv"
-OUT = (RUS_ROOT.parent / "rus-paper" / "paper2-shielded-rl" / "figures"
-       / "warehouse_curves.pdf")
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _outdir import out_dir  # noqa: E402
+
+OUT = out_dir() / "paper2-shielded-rl" / "figures" / "warehouse_curves.pdf"
 
 LABELS = {
     "unshielded": "unshielded",

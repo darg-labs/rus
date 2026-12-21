@@ -43,3 +43,6 @@ __pycache__/
 .venv/
 # the extension module maturin builds into the source tree (`maturin develop`)
 crates/rus-gym/python/rus_gym/*.so
+
+# Figures and tables written by benchmarks/analysis/*.py (default output dir)
+/figures/

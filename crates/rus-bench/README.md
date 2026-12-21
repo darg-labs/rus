@@ -50,7 +50,7 @@ rus-bench \
 Analyse:
 
 ```bash
-python benchmarks/analysis/aggregate.py results/matrix.jsonl
+python benchmarks/analysis/aggregate.py results/matrix.jsonl   # writes to figures/ (or --out-dir DIR)
 ```
 
 ## Output schema
@@ -74,8 +74,7 @@ Each JSONL row is one cell of the matrix:
 
 The Paper 1 results table is built from the matrix above. The headline
 ordering for plan-validity is consistently **B4 > B3 > B2 > B0** across
-non-trivial tasks, with B5 as the upper bound — see the rendered tables
-in the companion `rus-paper` repo and the paper's §4.
+non-trivial tasks, with B5 as the upper bound — see the paper's §4.
 
 ## Related crates
 

@@ -243,7 +243,9 @@ Phase 1 ──→ Phase 2 ──→ Phase 3 ──→ Phase 5 ──→ Phase 6
 ## Research Program
 
 Phases 10–12 form a publishable research program on top of the runtime. Code in
-this repo; paper artefacts in a separate, unpublished paper repository.
+this repo. The figure and table scripts in `benchmarks/analysis/` write to
+`figures/` (override with `--out-dir` or `RUS_FIGURES_DIR`); the manuscripts
+themselves are not public yet.
 
 **Paper 1 — Grounded Neurosymbolic Task Planning (GROUND).** Closed-loop LLM↔ASP
 planning with domain-checked grounding and unsat-core-guided repair, anytime

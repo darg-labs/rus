@@ -27,7 +27,10 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 RUS_ROOT = Path(__file__).resolve().parents[2]
-OUT = RUS_ROOT.parent / "rus-paper" / "paper1-planning" / "figures" / "anytime_curve.pdf"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _outdir import out_dir  # noqa: E402
+
+OUT = out_dir() / "paper1-planning" / "figures" / "anytime_curve.pdf"
 
 INFRA_MARKERS = ["http 5", "500", "502", "503", "504", "rate limit", "timeout",
                  "internal server", "error sending request", "connection", "dns", "tls"]

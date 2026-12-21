@@ -151,8 +151,7 @@ worlds that check their own answers.
   is on arXiv.
 - **Shield latency was measured on a shared, loaded machine**
   ([`benchmarks/results/`](benchmarks/results)); treat the timings as
-  indicative. The paper's figure script writes to the unpublished paper
-  repository, outside this one.
+  indicative.
 
 ## Why rus?
 
@@ -211,7 +210,7 @@ cargo run --release -p rus-rl --example nl_to_shield_demo
 | [`crates/`](crates) | The Cargo workspace members (table below); `rus-gym` is a separate PyO3 package outside the workspace |
 | [`docs/`](docs) | Contracts and guides: [`environment.md`](docs/environment.md) (RL env contract), [`baselines.md`](docs/baselines.md), [`api.md`](docs/api.md), [`configuration.md`](docs/configuration.md), [`ROADMAP.md`](docs/ROADMAP.md) |
 | [`examples/`](examples) | `python/quickstart.py`, the README quickstart that CI runs |
-| [`benchmarks/`](benchmarks) | `analysis/`: plotting and aggregation scripts for the paper benchmarks; `results/`: committed benchmark CSVs |
+| [`benchmarks/`](benchmarks) | `analysis/`: plotting and aggregation scripts for the paper benchmarks (they write to `figures/`, or `--out-dir DIR` / `RUS_FIGURES_DIR`); `results/`: committed benchmark CSVs |
 | [`receipts/`](receipts) | Evidence: `ci/` local CI logs, `models/` Ollama registry digests, `shield/` shield-demo logs |
 | [`colcon_packages/`](colcon_packages) | `rus_nav2_bridge`, a ROS 2 colcon package (built with `colcon`, outside the Cargo workspace) |
 | [`tools/`](tools) | `clingo` (shim exposing the pip `clingo` package as a CLI), `pin_ollama_models.py` |

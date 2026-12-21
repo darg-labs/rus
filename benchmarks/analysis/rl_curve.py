@@ -3,13 +3,16 @@
 
 Reads `benchmarks/results/rl_shield_demo.csv` (produced by
 `cargo run -p rus-rl --example shield_demo`) and writes
-`../rus-paper/paper2-shielded-rl/figures/learning_curve.pdf`.
+`figures/paper2-shielded-rl/figures/learning_curve.pdf`.
+Writes to `figures/` at the repository root by default; override with
+`--out-dir DIR` or `RUS_FIGURES_DIR` (see `_outdir.py`).
 
 Two panels:
   (a) cumulative hard-constraint violations during training — flat at 0 for
       the ASP-shielded policy, climbing for unshielded.
   (b) episode return (rolling mean) — comparable final return for both.
 """
+import sys
 from pathlib import Path
 
 import pandas as pd
@@ -19,7 +22,10 @@ import matplotlib.pyplot as plt
 
 RUS_ROOT = Path(__file__).resolve().parents[2]
 CSV = RUS_ROOT / "benchmarks" / "results" / "rl_shield_demo.csv"
-OUT = RUS_ROOT.parent / "rus-paper" / "paper2-shielded-rl" / "figures" / "learning_curve.pdf"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _outdir import out_dir  # noqa: E402
+
+OUT = out_dir() / "paper2-shielded-rl" / "figures" / "learning_curve.pdf"
 
 
 def main():

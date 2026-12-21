@@ -7,7 +7,8 @@ Reads:
      delivered_count)
 
 Writes:
-    ../rus-paper/paper2-shielded-rl/figures/multi_warehouse_curves.pdf
+    figures/paper2-shielded-rl/figures/multi_warehouse_curves.pdf
+    (Writes to `figures/` at the repository root by default; override with `--out-dir DIR` or `RUS_FIGURES_DIR` (see `_outdir.py`).)
 
 Three-panel figure:
   (1) cumulative collisions vs episode, one curve per baseline (seed shading).
@@ -26,7 +27,10 @@ import matplotlib.pyplot as plt
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SRC = ROOT / "benchmarks" / "results" / "multi_warehouse.csv"
-OUT = ROOT.parent / "rus-paper" / "paper2-shielded-rl" / "figures" / "multi_warehouse_curves.pdf"
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from _outdir import out_dir  # noqa: E402
+
+OUT = out_dir() / "paper2-shielded-rl" / "figures" / "multi_warehouse_curves.pdf"
 
 POLICY_ORDER = [
     "unshielded_ippo",

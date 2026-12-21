@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
-"""Aggregate rus-bench JSONL results into LaTeX tables + figures for ../rus-paper.
+"""Aggregate rus-bench JSONL results into LaTeX tables + figures for the paper.
 
 Usage:
     .venv-bench/bin/python benchmarks/analysis/aggregate.py [results.jsonl ...]
 
 Reads one or more JSONL result files (defaults to benchmarks/results/*.jsonl),
 and writes:
-  - <paper>/tables/main_results.tex   valid/goals/constraint rates by baseline x domain x model
-  - <paper>/figures/small_model_rescue.pdf   B0 vs B4 valid-rate by model
+  - <out>/tables/main_results.tex   valid/goals/constraint rates by baseline x domain x model
+  - <out>/figures/small_model_rescue.pdf   B0 vs B4 valid-rate by model
+
+<out> is `figures/` at the repository root by default; override with
+`--out-dir DIR` or `RUS_FIGURES_DIR` (see `_outdir.py`).
 
 Every artefact is tagged with the git commit, the models present, and the clingo
 version, so figures/tables are reproducible.
@@ -25,7 +28,10 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 RUS_ROOT = Path(__file__).resolve().parents[2]
-PAPER_DIR = RUS_ROOT.parent / "rus-paper" / "paper1-planning"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _outdir import out_dir  # noqa: E402
+
+PAPER_DIR = out_dir() / "paper1-planning"
 
 # Baseline display order + pretty names.
 ORDER = ["B0_llm_direct", "B2_single_shot", "B3_generic", "B4_ground", "B5_oracle"]
