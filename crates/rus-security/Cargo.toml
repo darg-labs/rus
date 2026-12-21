@@ -28,7 +28,7 @@ chrono.workspace = true
 ring = "0.17"
 zeroize = { version = "1.7", features = ["derive"] }
 secrecy = { version = "0.8", features = ["serde"] }
-base64 = "0.21"
+base64 = "0.23"
 sha2 = "0.10"
 hmac = "0.12"
 
