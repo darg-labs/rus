@@ -29,6 +29,7 @@ each crate's `README.md` for crate-level surface.
 |---|---|
 | [`reasoning-router.md`](reasoning-router.md) | Mixture-of-experts routing, ASP domain governance, hybrid LLM/SLM/ASP planning. |
 | [`learning.md`](learning.md) | Logging formats, dataset builders, model registry, rollout controls. |
+| [`research/joint-shield-violations.md`](research/joint-shield-violations.md) | Why the two-robot joint shield allowed per-robot violations (issue #32): cause, evidence, fix. |
 
 ## Testing and benchmarking
 

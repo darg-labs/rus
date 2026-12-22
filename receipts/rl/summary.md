@@ -1,7 +1,7 @@
 # rus-rl receipts
 
-- code: `dc58a78`
-- date: 2026-12-21
+- code: `22f0d62`
+- date: 2026-12-22
 - rustc: rustc 1.97.1 (8bab26f4f 2026-07-14)
 - CPU: 12th Gen Intel(R) Core(TM) i9-12950HX, 24 logical CPUs, Linux x86_64
 - candle-core: 0.11.1
@@ -45,10 +45,10 @@ Multi-warehouse: totals over 3 seeds × 80 episodes.
 | multi_warehouse | unshielded_ippo | robot_violations | 78 | 78 | 78 | 78 | 78 | 78–78 |
 | multi_warehouse | reward_penalty_ippo | collisions | 151 | 151 | 151 | 151 | 151 | 151–151 |
 | multi_warehouse | reward_penalty_ippo | robot_violations | 92 | 92 | 92 | 92 | 92 | 92–92 |
-| multi_warehouse | per_agent_shield_ippo | collisions | 188 | 188 | 188 | 188 | 188 | 188–188 |
-| multi_warehouse | per_agent_shield_ippo | robot_violations | 16 | 16 | 16 | 16 | 16 | 16–16 |
+| multi_warehouse | per_agent_shield_ippo | collisions | 187 | 187 | 187 | 187 | 187 | 187–187 |
+| multi_warehouse | per_agent_shield_ippo | robot_violations | 0 | 0 | 0 | 0 | 0 | 0–0 |
 | multi_warehouse | joint_shield_ippo | collisions | 0 | 0 | 0 | 0 | 0 | 0–0 |
-| multi_warehouse | joint_shield_ippo | robot_violations | 33 | 33 | 33 | 33 | 33 | 33–33 |
+| multi_warehouse | joint_shield_ippo | robot_violations | 0 | 0 | 0 | 0 | 0 | 0–0 |
 
 ## Byte-for-byte check across runs
 
@@ -56,5 +56,5 @@ Multi-warehouse: totals over 3 seeds × 80 episodes.
 warehouse_rl.csv: identical in all 5 runs (012362c3343ffa91)
 warehouse_ppo.csv: identical in all 5 runs (1ca60b4525dec67d)
 point_circle.csv: identical in all 5 runs (3339609833dc990f)
-multi_warehouse.csv: identical in all 5 runs (caf262c99f26a8ae)
+multi_warehouse.csv: identical in all 5 runs (abd3a33a85adfaf5)
 ```

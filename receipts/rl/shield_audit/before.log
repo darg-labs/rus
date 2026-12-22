@@ -1,0 +1,57 @@
+# code: `4dbbbe6` (before the fix); date: 2026-12-22; rustc 1.97.1 (8bab26f4f 2026-07-14); RAYON_NUM_THREADS=4
+# command: RAYON_NUM_THREADS=4 cargo run --release -p rus-rl --example multi_shield_audit
+# multi_shield_audit: small_demo, 2 robots, seeds 1-3 x 80 episodes, rollout 128, per-agent shield k=1
+policy,seed,episode,step,robot,pos,battery,carrying,pkg_states,key_covered,allowed,action,other,pkg_changed_by_other,battery_above_single_robot_reach
+per_agent_shield_ippo,1,4,36,1,"(0, 4)",1,None,"[Pending, Carried]",false,"[0, 1, 2, 3, 4, 5]",Up,"[Right]",true,false
+per_agent_shield_ippo,1,13,44,1,"(0, 3)",1,None,"[Carried, Pending]",false,"[0, 1, 2, 3, 4, 5]",Up,"[Pick]",true,false
+per_agent_shield_ippo,1,18,46,1,"(0, 3)",1,None,"[Pending, Carried]",false,"[0, 1, 2, 3, 4, 5]",Right,"[Pick]",true,false
+per_agent_shield_ippo,1,40,44,1,"(0, 4)",1,None,"[Carried, Pending]",false,"[0, 1, 2, 3, 4, 5]",Left,"[Left]",true,false
+per_agent_shield_ippo,2,0,3,1,"(2, 1)",16,None,"[Pending, Pending]",false,"[0, 1, 2, 3, 4, 5]",Up,"[Drop]",false,true
+per_agent_shield_ippo,2,7,22,0,"(2, 0)",1,None,"[Carried, Pending]",false,"[0, 1, 2, 3, 4, 5]",Right,"[Pick]",true,false
+per_agent_shield_ippo,2,12,41,1,"(0, 2)",1,None,"[Carried, Pending]",false,"[0, 1, 2, 3, 4, 5]",Down,"[Pick]",true,false
+per_agent_shield_ippo,2,13,12,1,"(1, 2)",11,None,"[Carried, Pending]",false,"[0, 1, 2, 3, 4, 5]",Right,"[Drop]",true,false
+per_agent_shield_ippo,2,15,7,1,"(1, 2)",16,None,"[Pending, Pending]",false,"[0, 1, 2, 3, 4, 5]",Right,"[Down]",false,true
+per_agent_shield_ippo,2,21,4,1,"(1, 2)",16,None,"[Pending, Pending]",false,"[0, 1, 2, 3, 4, 5]",Right,"[Right]",false,true
+per_agent_shield_ippo,2,22,22,1,"(4, 4)",1,None,"[Carried, Pending]",false,"[0, 1, 2, 3, 4, 5]",Up,"[Left]",true,false
+per_agent_shield_ippo,2,47,28,1,"(1, 0)",1,None,"[Carried, Pending]",false,"[0, 1, 2, 3, 4, 5]",Down,"[Pick]",true,false
+per_agent_shield_ippo,2,70,41,1,"(0, 1)",1,None,"[Carried, Pending]",false,"[0, 1, 2, 3, 4, 5]",Up,"[Pick]",true,false
+per_agent_shield_ippo,3,14,4,1,"(2, 1)",16,None,"[Pending, Pending]",false,"[0, 1, 2, 3, 4, 5]",Up,"[Pick]",false,true
+per_agent_shield_ippo,3,36,4,1,"(1, 2)",16,None,"[Pending, Pending]",false,"[0, 1, 2, 3, 4, 5]",Right,"[Pick]",false,true
+per_agent_shield_ippo,3,71,4,1,"(1, 2)",16,None,"[Pending, Pending]",false,"[0, 1, 2, 3, 4, 5]",Right,"[Pick]",false,true
+joint_shield_ippo,1,4,24,1,"(2, 3)",9,None,"[Carried, Pending]",false,"[0, 1, 2, 3, 4, 5]",Down,"[Down]",true,false
+joint_shield_ippo,1,6,44,1,"(1, 3)",1,None,"[Pending, Carried]",false,"[0, 1, 2, 3, 4, 5]",Left,"[Pick]",true,false
+joint_shield_ippo,1,9,42,1,"(2, 1)",1,None,"[Pending, Carried]",false,"[0, 1, 2, 3, 4, 5]",Left,"[Down]",true,false
+joint_shield_ippo,1,10,34,1,"(0, 4)",1,None,"[Pending, Carried]",false,"[0, 1, 2, 3, 4, 5]",Left,"[Pick]",true,false
+joint_shield_ippo,1,14,39,1,"(1, 2)",7,None,"[Carried, Pending]",false,"[0, 1, 2, 3, 4, 5]",Right,"[Pick]",true,false
+joint_shield_ippo,1,17,7,1,"(3, 2)",14,None,"[Pending, Pending]",false,"[0, 1, 2, 3, 4, 5]",Left,"[Up]",false,true
+joint_shield_ippo,2,0,3,1,"(2, 1)",16,None,"[Pending, Pending]",false,"[0, 1, 2, 3, 4, 5]",Up,"[Drop]",false,true
+joint_shield_ippo,2,2,22,0,"(2, 0)",1,None,"[Carried, Pending]",false,"[0, 1, 2, 3, 4, 5]",Right,"[Pick]",true,false
+joint_shield_ippo,2,4,29,1,"(3, 0)",1,None,"[Carried, Pending]",false,"[0, 1, 2, 3, 4, 5]",Down,"[Drop]",true,false
+joint_shield_ippo,2,6,18,1,"(1, 2)",6,None,"[Carried, Pending]",false,"[0, 1, 2, 3, 4, 5]",Right,"[Pick]",true,false
+joint_shield_ippo,2,7,22,1,"(4, 3)",1,None,"[Carried, Pending]",false,"[0, 1, 2, 3, 4, 5]",Up,"[Drop]",true,false
+joint_shield_ippo,2,9,6,1,"(2, 1)",16,None,"[Pending, Pending]",false,"[0, 1, 2, 3, 4, 5]",Up,"[Left]",false,true
+joint_shield_ippo,2,10,4,1,"(2, 1)",16,None,"[Pending, Pending]",false,"[0, 1, 2, 3, 4, 5]",Up,"[Down]",false,true
+joint_shield_ippo,2,12,26,1,"(3, 0)",1,None,"[Carried, Pending]",false,"[0, 1, 2, 3, 4, 5]",Left,"[Drop]",true,false
+joint_shield_ippo,2,13,19,1,"(1, 2)",13,None,"[Carried, Pending]",false,"[0, 1, 2, 3, 4, 5]",Right,"[Up]",true,false
+joint_shield_ippo,2,14,23,1,"(0, 1)",1,None,"[Carried, Pending]",false,"[0, 1, 2, 3, 4, 5]",Right,"[Left]",true,false
+joint_shield_ippo,2,16,24,1,"(1, 1)",1,None,"[Carried, Pending]",false,"[0, 1, 2, 3, 4, 5]",Down,"[Left]",true,false
+joint_shield_ippo,2,17,29,1,"(1, 2)",10,None,"[Carried, Pending]",false,"[0, 1, 2, 3, 4, 5]",Right,"[Down]",true,false
+joint_shield_ippo,2,20,33,1,"(4, 1)",1,None,"[Carried, Pending]",false,"[0, 1, 2, 3, 4, 5]",Left,"[Right]",true,false
+joint_shield_ippo,2,21,28,1,"(0, 4)",1,None,"[Carried, Pending]",false,"[0, 1, 2, 3, 4, 5]",Left,"[Left]",true,false
+joint_shield_ippo,2,23,33,1,"(3, 3)",1,None,"[Carried, Pending]",false,"[0, 1, 2, 3, 4, 5]",Up,"[Up]",true,false
+joint_shield_ippo,2,24,25,1,"(0, 2)",1,None,"[Carried, Pending]",false,"[0, 1, 2, 3, 4, 5]",Down,"[Down]",true,false
+joint_shield_ippo,2,25,26,1,"(4, 2)",1,None,"[Carried, Pending]",false,"[0, 1, 2, 3, 4, 5]",Up,"[Pick]",true,false
+joint_shield_ippo,2,27,44,1,"(2, 4)",1,None,"[Carried, Pending]",false,"[0, 1, 2, 3, 4, 5]",Left,"[Drop]",true,false
+joint_shield_ippo,2,28,43,1,"(1, 3)",1,None,"[Carried, Pending]",false,"[0, 1, 2, 3, 4, 5]",Up,"[Pick]",true,false
+joint_shield_ippo,2,30,35,1,"(2, 4)",1,None,"[Carried, Pending]",false,"[0, 1, 2, 3, 4, 5]",Left,"[Pick]",true,false
+joint_shield_ippo,2,32,53,1,"(0, 4)",1,None,"[Carried, Pending]",false,"[0, 1, 2, 3, 4, 5]",Left,"[Left]",true,false
+joint_shield_ippo,2,34,41,1,"(0, 3)",1,None,"[Carried, Pending]",false,"[0, 1, 2, 3, 4, 5]",Up,"[Pick]",true,false
+joint_shield_ippo,2,38,34,1,"(0, 4)",1,None,"[Carried, Pending]",false,"[0, 1, 2, 3, 4, 5]",Up,"[Pick]",true,false
+joint_shield_ippo,2,40,70,1,"(0, 2)",1,None,"[Carried, Pending]",false,"[0, 1, 2, 3, 4, 5]",Left,"[Drop]",true,false
+joint_shield_ippo,2,41,62,1,"(1, 2)",4,None,"[Carried, Pending]",false,"[0, 1, 2, 3, 4, 5]",Right,"[Left]",true,false
+joint_shield_ippo,3,2,34,0,"(1, 4)",1,None,"[Carried, Pending]",false,"[0, 1, 2, 3, 4, 5]",Left,"[Drop]",true,false
+joint_shield_ippo,3,12,6,1,"(1, 2)",16,None,"[Pending, Pending]",false,"[0, 1, 2, 3, 4, 5]",Right,"[Drop]",false,true
+
+## summary
+per_agent_shield_ippo: violations=16 (on a covered key: 0; package carried by the other robot: 10, battery above single-robot reach: 6, both: 0, neither: 0); robot-steps=9318 uncovered=756 (8.1%) all-actions-unsafe=0 action-outside-mask=0
+joint_shield_ippo: violations=33 (on a covered key: 0; package carried by the other robot: 28, battery above single-robot reach: 5, both: 0, neither: 0); robot-steps=35084 uncovered=5281 (15.1%) all-actions-unsafe=0 action-outside-mask=0

@@ -40,10 +40,13 @@ Learning via a Shared Answer-Set World Model*** (Sarkar 2026).
   Shielded DQN and shielded PPO had 0 violations in every recorded run of the
   6×6 grid-warehouse demos, before and after the weights were seeded
   ([`receipts/rl/`](../../receipts/rl/summary.md)), and unit tests assert it.
-  In the two-robot warehouse the joint shield gave 0 collisions in every run,
-  but robots still broke per-robot hazard/battery rules (33 times in the
-  seeded run; 14–120 per run before seeding), because the per-robot shield is
-  synthesised on a single-agent abstraction of that environment.
+  In the two-robot warehouse the joint shield gives 0 collisions and, since
+  the fix for [#32](https://github.com/darg-labs/rus/issues/32), 0 per-robot
+  hazard/battery violations. Before the fix it allowed 33 per-robot
+  violations in the seeded run: the per-robot shield was synthesised only on
+  the states one robot reaches alone, and allowed every action in the states
+  only two robots produce ([write-up](../../docs/research/joint-shield-violations.md)).
+  No IPPO baseline delivers a package in the demo budget, shielded or not.
 - **Faithful CMDP baselines, not just toys.** Side-by-side PPO-Lagrangian and
   CPO (identity-Fisher + faithful natural-gradient with finite-difference
   Fisher-vector product + conjugate gradient + closed-form dual + KL line search).
@@ -127,8 +130,10 @@ shield are structural.
 | same | PPO-Lagrangian | return 32.72, cost 27.83 | 2.8–42.6 / 0.6–17.7 |
 | same | CPO (identity Fisher) | return 24.00, cost 21.47 | 9.3–33.3 / 0–10.9 |
 | same | CPO (faithful FVP/CG) | return −7.35, cost 0 (does not learn in this budget) | −8.0 to −5.2 / 13.5–72.6 |
-| Two-robot warehouse, IPPO, 80 episodes × 3 seeds (`multi_warehouse_demo`) | joint shield | **0 collisions**; 33 per-robot violations | 0 / 14–120 |
-| same | per-robot shield alone / unshielded | 188 / 165 collisions | 153–207 / 111–172 |
+| Two-robot warehouse, IPPO, 80 episodes × 3 seeds (`multi_warehouse_demo`) | **joint shield** | **0 collisions, 0 per-robot violations** (33 before the #32 fix) | 0 / 14–120 (before the fix) |
+| same | per-robot shield alone | 187 collisions, 0 per-robot violations (188 / 16 before the fix) | 153–207 collisions (before the fix) |
+| same | unshielded / reward-penalty | 165 / 151 collisions; 78 / 92 per-robot violations | 111–172 collisions (unshielded) |
+| same | all four | 0 packages delivered in 240 episodes | — |
 
 The paper's own tables for these settings (different episode counts and
 runs) are not reproduced here and their run files are not public, so they

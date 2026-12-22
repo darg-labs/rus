@@ -271,8 +271,10 @@ worlds that check their own answers.
   implemented with and without the shield. Shielded DQN and PPO break no
   stated rule in any recorded run, and the unshielded and penalty baselines
   show what the shield prevents ([`receipts/rl/`](receipts/rl/summary.md)). Multi-robot runs
-  under the joint shield avoid collisions but still show per-robot rule
-  violations ([#32](https://github.com/darg-labs/rus/issues/32)).
+  under the joint shield have no collisions and, since the fix for
+  [#32](https://github.com/darg-labs/rus/issues/32), no per-robot rule
+  violations ([write-up](docs/research/joint-shield-violations.md)); the
+  robots do not yet learn to deliver in the demo budget.
 - **Language in, checked plans out.** GROUND turns instructions into ASP and
   repairs it from unsatisfiable cores, so a plan is only accepted when the
   solver can verify it. A local, pinned-model path is documented in
