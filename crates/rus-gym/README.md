@@ -1,6 +1,6 @@
 # rus-gym
 
-Gymnasium environments over the rus symbolic skill world, from Skelf Labs.
+Gymnasium environments over the rus symbolic skill world, from Darg Labs.
 A policy picks one ground skill per step (`pickup`, `stack`, `move`, `load`,
 `unload`, ...). The world checks preconditions, subgoals and hard constraints
 exactly, and the reward comes from those checks.

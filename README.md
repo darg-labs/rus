@@ -509,16 +509,21 @@ Contributions are welcome, from a docs fix to a new baseline.
 
 Licensed under either of
 
-- **Apache License, Version 2.0** ([LICENSE-APACHE](LICENSE-APACHE) or
+- Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE) or
   <https://www.apache.org/licenses/LICENSE-2.0>)
-- **MIT License** ([LICENSE-MIT](LICENSE-MIT) or
-  <https://opensource.org/licenses/MIT>)
+- MIT license ([LICENSE-MIT](LICENSE-MIT) or <https://opensource.org/licenses/MIT>)
 
-at your option.
+at your option. Copyright (c) 2026 the Darg Labs contributors.
+
+The receipts under [`receipts/`](receipts), the benchmark results under
+[`crates/rus-gym/python/results/`](crates/rus-gym/python/results) and the trained PPO
+policies there (`results/ppo_v0/*.zip`) are released under the same terms as the code.
+Models that rus only calls, such as the LLMs pinned in `receipts/models/`, keep their
+own licences and are not redistributed here.
 
 Unless you explicitly state otherwise, any contribution intentionally submitted
-for inclusion in `rus` by you, as defined in the Apache-2.0 license, shall be
-dual-licensed as above, without any additional terms or conditions.
+for inclusion in the work by you, as defined in the Apache-2.0 license, shall be
+dual licensed as above, without any additional terms or conditions.
 
 ---
 

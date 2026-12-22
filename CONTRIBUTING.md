@@ -238,6 +238,7 @@ versioning; contributors don't need to update version numbers.
 ## Licence
 
 rus is dual-licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE).
-Any contribution you intentionally submit for inclusion is licensed the same
-way, without any additional terms. There is no CLA and no DCO sign-off: you
-do not need `Signed-off-by` lines.
+Unless you explicitly state otherwise, any contribution intentionally submitted
+for inclusion in the work by you, as defined in the Apache-2.0 license, shall be
+dual licensed as above, without any additional terms or conditions. There is no
+CLA and no DCO sign-off: you do not need `Signed-off-by` lines.
