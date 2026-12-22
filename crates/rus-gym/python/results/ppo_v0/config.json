@@ -73,5 +73,5 @@
     "rus-gym": "0.1.0"
   },
   "hardware": "12th Gen Intel(R) Core(TM) i9-12950HX, 24 logical CPUs, Linux x86_64 (shared with other jobs)",
-  "commit": "7a0d412"
+  "commit": "d61c6ea"
 }
