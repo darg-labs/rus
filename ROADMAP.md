@@ -14,7 +14,6 @@ long-term plan.
 
 ## Now
 
-- Train a masked PPO agent on the development seeds and report it on the sealed benchmark. ([#28](https://github.com/darg-labs/rus/issues/28))
 - Run the GROUND baseline matrix on pinned local models and commit the JSONL. ([#29](https://github.com/darg-labs/rus/issues/29))
 - Run the ROS 2 compatibility tests and the Nav2 demo on a real ROS 2 Jazzy install. ([#30](https://github.com/darg-labs/rus/issues/30))
 - Explain, and fix or document, the per-robot violations under the joint shield. ([#32](https://github.com/darg-labs/rus/issues/32))

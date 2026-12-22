@@ -22,6 +22,7 @@ Success rate (%), mean ± 95% CI over 30 seeds (1000–1029):
 | scripted_blind (ignores the rules) | = scripted | = scripted | = scripted | 36.7 ± 18.3 (63.3% violations) |
 | scripted (domain procedure) | 100.0 ± 0.0 | 100.0 ± 0.0 | 100.0 ± 0.0 | 100.0 ± 0.0 |
 | planner (BFS, optimal) | 100.0 ± 0.0 | 100.0 ± 0.0 | 100.0 ± 0.0 | 100.0 ± 0.0 |
+| MaskablePPO (learned; [below](#learned-baseline-maskableppo)) | 100.0 ± 0.0 | 80.0 ± 15.2 | 96.7 ± 6.8 | 0.0 ± 0.0 (43.3% violations) |
 
 "= x" means the policy is identical to x on that task by construction.
 Without hard rules, the shield mask equals the action mask and there is
@@ -119,8 +120,9 @@ No wall-clock or throughput numbers are reported. The machine that produced
 these results was shared and heavily loaded, so timings would not be
 meaningful.
 
-No learned policies (PPO, LLM agents) have been evaluated yet; see
-[Open work](#open-work).
+One learned policy (MaskablePPO) is reported in
+[Learned baseline](#learned-baseline-maskableppo); no LLM agent has been
+evaluated.
 
 ## Results per task
 
@@ -364,14 +366,77 @@ Best non-planner policy by mean return: `scripted_blind`.
 
 **Headroom (planner − `scripted_blind`):** success 100.0 ± 0.0% vs 100%; steps/opt of `scripted_blind` on its successes 1.01 ± 0.02 (planner 1.00); seeds where `scripted_blind` is longer than optimal: 1/30.
 
+## Learned baseline (MaskablePPO)
+
+Generated file [`ppo_v0.md`](../crates/rus-gym/python/results/ppo_v0.md)
+(raw rows [`ppo_v0.csv`](../crates/rus-gym/python/results/ppo_v0.csv)); it
+re-runs the v0 baselines next to `ppo` so every comparison is paired over the
+same 30 sealed seeds.
+
+- **Training** ([`train_ppo.py`](../crates/rus-gym/python/train_ppo.py)):
+  sb3-contrib 2.9.2 MaskablePPO, `MultiInputPolicy` on the observation dict
+  (state, goal, forbidden fluents, action mask, time), MLP 128 × 128,
+  8 environments × 256 steps per update, 10 epochs, γ = 0.99, entropy 0.01.
+  The action mask is `env.action_masks()`, the executable-skill mask that
+  masked random uses, not the shield, so on WarehouseSafe the hard rules must
+  be learned from the violation penalty. Episodes are drawn uniformly from
+  the development seeds 0–999. One model per ID, one training seed (0).
+- **Selection** (only on seeds 2000–2099): learning rate 3e-4 or 1e-3,
+  512,000 timesteps each (500,000 requested, rounded up to whole rollouts),
+  a deterministic evaluation on the 100 selection seeds every 51,200 steps;
+  the checkpoint with the highest selection success, then return, across
+  both configurations is kept. Selected: Blocks3 3e-4 at 102,400 steps
+  (selection success 100%), Blocks5 3e-4 at 512,000 (74%), Warehouse 3e-4
+  at 512,000 (100%), WarehouseSafe 1e-3 at 460,800 (0%, violations 29%).
+  Every evaluation is in
+  [`selection.csv`](../crates/rus-gym/python/results/ppo_v0/selection.csv);
+  budget, versions and hardware in
+  [`config.json`](../crates/rus-gym/python/results/ppo_v0/config.json).
+- **Budget and hardware.** 4.1M environment steps in total, 2,695 s
+  wall-clock with 4 torch threads on a shared, loaded 12th Gen Intel Core
+  i9-12950HX (24 logical CPUs), Linux x86-64; torch 2.16.0 (CPU),
+  stable-baselines3 2.9.2, gymnasium 1.4.0, numpy 2.5.5, Python 3.12.14.
+- **Evaluation**: once, by `benchmark.py --suite ppo`, deterministic actions
+  under the same mask. Re-running it reproduced the CSV byte for byte
+  (`--check-committed`) with the versions above.
+
+| task | PPO success % | PPO violation % | scripted − PPO, success (pts) | scripted − PPO, return | PPO − greedy, return | PPO steps/opt (successes) |
+|---|---|---|---|---|---|---|
+| Blocks3 | 100.0 ± 0.0 | 0.0 ± 0.0 | +0.0 ± 0.0 | +0.000 ± 0.000 (identical on 30/30) | +0.397 ± 0.249 | 1.00 ± 0.00 |
+| Blocks5 | 80.0 ± 15.2 | 0.0 ± 0.0 | +20.0 ± 15.2 | +0.323 ± 0.245 (p = 0.0116) | +0.582 ± 0.287 | 1.01 ± 0.03 |
+| Warehouse | 96.7 ± 6.8 | 0.0 ± 0.0 | +3.3 ± 6.8 | +0.078 ± 0.148 (p = 0.289) | +1.486 ± 0.259 | 1.11 ± 0.05 |
+| WarehouseSafe | 0.0 ± 0.0 | 43.3 ± 18.8 | +100.0 ± 0.0 | +2.452 ± 0.149 | +0.474 ± 0.150 | – |
+
+What it says:
+
+- **PPO loses to the hand-written procedure.** It ties it only on Blocks3
+  (where it finds the optimal plan on every seed). On Blocks5 it fails a
+  fifth of the episodes by running out of budget, and on Warehouse its
+  successes are 11% longer than optimal against the procedure's 6%; the
+  Warehouse return gap is not significant (p = 0.29).
+- **It does not learn the hard rules within this budget.** On
+  WarehouseSafe it never completes a task, breaks a rule in 43.3% of
+  episodes and times out in the rest. That is better than masked random and
+  greedy (which violate in 100%) and worse than `scripted_blind`, which
+  ignores the rules and still succeeds in 36.7%.
+- **Hypothesis in #28 confirmed:** scripted-level success on Blocks3, not on
+  WarehouseSafe. Not tried: more steps, several training seeds, the shield
+  mask (`info["shield_mask"]`) as the action mask, reward shaping.
+
+```bash
+pip install ./crates/rus-gym "sb3-contrib==2.9.2" "stable-baselines3==2.9.2" torch
+python crates/rus-gym/python/train_ppo.py                           # train + select (dev / selection seeds only)
+python crates/rus-gym/python/benchmark.py --suite ppo --seeds 30    # evaluate once on the sealed seeds
+python crates/rus-gym/python/benchmark.py --suite ppo --seeds 30 --check-committed
+```
+
 ## Open work
 
-- **Learned baselines.** MaskablePPO on `obs` with `action_masks()`, trained on
-  the development seeds (0–999) and selected on 2000–2999, never on the sealed
-  1000–1999 ([seed splits](environment.md#seed-splits)), is the obvious next row. An LLM agent that reads
-  `describe()` and proposes skills by name is the LLM/VLA skill-planning use
-  case these environments target. Neither has been run, so neither is
-  reported.
+- **Learned baselines.** The MaskablePPO row above is one configuration
+  family at a small CPU budget; a shielded variant (the shield mask as the
+  action mask), more training seeds and a larger budget are open. An LLM
+  agent that reads `describe()` and proposes skills by name is the LLM/VLA
+  skill-planning use case these environments target; it has not been run.
 - **More headroom.** The [hard band](#hard-band) opens a 6–9% plan-length
   gap above the scripted procedures but no success gap. Still open: partial
   blocks goals (GROUND-style, where unstack-stack is no longer optimal),

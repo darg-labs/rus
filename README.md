@@ -19,7 +19,7 @@
 - **What it is:** one answer-set (ASP) world model, solved with Clingo, that checks plans from a language model, shields learned policies and scores the `Rus/*-v0` Gymnasium tasks; around it, an experimental robot runtime with a ROS 2 compatibility layer.
 - **Who it is for:** researchers in neurosymbolic planning, safe reinforcement learning and robot runtimes who want checks that are exact rather than judged by another model.
 - **What is measured:** task success and hard-rule violations over 30 sealed benchmark seeds (mean ± 95% CI), and rule violations of learners with and without the shield. Every number has a row in [`CLAIMS.md`](CLAIMS.md).
-- **Honest limits:** no learned policy has been evaluated on `Rus/*-v0` yet, the world has no physics, and the ROS 2 / Nav2 demo is not in CI. See [What doesn't work yet](#what-doesnt-work-yet).
+- **Honest limits:** the one learned policy evaluated on `Rus/*-v0` (MaskablePPO, CPU budget) matches the hand-written procedure only on Blocks3 and never succeeds on WarehouseSafe, the world has no physics, and the ROS 2 / Nav2 demo is not in CI. See [What doesn't work yet](#what-doesnt-work-yet).
 
 > **Headline result.** On `Rus/WarehouseSafe-v0`, masked random breaks a hard
 > rule in 100% of episodes and a constraint-blind scripted policy succeeds in
@@ -121,12 +121,22 @@ Success rate (%) over the 30 benchmark seeds (mean ± 95% CI), from
 | scripted, constraint-blind | – | – | – | 36.7 ± 18.3 (violates in 63.3%) |
 | scripted (domain procedure) | 100 | 100 | 100 | 100 |
 | planner (BFS, optimal upper bound) | 100 | 100 | 100 | 100 |
+| MaskablePPO (learned, 512k steps per config) | 100.0 ± 0.0 | 80.0 ± 15.2 | 96.7 ± 6.8 | 0.0 ± 0.0 (violates in 43.3%) |
 
 Every task separates random from the best baseline. A hand-written domain
 procedure is optimal on Blocks and within 6% of the optimal plan length on
 the warehouse tasks, so there is no headroom *above* it. These tasks measure
-whether a learned policy can reach that level from verified rewards alone. No
-learned policy has been evaluated yet.
+whether a learned policy can reach that level from verified rewards alone.
+
+**A learned baseline loses to the heuristics.** MaskablePPO (sb3-contrib,
+trained on development seeds, configuration and checkpoint chosen on
+selection seeds 2000–2999, 4.1M steps in total on 4 CPU threads) matches the
+scripted procedure on Blocks3, falls 20.0 ± 15.2 points short on Blocks5 and
+3.3 ± 6.8 on Warehouse, and on WarehouseSafe never succeeds: it breaks a
+hard rule in 43.3% of episodes and runs out of budget in the rest. It beats
+masked random and greedy on return on all four tasks. Receipt:
+[`ppo_v0.md`](crates/rus-gym/python/results/ppo_v0.md), training record
+[`ppo_v0/`](crates/rus-gym/python/results/ppo_v0/config.json).
 
 **Hard band and held-out family** (new IDs; the four above are unchanged).
 On `Rus/WarehouseGrid-v0` (a grid map) and `Rus/WarehouseRelay-v0` (4
@@ -201,8 +211,12 @@ worlds that check their own answers.
 
 ## What doesn't work yet
 
-- **No learned policy on `Rus/*-v0`.** Only masked random, greedy, scripted
-  and planner baselines have been run. No PPO, LLM or VLA agent results exist.
+- **One learned policy on `Rus/*-v0`, and it loses.** MaskablePPO, one
+  training seed and a two-point learning-rate grid at 512k steps per
+  configuration, trails the scripted procedure on Blocks5, Warehouse and
+  WarehouseSafe (0% success there, rule violations in 43.3% of episodes).
+  A larger budget, more training seeds, the shield mask or reward shaping
+  were not tried. No LLM or VLA agent results exist.
 - **Little headroom above the domain procedure.** On the v0 IDs the scripted
   procedure is optimal on Blocks and within 6% of optimal plan length on the
   warehouse. The hard band raises the gap to 6–9% in plan length on the two

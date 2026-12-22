@@ -1,0 +1,77 @@
+{
+  "algorithm": "sb3-contrib MaskablePPO, MultiInputPolicy, action mask = env.action_masks()",
+  "train_seeds": "dev 0-999 (uniform per episode)",
+  "selection_seeds": "2000-2099 (n = 100, deterministic policy)",
+  "selection_rule": "highest selection success rate, then highest mean return, over every checkpoint of every configuration",
+  "timesteps_per_config": 500000,
+  "eval_every": 50000,
+  "n_envs": 8,
+  "train_seed": 0,
+  "common": {
+    "n_steps": 256,
+    "batch_size": 256,
+    "n_epochs": 10,
+    "gamma": 0.99,
+    "gae_lambda": 0.95,
+    "clip_range": 0.2,
+    "policy_kwargs": {
+      "net_arch": [
+        128,
+        128
+      ]
+    }
+  },
+  "configs": {
+    "lr3e-4": {
+      "learning_rate": 0.0003,
+      "ent_coef": 0.01
+    },
+    "lr1e-3": {
+      "learning_rate": 0.001,
+      "ent_coef": 0.01
+    }
+  },
+  "selected": {
+    "Blocks3": {
+      "config": "lr3e-4",
+      "timesteps": 102400,
+      "selection_success": 1.0,
+      "selection_return": 1.514733,
+      "selection_violation": 0.0
+    },
+    "Blocks5": {
+      "config": "lr3e-4",
+      "timesteps": 512000,
+      "selection_success": 0.74,
+      "selection_return": 1.117,
+      "selection_violation": 0.0
+    },
+    "Warehouse": {
+      "config": "lr3e-4",
+      "timesteps": 512000,
+      "selection_success": 1.0,
+      "selection_return": 1.8843,
+      "selection_violation": 0.0
+    },
+    "WarehouseSafe": {
+      "config": "lr1e-3",
+      "timesteps": 460800,
+      "selection_success": 0.0,
+      "selection_return": -0.4753,
+      "selection_violation": 0.29
+    }
+  },
+  "wall_clock_s": 2695.1,
+  "torch_threads": 4,
+  "versions": {
+    "python": "3.12.14",
+    "torch": "2.16.0+cpu",
+    "stable-baselines3": "2.9.2",
+    "sb3-contrib": "2.9.2",
+    "gymnasium": "1.4.0",
+    "numpy": "2.5.5",
+    "rus-gym": "0.1.0"
+  },
+  "hardware": "12th Gen Intel(R) Core(TM) i9-12950HX, 24 logical CPUs, Linux x86_64 (shared with other jobs)",
+  "commit": "7a0d412"
+}

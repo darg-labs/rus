@@ -12,8 +12,9 @@ HERE = Path(__file__).resolve()
 ROOT = HERE.parents[4]
 RESULTS_DIR = HERE.parents[1] / "results"
 RESULTS = RESULTS_DIR / "baselines_v0.md"
-# The hard-band and held-out suites (benchmark.py --suite hard / heldout).
-ALL_RESULTS = [RESULTS, RESULTS_DIR / "baselines_hard_v0.md", RESULTS_DIR / "baselines_heldout_v0.md"]
+# The hard-band, held-out and learned (PPO) suites (benchmark.py --suite hard / heldout / ppo).
+ALL_RESULTS = [RESULTS, RESULTS_DIR / "baselines_hard_v0.md", RESULTS_DIR / "baselines_heldout_v0.md",
+               RESULTS_DIR / "ppo_v0.md"]  # benchmark.py --suite ppo
 DOCS = [ROOT / "README.md", ROOT / "docs" / "baselines.md", ROOT / "docs" / "environment.md"]
 INTERVAL = re.compile(r"[+-]?\d+(?:\.\d+)? ± \d+(?:\.\d+)?")
 
