@@ -6,6 +6,9 @@
 [![docs](https://github.com/darg-labs/rus/actions/workflows/docs.yml/badge.svg)](https://darg-labs.github.io/rus/)
 [![MSRV](https://img.shields.io/badge/MSRV-1.89%20(rus--rl%201.94)-orange.svg)](#minimum-supported-rust-version)
 [![License](https://img.shields.io/badge/license-MIT%2FApache--2.0-blue.svg)](#license)
+[![Python 3.10–3.13](https://img.shields.io/badge/python-3.10%E2%80%933.13-3776ab.svg)](crates/rus-gym/pyproject.toml)
+[![Release](https://img.shields.io/github/v/release/darg-labs/rus?include_prereleases&sort=semver)](https://github.com/darg-labs/rus/releases)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/darg-labs/rus/badge)](https://scorecard.dev/viewer/?uri=github.com/darg-labs/rus)
 
 [Quickstart](#quickstart) ·
 [Results](#rl-environments) ·
@@ -304,9 +307,10 @@ worlds that check their own answers.
 | [`rust-toolchain.toml`](rust-toolchain.toml) | Pins the tested Rust toolchain (1.100) |
 | [`Cargo.toml`](Cargo.toml), [`Cargo.lock`](Cargo.lock) | Workspace manifest and locked dependency versions |
 | [`CLAIMS.md`](CLAIMS.md) | Every number in the README and docs, with its evidence |
+| [`CHANGELOG.md`](CHANGELOG.md) | What changed in each release |
 | [`CITATION.cff`](CITATION.cff) | How to cite the software and the papers |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md), [`ROADMAP.md`](ROADMAP.md), [`SECURITY.md`](SECURITY.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md), [`LICENSE-MIT`](LICENSE-MIT), [`LICENSE-APACHE`](LICENSE-APACHE) | Contribution guide, open work, security policy, code of conduct and the dual licence |
-| [`.github/`](.github) | CI workflows (`ci.yml`, `docs.yml`), issue and PR templates |
+| [`.github/`](.github) | Workflows (`ci.yml`, `docs.yml`, `codeql.yml`, `scorecard.yml`), Dependabot configuration, issue and PR templates |
 | `.gitignore`, `.git-blame-ignore-revs` | Git configuration |
 
 </details>
@@ -457,7 +461,9 @@ component-lifecycle walkthrough.
   [`receipts/models/ollama-2026-12-17.json`](receipts/models/ollama-2026-12-17.json)
   (regenerate with `python3 tools/pin_ollama_models.py <tag>...`).
 - **CI:** GitHub Actions ([`ci.yml`](.github/workflows/ci.yml),
-  [`docs.yml`](.github/workflows/docs.yml)). Earlier local runs of every CI
+  [`docs.yml`](.github/workflows/docs.yml); CodeQL and OpenSSF Scorecard in
+  [`codeql.yml`](.github/workflows/codeql.yml) and
+  [`scorecard.yml`](.github/workflows/scorecard.yml)). Earlier local runs of every CI
   job, from before hosted Actions were available, are kept in
   [`receipts/ci/`](receipts/ci).
 - **RL demos:** [`benchmarks/run_rl_receipts.sh`](benchmarks/run_rl_receipts.sh)

@@ -3,7 +3,7 @@
 version: 2
 updates:
   - package-ecosystem: "cargo"
-    directories: ["/", "/colcon_packages/rus_nav2_bridge"]
+    directories: ["/", "/crates/rus-gym", "/colcon_packages/rus_nav2_bridge"]
     schedule:
       interval: "monthly"
     open-pull-requests-limit: 3
@@ -13,6 +13,19 @@ updates:
         patterns: ["*"]
         update-types: ["minor", "patch"]
       cargo-security:
+        applies-to: security-updates
+        patterns: ["*"]
+  - package-ecosystem: "uv"
+    directory: "/crates/rus-gym"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 3
+    groups:
+      uv-deps:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+      uv-security:
         applies-to: security-updates
         patterns: ["*"]
   - package-ecosystem: "github-actions"
