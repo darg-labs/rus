@@ -31,6 +31,12 @@ conformance test ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
 The ROS 2 code path needs ROS 2 Jazzy; see
 [`docs/ros2-integration.md`](docs/ros2-integration.md).
 
+## Where to start
+
+- **[Good first issues](https://github.com/darg-labs/rus/issues?q=is%3Aopen+label%3A%22good+first+issue%22)**: small, with exact file pointers and a checkable "Done when".
+- **By track**: every issue carries one `track:` label, so you can filter by the kind of work you like: [robotics integration](https://github.com/darg-labs/rus/issues?q=is%3Aopen+label%3A%22track%3A+robotics-integration%22), [robot safety](https://github.com/darg-labs/rus/issues?q=is%3Aopen+label%3A%22track%3A+robot-safety%22), [robot learning](https://github.com/darg-labs/rus/issues?q=is%3Aopen+label%3A%22track%3A+robot-learning%22) and [benchmarks and data](https://github.com/darg-labs/rus/issues?q=is%3Aopen+label%3A%22track%3A+benchmarks-and-data%22). The same labels are used across Darg Labs, so an [org-wide search](https://github.com/search?q=org%3Adarg-labs+is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22&type=issues) finds starting points in every project.
+- **Larger work**: [help wanted](https://github.com/darg-labs/rus/issues?q=is%3Aopen+label%3A%22help+wanted%22) issues, for example the ROS 2 and Nav2 bridge, a MuJoCo backend and the runtime's failure handling, and the open questions labelled [`research`](https://github.com/darg-labs/rus/issues?q=is%3Aopen+label%3Aresearch) and [`benchmark`](https://github.com/darg-labs/rus/issues?q=is%3Aopen+label%3Abenchmark).
+
 ## Find and claim an issue
 
 - The work we want help with is in [`ROADMAP.md`](ROADMAP.md) and on the
