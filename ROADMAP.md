@@ -25,6 +25,7 @@ long-term plan.
 - Keep action results and abort reasons in rus-ros2, and test `#[derive(Message)]`. ([#56](https://github.com/darg-labs/rus/issues/56), [#53](https://github.com/darg-labs/rus/issues/53))
 - Report which hard rule ended an episode, and stop rus-bench counting model failures as infrastructure. ([#55](https://github.com/darg-labs/rus/issues/55), [#52](https://github.com/darg-labs/rus/issues/52))
 - Re-run the rus-rl receipts on another CPU to test bit-equality across machines. ([#57](https://github.com/darg-labs/rus/issues/57))
+- Clear the RustSec advisories in the workspace and Nav2-bridge lock files, and check advisories in CI. ([#68](https://github.com/darg-labs/rus/issues/68))
 
 ## Next
 
