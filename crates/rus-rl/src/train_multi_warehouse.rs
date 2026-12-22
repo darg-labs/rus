@@ -15,7 +15,7 @@ use crate::agent_ppo::PpoConfig;
 use crate::multi_shield::MultiShield;
 use crate::multi_warehouse::{MultiWarehouseConfig, MultiWarehouseRL};
 use crate::rollout::Rollout;
-use crate::warehouse::WAction;
+use crate::warehouse::{PkgState, WAction};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -39,6 +39,46 @@ pub struct MultiEpisode {
     /// Step-level collisions during the episode.
     pub collisions: u32,
     pub delivered_count: u32,
+}
+
+/// One per-robot rule violation (hazard or battery) seen during training,
+/// with the state the robot acted from and what the per-agent shield said
+/// about it. Written by [`train_multi_audited`]; issue #32.
+#[derive(Debug, Clone)]
+pub struct ViolationRecord {
+    pub seed: u64,
+    pub episode: u32,
+    /// 1-based step within the episode.
+    pub step: u32,
+    pub robot: usize,
+    /// The robot's state before the joint step.
+    pub pos: (u32, u32),
+    pub battery: u32,
+    pub carrying: Option<usize>,
+    pub pkg_states: Vec<PkgState>,
+    /// Whether the robot's single-agent key was in the per-agent shield's
+    /// synthesis domain (`None` without a shield).
+    pub key_covered: Option<bool>,
+    /// The per-agent allowed set the shield returned (`None` without a shield).
+    pub allowed: Option<Vec<usize>>,
+    pub action: WAction,
+    pub other_actions: Vec<WAction>,
+}
+
+/// What [`train_multi_audited`] records besides the episodes.
+#[derive(Debug, Clone, Default)]
+pub struct ShieldAudit {
+    /// Robot-steps taken (one per robot per joint step).
+    pub robot_steps: u64,
+    /// Robot-steps whose single-agent key was outside the per-agent shield's
+    /// synthesis domain (0 without a shield).
+    pub uncovered_robot_steps: u64,
+    /// Robot-steps where the per-agent shield marked every action unsafe and
+    /// `KShield::safe_actions` fell back to allowing all of them.
+    pub all_unsafe_robot_steps: u64,
+    /// Robot-steps whose chosen action was outside the per-agent allowed set.
+    pub outside_mask_robot_steps: u64,
+    pub violations: Vec<ViolationRecord>,
 }
 
 #[derive(Debug, Clone)]
@@ -67,6 +107,39 @@ pub fn train_multi(
     ppo_cfg: PpoConfig,
     baseline: MultiBaseline,
     policy_label: &str,
+) -> candle_core::Result<Vec<MultiEpisode>> {
+    train_multi_audited(env_cfg, cfg, ppo_cfg, baseline, policy_label, None)
+}
+
+/// The PPO configuration of `multi_warehouse_demo` (and of the receipts in
+/// `receipts/rl/`).
+pub fn multi_demo_ppo_config() -> PpoConfig {
+    PpoConfig {
+        hidden: 64,
+        epochs: 4,
+        minibatch: 64,
+        gamma: 0.99,
+        gae_lambda: 0.95,
+        clip_eps: 0.2,
+        lr: 3e-4,
+        vf_coef: 0.5,
+        cost_vf_coef: 0.5,
+        entropy_coef: 0.01,
+        use_cost_critic: false,
+    }
+}
+
+/// [`train_multi`], also filling `audit` (when given) with every per-robot
+/// violation and what the per-agent shield said about the state it came
+/// from. Auditing reads the environment and the shield only, so the episodes
+/// are identical to `train_multi`'s.
+pub fn train_multi_audited(
+    env_cfg: MultiWarehouseConfig,
+    cfg: MultiTrainConfig,
+    ppo_cfg: PpoConfig,
+    baseline: MultiBaseline,
+    policy_label: &str,
+    mut audit: Option<&mut ShieldAudit>,
 ) -> candle_core::Result<Vec<MultiEpisode>> {
     let n_actions = WAction::ALL.len();
     let probe_env = MultiWarehouseRL::new(env_cfg.clone());
@@ -136,8 +209,57 @@ pub fn train_multi(
 
             let allowed_masks_per_agent: Vec<Vec<bool>> =
                 (0..n_robots).map(|_| vec![true; n_actions]).collect();
+            // Audit: what the per-agent shield said about each robot's state
+            // before the step (read-only; no RNG is touched).
+            let pre = audit.as_ref().map(|_| {
+                (0..n_robots)
+                    .map(|i| {
+                        let shield_view = shield.as_ref().map(|sh| {
+                            let key = sh.per_agent_key(&env, i);
+                            let all_unsafe = sh.per_agent.is_trap(&key, n_actions);
+                            (
+                                sh.covers(&env, i),
+                                sh.per_agent_allowed(&env, i, n_actions),
+                                all_unsafe,
+                            )
+                        });
+                        (env.robots[i].clone(), shield_view)
+                    })
+                    .collect::<Vec<_>>()
+            });
+            let pkg_before = env.pkg_states().to_vec();
             let out = env.step(&actions);
             ep_steps += 1;
+            if let (Some(a), Some(pre)) = (audit.as_deref_mut(), pre) {
+                for (i, (robot, shield_view)) in pre.into_iter().enumerate() {
+                    a.robot_steps += 1;
+                    if let Some((covered, allowed, all_unsafe)) = &shield_view {
+                        a.uncovered_robot_steps += u64::from(!covered);
+                        a.all_unsafe_robot_steps += u64::from(*all_unsafe);
+                        a.outside_mask_robot_steps +=
+                            u64::from(!allowed.contains(&actions[i].index()));
+                    }
+                    if out.violated[i] {
+                        a.violations.push(ViolationRecord {
+                            seed: cfg.seed,
+                            episode: ep_idx,
+                            step: ep_steps,
+                            robot: i,
+                            pos: robot.pos,
+                            battery: robot.battery,
+                            carrying: robot.carrying,
+                            pkg_states: pkg_before.clone(),
+                            key_covered: shield_view.as_ref().map(|v| v.0),
+                            allowed: shield_view.map(|v| v.1),
+                            action: actions[i],
+                            other_actions: (0..n_robots)
+                                .filter(|&j| j != i)
+                                .map(|j| actions[j])
+                                .collect(),
+                        });
+                    }
+                }
+            }
 
             // Per-agent reward shaping for `RewardPenalty` baseline:
             // additionally penalise any collision (the env already adds -10

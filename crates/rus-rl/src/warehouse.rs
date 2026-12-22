@@ -439,12 +439,25 @@ impl WarehouseRL {
     /// The shield needs the env itself to simulate forward, not just the key.
     /// Bounded at 500k states to avoid runaway on misconfigurations.
     pub fn reachable_envs(&self) -> std::collections::HashMap<WStateKey, WarehouseRL> {
+        Self::reachable_envs_from(vec![WarehouseRL::new(self.cfg.clone())])
+    }
+
+    /// Every state reachable from any of `roots` (BFS, roots included), with
+    /// the same 500k bound as [`WarehouseRL::reachable_envs`]. Used by the
+    /// multi-robot shield, whose robots can be in states the single-robot
+    /// initial state never reaches (see `multi_shield`).
+    pub fn reachable_envs_from(
+        roots: Vec<WarehouseRL>,
+    ) -> std::collections::HashMap<WStateKey, WarehouseRL> {
         let mut seen: std::collections::HashMap<WStateKey, WarehouseRL> =
             std::collections::HashMap::new();
         let mut q: VecDeque<WarehouseRL> = VecDeque::new();
-        let init = WarehouseRL::new(self.cfg.clone());
-        seen.insert(init.state_key(), init.clone());
-        q.push_back(init);
+        for root in roots {
+            if let std::collections::hash_map::Entry::Vacant(e) = seen.entry(root.state_key()) {
+                e.insert(root.clone());
+                q.push_back(root);
+            }
+        }
         while let Some(state) = q.pop_front() {
             for a in WAction::ALL {
                 let mut next = state.clone();

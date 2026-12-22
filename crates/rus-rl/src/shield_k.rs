@@ -28,6 +28,10 @@ use std::collections::{HashMap, HashSet};
 #[derive(Debug, Clone)]
 pub struct KShield {
     unsafe_set: HashSet<(WStateKey, usize)>,
+    /// Every state the shield was synthesised over. [`KShield::is_safe`] has
+    /// no entry for a state outside it and so allows every action there; see
+    /// [`KShield::covers`].
+    domain: HashSet<WStateKey>,
     /// Number of reachable states this shield covers (provenance).
     pub reachable_states: usize,
     /// Lookahead depth used during synthesis.
@@ -40,9 +44,16 @@ impl KShield {
     /// trap-propagation depth (must be ≥ 1; `k = 1` recovers the standard
     /// 1-step shield).
     pub fn synthesize(cfg: &WarehouseConfig, k: u32) -> Self {
+        Self::synthesize_from_roots(cfg, k, vec![WarehouseRL::new(cfg.clone())])
+    }
+
+    /// Like [`KShield::synthesize`], but over every state reachable from any
+    /// of `roots` instead of from the configuration's initial state alone.
+    /// `synthesize(cfg, k)` is `synthesize_from_roots(cfg, k, [initial])`.
+    pub fn synthesize_from_roots(cfg: &WarehouseConfig, k: u32, roots: Vec<WarehouseRL>) -> Self {
         assert!(k >= 1, "k must be at least 1");
-        let env = WarehouseRL::new(cfg.clone());
-        let reachable: HashMap<WStateKey, WarehouseRL> = env.reachable_envs();
+        debug_assert!(roots.iter().all(|r| r.cfg.n == cfg.n));
+        let reachable: HashMap<WStateKey, WarehouseRL> = WarehouseRL::reachable_envs_from(roots);
 
         // Stable iteration order over reachable states. `HashMap.keys()` is
         // hash-randomized; the trap fixed-point's mid-iteration unsafe-pair
@@ -128,11 +139,23 @@ impl KShield {
         KShield {
             unsafe_set,
             reachable_states: reachable.len(),
+            domain: ordered_keys.into_iter().collect(),
             k,
         }
     }
 
-    /// True iff action `a_idx` is safe in `state`.
+    /// True iff `state` was among the states the shield was synthesised
+    /// over. Outside that domain the shield knows nothing: [`KShield::is_safe`]
+    /// returns `true` for every action. A caller whose states can leave the
+    /// synthesis domain (the multi-robot shield did, issue #32) should check
+    /// this rather than trust an all-allowed mask.
+    pub fn covers(&self, state: &WStateKey) -> bool {
+        self.domain.contains(state)
+    }
+
+    /// True iff action `a_idx` is safe in `state`. A state outside the
+    /// synthesis domain has no unsafe pairs, so every action is "safe" there;
+    /// see [`KShield::covers`].
     pub fn is_safe(&self, state: &WStateKey, a_idx: usize) -> bool {
         !self.unsafe_set.contains(&(*state, a_idx))
     }

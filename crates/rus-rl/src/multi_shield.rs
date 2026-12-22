@@ -51,6 +51,19 @@ impl MultiShield {
         self.per_agent.safe_actions(&key, n_actions)
     }
 
+    /// The single-agent state key the per-agent shield is looked up with for
+    /// robot `robot_i`.
+    pub fn per_agent_key(&self, env: &MultiWarehouseRL, robot_i: usize) -> WStateKey {
+        single_agent_key(env, robot_i)
+    }
+
+    /// True iff robot `robot_i`'s single-agent key lies in the per-agent
+    /// shield's synthesis domain ([`KShield::covers`]). When it does not, the
+    /// per-agent shield has no entry for the state and allows every action.
+    pub fn covers(&self, env: &MultiWarehouseRL, robot_i: usize) -> bool {
+        self.per_agent.covers(&single_agent_key(env, robot_i))
+    }
+
     /// Return the **joint** allowed-mask for each robot, given that the other
     /// robots' sampled candidate actions are in `proposed_others`. For each
     /// candidate action of robot `i`, simulate the joint step; mark the

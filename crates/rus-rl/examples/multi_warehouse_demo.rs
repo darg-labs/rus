@@ -7,9 +7,10 @@
 //! Writes `benchmarks/results/multi_warehouse.csv` for
 //! `benchmarks/analysis/multi_warehouse_curves.py`.
 
-use rus_rl::agent_ppo::PpoConfig;
 use rus_rl::multi_warehouse::MultiWarehouseConfig;
-use rus_rl::train_multi_warehouse::{train_multi, MultiBaseline, MultiTrainConfig};
+use rus_rl::train_multi_warehouse::{
+    multi_demo_ppo_config, train_multi, MultiBaseline, MultiTrainConfig,
+};
 use std::io::Write;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -46,19 +47,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "episode,policy,seed,steps,joint_return,agent_violations,collisions,delivered_count"
     )?;
 
-    let ppo_cfg = PpoConfig {
-        hidden: 64,
-        epochs: 4,
-        minibatch: 64,
-        gamma: 0.99,
-        gae_lambda: 0.95,
-        clip_eps: 0.2,
-        lr: 3e-4,
-        vf_coef: 0.5,
-        cost_vf_coef: 0.5,
-        entropy_coef: 0.01,
-        use_cost_critic: false,
-    };
+    let ppo_cfg = multi_demo_ppo_config();
 
     for &seed in &seeds {
         let train_cfg = MultiTrainConfig {
