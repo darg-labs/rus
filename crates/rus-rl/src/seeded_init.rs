@@ -8,7 +8,7 @@
 //!
 //! [`seed_varmap`] overwrites every variable of a [`VarMap`] with values drawn
 //! from the crate's SplitMix64 [`Rng`], using the same distributions that
-//! [`candle_nn::linear`] uses (Kaiming-normal weights for ReLU, fan-in;
+//! [`candle_nn::linear()`] uses (Kaiming-normal weights for ReLU, fan-in;
 //! uniform biases in `±1/sqrt(fan_in)`). Variables are visited in name order
 //! (the map is a `HashMap`, whose iteration order changes from run to run) and
 //! each variable gets its own stream derived from the seed and its name, so
@@ -38,7 +38,7 @@ fn normal(rng: &mut Rng) -> f64 {
 
 /// Re-initialise every variable in `vmap` deterministically from `seed`.
 ///
-/// Expects the layout [`candle_nn::linear`] creates: `<prefix>.weight` of
+/// Expects the layout [`candle_nn::linear()`] creates: `<prefix>.weight` of
 /// shape `(out, in)` and `<prefix>.bias` of shape `(out,)`. Any other
 /// variable is left as it is (none of the crate's networks has one).
 pub fn seed_varmap(vmap: &VarMap, seed: u64) -> candle_core::Result<()> {
