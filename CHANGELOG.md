@@ -8,7 +8,25 @@ Every number below has a row in [`CLAIMS.md`](CLAIMS.md).
 
 ## [Unreleased]
 
-Nothing yet.
+### Added
+
+- `KShield::covers`, `KShield::synthesize_from_roots`,
+  `WarehouseRL::reachable_envs_from`, `MultiShield::covers` and
+  `train_multi_audited`, plus the `multi_shield_audit` example, which logs
+  every per-robot violation of the shielded two-robot runs with what the
+  shield said.
+
+### Fixed
+
+- The two-robot joint shield no longer allows per-robot hazard and battery
+  violations ([#32](https://github.com/darg-labs/rus/issues/32)). Its
+  per-robot shield was synthesised only on states one robot reaches alone,
+  and allowed every action in states that only two robots produce (a package
+  carried by the other robot; robot 1's extra charge). It is now synthesised
+  over every per-robot state and fails closed outside its domain. Seeded
+  demo: 33 per-robot violations, now 0, with 0 collisions; the per-robot
+  shield alone goes from 16 to 0. Write-up in
+  [`docs/research/joint-shield-violations.md`](docs/research/joint-shield-violations.md).
 
 ## [0.1.0] - 2026-12-22
 
