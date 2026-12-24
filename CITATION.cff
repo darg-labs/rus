@@ -13,7 +13,9 @@ abstract: >-
 authors:
   - name: "the Darg Labs contributors"
 repository-code: "https://github.com/darg-labs/rus"
-url: "https://github.com/darg-labs/rus"
+url: "https://darg-labs.github.io/rus/"
+version: "0.2.0"
+date-released: "2026-12-24"
 license:
   - MIT
   - Apache-2.0

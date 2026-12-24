@@ -12,6 +12,10 @@ Every number below has a row in [`CLAIMS.md`](CLAIMS.md).
 
 - OpenEnv server for the `Rus/*-v0` tasks (MCP tools `get_state`, `list_skills`, `do_skill`), in `integrations/openenv` with an `openenv.yaml` manifest and a Dockerfile (#69).
 
+### Changed
+
+- `CITATION.cff` now carries the release version, its release date and the documentation site URL.
+
 ## [0.2.0] - 2026-12-24
 
 ### Added
