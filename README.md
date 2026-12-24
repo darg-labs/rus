@@ -3,6 +3,7 @@
 **rus lets a robot take plans from a language model and actions from a learned policy, while an answer-set solver checks every step against hard rules written as logic.** It is a Rust workspace with Gymnasium environments, from [Darg Labs](https://github.com/darg-labs), an open-research lab for physical and industrial AI in Scotland, UK.
 
 [![CI](https://github.com/darg-labs/rus/actions/workflows/ci.yml/badge.svg)](https://github.com/darg-labs/rus/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/darg-labs/rus)](https://github.com/darg-labs/rus/releases/latest)
 [![docs](https://github.com/darg-labs/rus/actions/workflows/docs.yml/badge.svg)](https://darg-labs.github.io/rus/)
 [![MSRV](https://img.shields.io/badge/MSRV-1.89%20(rus--rl%201.94)-orange.svg)](#minimum-supported-rust-version)
 [![License](https://img.shields.io/badge/license-MIT%2FApache--2.0-blue.svg)](#license)

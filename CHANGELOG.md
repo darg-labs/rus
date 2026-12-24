@@ -8,6 +8,8 @@ Every number below has a row in [`CLAIMS.md`](CLAIMS.md).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-24
+
 ### Added
 
 - `rus_gym.trl`: the `Rus/*-v0` tasks as a TRL `environment_factory`
@@ -15,6 +17,16 @@ Every number below has a row in [`CLAIMS.md`](CLAIMS.md).
   `do_skill`; reward = the environment's own episode return), with
   development-seed training rows and a contract test that scripted rollouts
   through the tools match the Gymnasium returns (experimental).
+
+### Changed
+
+- Every crate, the Nav2 bridge and the rus-gym sdist and wheel now carry both
+  licence texts (`LICENSE-MIT`, `LICENSE-APACHE`); they carried neither. The
+  README and CONTRIBUTING use the standard dual-licence wording (receipts,
+  results and the PPO policies follow the code licence), and CI checks
+  dependency licences with `cargo deny`.
+- CI and the docs site use newer `actions/checkout` and `actions/deploy-pages`
+  (#47, #48).
 
 ## [0.1.0] - 2026-12-22
 
@@ -125,5 +137,6 @@ Nothing is published to crates.io or PyPI; build from source.
   CodeQL ([`codeql.yml`](.github/workflows/codeql.yml)) run on every push to
   `main` and weekly.
 
-[Unreleased]: https://github.com/darg-labs/rus/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/darg-labs/rus/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/darg-labs/rus/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/darg-labs/rus/releases/tag/v0.1.0
