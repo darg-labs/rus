@@ -8,10 +8,12 @@ Every number below has a row in [`CLAIMS.md`](CLAIMS.md).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-24
+
 ### Added
 
 - OpenEnv server for the `Rus/*-v0` tasks (MCP tools `get_state`, `list_skills`, `do_skill`), in `integrations/openenv` with an `openenv.yaml` manifest and a Dockerfile (#69).
-- README: a "More from Darg Labs" section linking related projects, their docs and the org discussions.
+- README: a "More from Darg Labs" section linking related projects, their docs and the org discussions, and links to the integrations and the contributor track near the top.
 - A Colab quickstart notebook (`examples/notebooks/quickstart.ipynb`): seeded `Rus/WarehouseSafe-v0` episodes with the random, shielded-random and scripted baselines, printing returns and shield blocks, with a Colab badge in the README and a `notebook` CI workflow that executes it (on changes, weekly and on demand).
 - RLlib and CleanRL-style PPO examples (`examples/python/rllib_ppo.py`, `examples/python/cleanrl_ppo.py`, `docs/rl-libraries.md`): `ray.tune.register_env` with RLlib's action-masking module, and a single-file masked PPO, both on development seeds only; pinned CPU lock `examples/python/requirements-rl.txt`; a CI job runs both for a few updates (plumbing only, no measured result).
 
@@ -148,6 +150,7 @@ Nothing is published to crates.io or PyPI; build from source.
   CodeQL ([`codeql.yml`](.github/workflows/codeql.yml)) run on every push to
   `main` and weekly.
 
-[Unreleased]: https://github.com/darg-labs/rus/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/darg-labs/rus/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/darg-labs/rus/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/darg-labs/rus/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/darg-labs/rus/releases/tag/v0.1.0

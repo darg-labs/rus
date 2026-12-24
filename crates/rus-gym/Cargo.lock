@@ -103,7 +103,7 @@ dependencies = [
 
 [[package]]
 name = "rus-gym"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "pyo3",
  "rus-skillworld",
@@ -111,7 +111,7 @@ dependencies = [
 
 [[package]]
 name = "rus-skillworld"
-version = "0.2.0"
+version = "0.3.0"
 
 [[package]]
 name = "syn"

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "rus-openenv"
-version = "0.1.0"
+version = "0.3.0"
 description = "OpenEnv server exposing the rus Rus/*-v0 skill-world tasks as an MCP tool environment for LLM agents (experimental)"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
