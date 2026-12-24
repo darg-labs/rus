@@ -41,6 +41,7 @@ long-term plan.
 - Add two more training seeds to the MaskablePPO baseline. ([#65](https://github.com/darg-labs/rus/issues/65))
 - Write a first-shielded-episode tutorial, and ship type stubs for the Gymnasium package. ([#58](https://github.com/darg-labs/rus/issues/58), [#54](https://github.com/darg-labs/rus/issues/54))
 - Test the GROUND harness in CI with a mock provider. ([#67](https://github.com/darg-labs/rus/issues/67))
+- Serve the `Rus/*-v0` tasks over OpenEnv, following WareMax's server ([#69](https://github.com/darg-labs/rus/issues/69)).
 
 ## Later
 
