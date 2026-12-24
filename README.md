@@ -150,6 +150,13 @@ still optimal on 28/30 seeds. `Rus/Blocks5Hold-v0` (the `NeverHold` rule) is
 held out: it is generated only for sealed seeds and only the benchmark runs
 it ([`docs/baselines.md`](docs/baselines.md#hard-band)).
 
+**Language-model planners.** `rus_gym.trl` wraps the same tasks as a TRL
+`environment_factory` (experimental): the model calls `get_state`,
+`list_skills` and `do_skill`, and its reward is the environment's own return.
+It mirrors WareMax's operator environment, so one GRPO script can train on
+either; no model has been trained with it yet
+([`crates/rus-gym/README.md`](crates/rus-gym/README.md)).
+
 **Seed splits.** Seeds 1000–1029 are the sealed benchmark and 1030–1999 a
 sealed reserve: only `benchmark.py` runs them. Develop and train on 0–999 and
 select checkpoints or prompts on 2000–2999 (`rus_gym.seeds`). A test

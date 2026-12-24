@@ -8,6 +8,14 @@ Every number below has a row in [`CLAIMS.md`](CLAIMS.md).
 
 ## [Unreleased]
 
+### Added
+
+- `rus_gym.trl`: the `Rus/*-v0` tasks as a TRL `environment_factory`
+  environment for language-model planners (tools `get_state`, `list_skills`,
+  `do_skill`; reward = the environment's own episode return), with
+  development-seed training rows and a contract test that scripted rollouts
+  through the tools match the Gymnasium returns (experimental).
+
 ## [0.1.0] - 2026-12-22
 
 The initial public release. rus was developed in a private repository whose
