@@ -18,6 +18,8 @@
 [Contributing](#contributing) ·
 [Discussions](https://github.com/orgs/darg-labs/discussions)
 
+**Integrations:** Gymnasium · TRL `environment_factory` for LLM planners (experimental) · [ROS 2 / Nav2 layer](docs/ros2-integration.md) (stub-tested in CI). **Contribute:** [robot safety engineer](https://github.com/orgs/darg-labs/discussions/11) or [robotics integration engineer](https://github.com/orgs/darg-labs/discussions/15) track · [good first issues](https://github.com/darg-labs/rus/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) · [all tracks](https://github.com/orgs/darg-labs/discussions/9)
+
 **At a glance**
 
 - **What it is:** one answer-set (ASP) world model, solved with Clingo, that checks plans from a language model, shields learned policies and scores the `Rus/*-v0` Gymnasium tasks; around it, an experimental robot runtime with a ROS 2 compatibility layer.
