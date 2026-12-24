@@ -112,6 +112,38 @@ jobs:
           python crates/rus-gym/python/benchmark.py --suite hard --seeds 2 --out-dir "$RUNNER_TEMP/bench"
           python crates/rus-gym/python/benchmark.py --suite heldout --seeds 2 --out-dir "$RUNNER_TEMP/bench"
 
+  # OpenEnv server over the same episodes (integrations/openenv), scripted agent.
+  openenv:
+    name: OpenEnv server (Python 3.12)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - run: echo "PYO3_PYTHON=$(which python)" >> "$GITHUB_ENV"
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: crates/rus-gym -> target
+      - name: Install rus-gym and the server
+        run: |
+          python -m venv .venv
+          . .venv/bin/activate
+          pip install ./crates/rus-gym pytest "openenv==1.2.0"
+          pip install ./integrations/openenv
+      - name: Scripted procedure over WebSocket (reward == Gymnasium return)
+        run: |
+          . .venv/bin/activate
+          python -m pytest -q integrations/openenv/tests
+      - name: openenv validate (static manifest, runtime against a live server)
+        run: |
+          . .venv/bin/activate
+          openenv validate integrations/openenv --level static
+          PORT=8765 rus-openenv-server > server.log 2>&1 &
+          for _ in $(seq 60); do curl -sf http://127.0.0.1:8765/health > /dev/null && break; sleep 1; done
+          openenv validate --url http://127.0.0.1:8765 --level runtime
+
   # The native step function must agree with the GROUND answer-set domains.
   skillworld-asp:
     name: skill world vs Clingo (ASP conformance)

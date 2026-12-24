@@ -37,6 +37,8 @@ GRPOTrainer(model="Qwen/Qwen3-1.7B", train_dataset=Dataset.from_list(rows),
 
 It follows the same pattern as WareMax's operator environment
 ([`integrations/trl`](https://github.com/darg-labs/waremax/tree/main/integrations/trl)).
+An OpenEnv server over the same episodes is in
+[`integrations/openenv`](https://github.com/darg-labs/rus/tree/main/integrations/openenv).
 `python/tests/test_trl_env.py` checks the contract and that scripted rollouts
 through the tools score exactly what the Gymnasium environment returns. No
 model has been trained with it.

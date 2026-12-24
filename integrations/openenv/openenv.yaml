@@ -1,0 +1,25 @@
+spec_version: 1
+name: rus_skills
+version: 0.1.0
+type: space
+runtime: fastapi
+app: rus_openenv.app:app
+port: 8000
+validation:
+  reward:
+    # Episode return of Rus/*-v0 (docs/environment.md#reward): progress toward the
+    # goal facts, a 0.01 step cost, +1 on success, -1 on breaking a hard rule.
+    range: [-3.0, 2.0]
+    oracle_tolerance: 0.0
+    floor_margin: 0.5
+  resources:
+    cpu: 1.0
+    memory_mb: 512
+    disk_mb: 512
+    episode_timeout_s: 300.0
+  capabilities:
+    verifier:
+      kind: reward_channel
+    declared_tools: [get_state, list_skills, do_skill]
+  types:
+    tags: [planning, robotics, safety, tool-use]

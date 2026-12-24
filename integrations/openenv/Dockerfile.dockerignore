@@ -1,0 +1,9 @@
+# Build context filter for integrations/openenv/Dockerfile (BuildKit).
+.git
+.venv
+**/.venv
+target
+**/target
+**/__pycache__
+integrations/openenv/build
+**/*.egg-info

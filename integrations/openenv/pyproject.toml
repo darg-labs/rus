@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=77"]  # 77: PEP 639 license and license-files
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rus-openenv"
+version = "0.1.0"
+description = "OpenEnv server exposing the rus Rus/*-v0 skill-world tasks as an MCP tool environment for LLM agents (experimental)"
+license = "MIT OR Apache-2.0"
+license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+requires-python = ">=3.10"
+dependencies = [
+    # Install the environments first: pip install ./crates/rus-gym
+    "rus-gym",
+    "openenv>=1.1,<2",
+    "uvicorn>=0.24",
+]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+rus-openenv-server = "rus_openenv.app:main"
+
+[tool.setuptools]
+packages = ["rus_openenv"]

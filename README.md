@@ -158,7 +158,10 @@ it ([`docs/baselines.md`](docs/baselines.md#hard-band)).
 `list_skills` and `do_skill`, and its reward is the environment's own return.
 It mirrors WareMax's operator environment, so one GRPO script can train on
 either; no model has been trained with it yet
-([`crates/rus-gym/README.md`](crates/rus-gym/README.md)).
+([`crates/rus-gym/README.md`](crates/rus-gym/README.md)). The same episodes are
+served over [OpenEnv](integrations/openenv/README.md) (MCP tools over HTTP and
+WebSocket, with an `openenv.yaml` and a Dockerfile) for trainers that load
+OpenEnv environments.
 
 **Seed splits.** Seeds 1000–1029 are the sealed benchmark and 1030–1999 a
 sealed reserve: only `benchmark.py` runs them. Develop and train on 0–999 and
