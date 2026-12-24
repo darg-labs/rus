@@ -11,6 +11,7 @@ Every number below has a row in [`CLAIMS.md`](CLAIMS.md).
 ### Added
 
 - OpenEnv server for the `Rus/*-v0` tasks (MCP tools `get_state`, `list_skills`, `do_skill`), in `integrations/openenv` with an `openenv.yaml` manifest and a Dockerfile (#69).
+- README: a "More from Darg Labs" section linking related projects, their docs and the org discussions.
 
 ### Changed
 
