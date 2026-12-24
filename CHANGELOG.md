@@ -12,6 +12,7 @@ Every number below has a row in [`CLAIMS.md`](CLAIMS.md).
 
 - OpenEnv server for the `Rus/*-v0` tasks (MCP tools `get_state`, `list_skills`, `do_skill`), in `integrations/openenv` with an `openenv.yaml` manifest and a Dockerfile (#69).
 - README: a "More from Darg Labs" section linking related projects, their docs and the org discussions.
+- A Colab quickstart notebook (`examples/notebooks/quickstart.ipynb`): seeded `Rus/WarehouseSafe-v0` episodes with the random, shielded-random and scripted baselines, printing returns and shield blocks, with a Colab badge in the README and a `notebook` CI workflow that executes it (on changes, weekly and on demand).
 
 ### Changed
 

@@ -9,6 +9,7 @@
 [![License](https://img.shields.io/badge/license-MIT%2FApache--2.0-blue.svg)](#license)
 [![Python 3.10–3.13](https://img.shields.io/badge/python-3.10%E2%80%933.13-3776ab.svg)](crates/rus-gym/pyproject.toml)
 [![Release](https://img.shields.io/github/v/release/darg-labs/rus?include_prereleases&sort=semver)](https://github.com/darg-labs/rus/releases)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/darg-labs/rus/blob/main/examples/notebooks/quickstart.ipynb)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/darg-labs/rus/badge)](https://scorecard.dev/viewer/?uri=github.com/darg-labs/rus)
 
 [Quickstart](#quickstart) ·
@@ -46,6 +47,8 @@
 > physics; see [What doesn't work yet](#what-doesnt-work-yet).
 
 ## Quickstart
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/darg-labs/rus/blob/main/examples/notebooks/quickstart.ipynb) No local setup: the [Colab quickstart notebook](examples/notebooks/quickstart.ipynb) installs `rus-gym` from GitHub (it builds the Rust extension, a few minutes on a free CPU runtime) and runs seeded `Rus/WarehouseSafe-v0` episodes with the shipped baselines, printing returns and shield blocks.
 
 ```bash
 git clone https://github.com/darg-labs/rus.git && cd rus
@@ -169,6 +172,8 @@ select checkpoints or prompts on 2000–2999 (`rus_gym.seeds`). A test
 ([`test_sealed_seeds.py`](crates/rus-gym/python/tests/test_sealed_seeds.py))
 fails if any other module, example or test names a sealed seed. Details in
 [`docs/environment.md`](docs/environment.md#seed-splits).
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/darg-labs/rus/blob/main/examples/notebooks/quickstart.ipynb) (the same environments in a [Colab notebook](examples/notebooks/quickstart.ipynb))
 
 ```bash
 pip install ./crates/rus-gym          # needs a Rust toolchain

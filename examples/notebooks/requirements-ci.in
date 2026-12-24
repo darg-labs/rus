@@ -1,0 +1,7 @@
+# Tooling that executes examples/notebooks/quickstart.ipynb in CI (.github/workflows/notebook.yml).
+# Exact, hashed versions are in requirements-ci.txt; regenerate with
+#   uv pip compile examples/notebooks/requirements-ci.in --python-version 3.12 --generate-hashes --universal -o examples/notebooks/requirements-ci.txt
+ipykernel
+nbclient
+nbconvert
+nbformat

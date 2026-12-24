@@ -1,0 +1,52 @@
+name: notebook
+
+# Executes the Colab quickstart notebook top to bottom, as Colab would: the
+# notebook installs a Rust toolchain if needed (the runner already has one)
+# and builds rus-gym from GitHub main with its own %pip cell, so the weekly run
+# also catches a broken install from GitHub. On a pull request the notebook
+# installs the checked-out crates/rus-gym instead, so API changes that break it
+# fail the pull request.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "examples/notebooks/**"
+      - "crates/rus-gym/**"
+      - "crates/rus-skillworld/**"
+      - ".github/workflows/notebook.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "examples/notebooks/**"
+      - "crates/rus-gym/**"
+      - "crates/rus-skillworld/**"
+      - ".github/workflows/notebook.yml"
+  schedule:
+    - cron: "41 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quickstart:
+    name: execute examples/notebooks/quickstart.ipynb
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - name: Install notebook tooling (pinned, hashed)
+        run: pip install --require-hashes -r examples/notebooks/requirements-ci.txt
+      - name: Execute the notebook
+        env:
+          RUS_NOTEBOOK_SPEC: ${{ github.event_name == 'pull_request' && format('{0}/crates/rus-gym', github.workspace) || '' }}
+        run: >
+          jupyter nbconvert --to notebook --execute
+          --ExecutePreprocessor.timeout=1200
+          --output "$RUNNER_TEMP/quickstart.ipynb"
+          examples/notebooks/quickstart.ipynb
