@@ -1,0 +1,12 @@
+# RL-library examples (examples/python/rllib_ppo.py, examples/python/cleanrl_ppo.py)
+# with CPU-only torch. Used by the CI job "rl-libraries". Compile with:
+#   uv pip compile --python-version 3.12 --python-platform x86_64-unknown-linux-gnu \
+#       --index-url https://pypi.org/simple \
+#       --extra-index-url https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match \
+#       examples/python/requirements-rl.in -o examples/python/requirements-rl.txt
+# Other platforms: pip install "ray[rllib]==2.61.0" torch
+maturin>=1.7,<2.0
+numpy
+gymnasium==1.2.2
+torch==2.16.0
+ray[rllib]==2.61.0

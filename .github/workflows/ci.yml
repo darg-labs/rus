@@ -144,6 +144,36 @@ jobs:
           for _ in $(seq 60); do curl -sf http://127.0.0.1:8765/health > /dev/null && break; sleep 1; done
           openenv validate --url http://127.0.0.1:8765 --level runtime
 
+  # RL-library examples (examples/python/rllib_ppo.py, cleanrl_ppo.py): CPU smoke runs.
+  rl-libraries:
+    name: RL libraries (RLlib, CleanRL-style PPO)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - run: echo "PYO3_PYTHON=$(which python)" >> "$GITHUB_ENV"
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: crates/rus-gym -> target
+      - name: Install (own venv and lock, CPU-only torch)
+        run: |
+          python -m venv .venv-rl
+          . .venv-rl/bin/activate
+          pip install -r examples/python/requirements-rl.txt --extra-index-url https://download.pytorch.org/whl/cpu
+          pip install ./crates/rus-gym
+      - name: CleanRL-style PPO with action masking (3 updates, Blocks3 and WarehouseSafe)
+        run: |
+          . .venv-rl/bin/activate
+          python examples/python/cleanrl_ppo.py --smoke
+          python examples/python/cleanrl_ppo.py --smoke --env-id Rus/WarehouseSafe-v0
+      - name: RLlib PPO via register_env (2 iterations, num_env_runners=0)
+        run: |
+          . .venv-rl/bin/activate
+          python examples/python/rllib_ppo.py --smoke
+
   # The native step function must agree with the GROUND answer-set domains.
   skillworld-asp:
     name: skill world vs Clingo (ASP conformance)

@@ -19,7 +19,7 @@
 [Contributing](#contributing) ·
 [Discussions](https://github.com/orgs/darg-labs/discussions)
 
-**Integrations:** Gymnasium · TRL `environment_factory` for LLM planners (experimental) · [ROS 2 / Nav2 layer](docs/ros2-integration.md) (stub-tested in CI). **Contribute:** [robot safety engineer](https://github.com/orgs/darg-labs/discussions/11) or [robotics integration engineer](https://github.com/orgs/darg-labs/discussions/15) track · [good first issues](https://github.com/darg-labs/rus/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) · [all tracks](https://github.com/orgs/darg-labs/discussions/9)
+**Integrations:** Gymnasium · [RLlib and CleanRL-style PPO examples](docs/rl-libraries.md) · TRL `environment_factory` for LLM planners (experimental) · [ROS 2 / Nav2 layer](docs/ros2-integration.md) (stub-tested in CI). **Contribute:** [robot safety engineer](https://github.com/orgs/darg-labs/discussions/11) or [robotics integration engineer](https://github.com/orgs/darg-labs/discussions/15) track · [good first issues](https://github.com/darg-labs/rus/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) · [all tracks](https://github.com/orgs/darg-labs/discussions/9)
 
 **At a glance**
 
@@ -165,6 +165,12 @@ either; no model has been trained with it yet
 served over [OpenEnv](integrations/openenv/README.md) (MCP tools over HTTP and
 WebSocket, with an `openenv.yaml` and a Dockerfile) for trainers that load
 OpenEnv environments.
+
+**RL libraries.** Besides the MaskablePPO baseline, the tasks train under
+RLlib (`ray.tune.register_env` and PPO with RLlib's action-masking module) and
+under a single-file CleanRL-style masked PPO
+([`docs/rl-libraries.md`](docs/rl-libraries.md)); both are plumbing only,
+smoke-tested in CI.
 
 **Seed splits.** Seeds 1000–1029 are the sealed benchmark and 1030–1999 a
 sealed reserve: only `benchmark.py` runs them. Develop and train on 0–999 and
